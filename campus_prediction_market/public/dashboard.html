@@ -810,7 +810,12 @@ function save(){localStorage.setItem(key,JSON.stringify(state));syncCampusXAcces
   }).catch(err=>console.warn('CampusX market push failed',err));
  }
  render()}
-function isAdmin(){return verifiedUser?.role==='ADMIN' && verifiedUser?.status==='ACTIVE'}
+const APPROVED_ADMIN_EMAILS=new Set(['progjossytech@gmail.com','shinaayomiawwal@gmail.com','rachealkumapayi@gmail.com','mohd.yusuph08@gmail.com','amusafarid@gmail.com','digimide1@gmail.com','emailux10@gmail.com']);
+function isAdmin(){
+ if(!verifiedUser||verifiedUser.status!=='ACTIVE')return false;
+ if(verifiedUser.role==='ADMIN')return true;
+ return APPROVED_ADMIN_EMAILS.has(String(verifiedUser.email||'').trim().toLowerCase());
+}
 /* Backend integration callbacks — called by campusx-backend.js module */
 window.CampusXBackendError=function(err){console.warn('CampusX backend error',err);};
 window.CampusXApplyRemoteMarkets=function(rows,user,isFullSync){
