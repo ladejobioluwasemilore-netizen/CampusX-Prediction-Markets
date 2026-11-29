@@ -51,12 +51,12 @@ function cache(user) {
   localStorage.setItem('campusXUserProfile', json);
 }
 async function loadProfile(uid) {
-  const [{ data: p, error }, { data: r }] = await Promise.all([
+  const [{ data: p, error }, { data: r, error: rolesError }] = await Promise.all([
     sb.from('profiles').select('*').eq('id', uid).maybeSingle(),
     sb.from('user_roles').select('role').eq('user_id', uid),
   ]);
-  if (error) fail(error);
-  if (!p) throw new Error('Your profile could not be found. Please contact support.');
+  if (error || rolesError) fail(error || rolesError);
+  if (!p) throw new Error('Your account profile is missing. Ask the site owner to run account-access-repair.sql, then retry.');
   return toUser(p, (r || []).map(x => x.role));
 }
 
@@ -93,7 +93,11 @@ const api = sb ? {
     if (error) fail(error);
   },
   async currentUser() {
-    const { data: { user: authUser } } = await sb.auth.getUser();
+    const { data: { user: authUser }, error } = await sb.auth.getUser();
+    if (error) {
+      if (error.name === 'AuthSessionMissingError') { cache(null); return null; }
+      fail(error);
+    }
     if (!authUser) { cache(null); return null; }
     const user = await loadProfile(authUser.id);
     if (user.status === 'SUSPENDED') { await sb.auth.signOut(); cache(null); return null; }
@@ -168,7 +172,8 @@ else window.CampusXBackendReady = Promise.resolve(api);
 if (sb) {
   const page = location.pathname.split('/').pop() || 'index.html';
   const hadCache = !!(sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(REMEMBER_KEY));
-  api.currentUser().then(user => {
+  const checkAccount = () => api.currentUser().then(user => {
+    document.getElementById('campusxAccountRetry')?.remove();
     if (page.startsWith('dashboard')) {
       if (!user) { location.replace('index.html'); return; }
       window.CampusXRefreshUser?.(user);
@@ -185,8 +190,25 @@ if (sb) {
   }).catch(err => {
     console.error('CampusX session check failed:', err);
     window.CampusXBackendError?.(err);
-    if (page.startsWith('dashboard')) location.replace('index.html');
+    // Failed requests are not proof that the session has ended.
+    if ((page.startsWith('dashboard') || page.startsWith('admin')) && !document.getElementById('campusxAccountRetry')) {
+      const notice = document.createElement('div');
+      notice.id = 'campusxAccountRetry';
+      notice.setAttribute('role', 'alert');
+      const text = document.createElement('p');
+      text.textContent = 'Could not verify your account: ' + (err?.message || 'Please check your connection.');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'Retry account check';
+      button.onclick = async () => { button.disabled = true; await checkAccount(); button.disabled = false; };
+      const link = document.createElement('a');
+      link.href = 'index.html';
+      link.textContent = 'Back to sign in';
+      notice.append(text, button, link);
+      document.body.prepend(notice);
+    }
   });
+  checkAccount();
 }
 
 // Pull the shared markets into this page and keep listening for admin changes.

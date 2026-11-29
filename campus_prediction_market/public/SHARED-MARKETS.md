@@ -11,3 +11,9 @@ Database rules permit active signed-in users to read shared markets and only act
 The shared list is authoritative after it loads: local demo catalogues are not automatically published. Create actual markets through either admin screen. Market writes use only changed records and explicit deletion markers, so an older browser does not erase another administrator's new markets.
 
 Live account verification and applying this SQL require the project owner's account access; mock browser checks are not a substitute. Wallets, payments, challenge entries, and other prototype-only features are outside this change.
+
+## Dashboard access repair
+
+If dashboard entry fails or approved administrators have no tools, run `account-access-repair.sql` in the **existing account project's SQL Editor**, then deploy these site updates and sign in again. This restores own-account read grants/policies, backfills missing profiles, and assigns roles for confirmed accounts already listed in `admin_access_assignments`. It does not trust browser email lists or invent new administrator emails. The final query shows each approved account's confirmation and role status.
+
+Account request failures now stay on the page with a retry button instead of silently redirecting. Only confirmed absence of a session or a suspended account redirects to sign in. Administrator navigation is available after account verification even if shared markets fail to load; creating/editing shared markets still waits for that list.
