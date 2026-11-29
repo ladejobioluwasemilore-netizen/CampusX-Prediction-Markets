@@ -1239,9 +1239,6 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-p2-unwatch]'
 setInterval(()=>{if(document.hidden)return;p2checkAlerts();p2persist();if($('page-phase2')?.classList.contains('active'))p2render();},20000);
 
 
-})();
-   
-
 // Phase 3: trading intelligence and admin governance
 function cxMarket(id){return state.markets.find(m=>m.id===id)}
 function cxPrice(m,side){return Number(side==='No'?m?.no:m?.yes)||1.01}
@@ -1279,6 +1276,7 @@ window.CampusXPhase4Context={get state(){return state},get key(){return key},isA
 window.addEventListener("pageshow",syncCampusXAccess);
 window.addEventListener("DOMContentLoaded",syncCampusXAccess);
 syncCampusXAccess();
+})();
 </script>
 <style id="campusx-phase4-style">
 .p4-pane[hidden]{display:none!important}.p4-subnav{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.p4-subnav button{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--panel2);color:var(--muted);font-size:10px;font-weight:800}.p4-subnav button.active{background:#0d8b581b;border-color:#168653;color:var(--green)}.p4-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}.p4-metric{min-width:0;padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--panel2)}.p4-metric small{display:block;color:var(--muted);font-size:9px}.p4-metric strong{display:block;font-size:19px;margin-top:5px;overflow-wrap:anywhere}.p4-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.p4-toggle,.p4-file{display:flex;align-items:center;gap:9px;padding:10px 0;font-size:11px}.p4-file{display:block;border:1px dashed var(--line);border-radius:10px;padding:12px;margin-top:12px}.p4-file input{display:block;margin-top:8px;max-width:100%}.p4-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:11px}.p4-row>div{min-width:0}.p4-row small{display:block;color:var(--muted);font-size:9px;margin-top:4px;overflow-wrap:anywhere}.p4-row button{flex:none}.p4-status{font-size:8px;border-radius:30px;padding:4px 8px;background:#0d8b5818;color:var(--green);font-weight:800}.p4-pane .p2-form{max-width:650px;margin:12px 0}.p4-pane .p2-form label{min-width:0}.p4-pane .search{margin:10px 0}.p4-pane .admin-tool-card{min-width:0}.p4-pane .notice{margin-top:12px}
