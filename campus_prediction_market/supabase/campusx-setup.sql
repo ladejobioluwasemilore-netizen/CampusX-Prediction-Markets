@@ -36,6 +36,7 @@ alter table public.admin_access_assignments add column if not exists role_label 
 insert into public.admin_access_assignments (email, admin_user_id, role_label) values
   ('progjossytech@gmail.com',    'Jossy08',    'CEO & Front-end Developer'),
   ('emailux10@gmail.com',        'Digimide00', 'Senior Back-end Developer'),
+  ('digimide1@gmail.com',        'Digimide00', 'Senior Back-end Developer'),
   ('amusafarid@gmail.com',       'Farid10',    'Financial Expert'),
   ('shinaayomiawwal@gmail.com',  'Awwa_1',     'Product Manager'),
   ('rachealkumapayi@gmail.com',  'Honey13',    'PR Manager'),
@@ -151,13 +152,40 @@ before update on public.profiles
 for each row execute function public.protect_profile_columns();
 
 -- 7. Called by the site after a successful sign-in / sign-up.
+--    Also syncs admin role from admin_access_assignments for confirmed emails.
 create or replace function public.record_login()
 returns void
-language sql
+language plpgsql
 security definer
 set search_path = public
 as $$
+declare
+  v_email text;
+  v_confirmed timestamptz;
+  v_admin_id text;
+begin
   update public.profiles set last_login_at = now() where id = auth.uid();
+
+  select lower(trim(email)), email_confirmed_at into v_email, v_confirmed
+  from auth.users where id = auth.uid();
+
+  if v_email is not null and v_confirmed is not null then
+    select admin_user_id into v_admin_id
+    from public.admin_access_assignments
+    where lower(trim(email)) = v_email
+    limit 1;
+
+    if found then
+      insert into public.user_roles (user_id, role)
+      values (auth.uid(), 'admin')
+      on conflict do nothing;
+
+      update public.profiles
+      set admin_user_id = v_admin_id
+      where id = auth.uid() and admin_user_id is distinct from v_admin_id;
+    end if;
+  end if;
+end;
 $$;
 
 -- 8. Deactivate / reactivate an account. Administrators only.

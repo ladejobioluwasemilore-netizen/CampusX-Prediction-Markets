@@ -26,6 +26,10 @@ select id, 'trader' from auth.users
 on conflict do nothing;
 
 -- The owner's existing assignments are authoritative; email must be confirmed.
+insert into public.admin_access_assignments (email, admin_user_id, role_label) values
+  ('digimide1@gmail.com', 'Digimide00', 'Senior Back-end Developer')
+on conflict do nothing;
+
 insert into public.user_roles (user_id, role)
 select u.id, 'admin'
 from auth.users u

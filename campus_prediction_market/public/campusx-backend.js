@@ -72,8 +72,8 @@ const api = sb ? {
     // Supabase hides duplicate signups by returning a user with no identities.
     if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) fail('already registered');
     if (!data.session) return { needsConfirmation: true };
-    const user = await loadProfile(data.user.id);
     await sb.rpc('record_login');
+    const user = await loadProfile(data.user.id);
     cache(user);
     return { user };
   },
@@ -81,9 +81,9 @@ const api = sb ? {
     localStorage.setItem(REMEMBER_FLAG, remember ? '1' : '0');
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) fail(error);
+    await sb.rpc('record_login');
     const user = await loadProfile(data.user.id);
     if (user.status === 'SUSPENDED') { await sb.auth.signOut(); cache(null); throw new Error('This account is currently deactivated.'); }
-    await sb.rpc('record_login');
     cache(user);
     return user;
   },
@@ -99,7 +99,10 @@ const api = sb ? {
       fail(error);
     }
     if (!authUser) { cache(null); return null; }
-    const user = await loadProfile(authUser.id);
+    let user = await loadProfile(authUser.id);
+    if (!user.adminVerified) {
+      await sb.rpc('record_login').then(() => loadProfile(authUser.id)).then(u => { user = u; }).catch(() => {});
+    }
     if (user.status === 'SUSPENDED') { await sb.auth.signOut(); cache(null); return null; }
     cache(user);
     return user;
