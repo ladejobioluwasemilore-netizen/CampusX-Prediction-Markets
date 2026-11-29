@@ -903,6 +903,7 @@ function syncCampusXAccess(){
  if(phase4Nav){phase4Nav.hidden=!admin;phase4Nav.setAttribute('aria-hidden',String(!admin));}
   const phase5Nav=document.querySelector('#nav [data-page="phase5"]');
  if(phase5Nav){phase5Nav.hidden=!admin;phase5Nav.setAttribute('aria-hidden',String(!admin));}
+ document.querySelectorAll('.cx-admin-health').forEach(x=>{x.hidden=!admin;});
  const current=document.querySelector('.page.active');
  if(!admin && current && ['admin','phase2','phase4','phase5'].includes(current.id.replace('page-',''))){
    current.classList.remove('active');
