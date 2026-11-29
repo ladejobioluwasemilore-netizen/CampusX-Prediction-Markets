@@ -7,9 +7,12 @@
     <loc>https://www.campusx.site/about</loc>
   </url>
   <url>
-    <loc>https://wwww.campusx.site/info</loc>
+    <loc>https://www.campusx.site/info</loc>
   </url>
   <url>
     <loc>https://www.campusx.site/community</loc>
+  </url>
+  <url>
+    <loc>https://www.campusx.site/dashboard</loc>
   </url>
 </urlset>

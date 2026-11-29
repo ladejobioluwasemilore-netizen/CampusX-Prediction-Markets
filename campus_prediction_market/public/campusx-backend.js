@@ -44,7 +44,7 @@ function toUser(p, roles) {
   };
 }
 function cache(user) {
-  if (!user) { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(REMEMBER_KEY); return; }
+  if (!user) { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(REMEMBER_KEY); localStorage.removeItem('campusXUserProfile'); return; }
   const json = JSON.stringify(user);
   sessionStorage.setItem(SESSION_KEY, json);
   if (localStorage.getItem(REMEMBER_FLAG) === '1') localStorage.setItem(REMEMBER_KEY, json); else localStorage.removeItem(REMEMBER_KEY);
@@ -160,6 +160,23 @@ const api = sb ? {
     return sb.channel('campusx-markets').on('postgres_changes', { event: '*', schema: 'public', table: 'markets' }, payload => cb(payload.new)).subscribe(status => {
       if (status === 'SUBSCRIBED') ready?.();
     });
+  },
+  async placeTrade({ marketId, outcome, stakeKobo, idempotencyKey }) {
+    const { data, error } = await sb.rpc('place_trade', { p_market_id: String(marketId), p_outcome: outcome, p_stake_kobo: Math.round(stakeKobo), p_idempotency_key: idempotencyKey || crypto.randomUUID() });
+    if (error) fail(error);
+    return data;
+  },
+  async resolveMarket(marketId, outcome) {
+    const { data, error } = await sb.rpc('resolve_market', { p_market_id: String(marketId), p_outcome: outcome });
+    if (error) fail(error);
+    return data;
+  },
+  async submitMarketSuggestion({ title, category, details, contactEmail }) {
+    const { data: { user: authUser } } = await sb.auth.getUser();
+    if (!authUser) throw new Error('Please sign in to submit a market suggestion.');
+    const { data, error } = await sb.from('market_suggestions').insert({ user_id: authUser.id, title, category, details, contact_email: contactEmail }).select().single();
+    if (error) fail(error);
+    return data;
   },
   client: sb,
 } : new Proxy({}, { get: (_t, prop) => (prop === 'then' ? undefined : unavailable) });

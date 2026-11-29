@@ -1,5 +1,10 @@
 // Shared wire format is decimal odds. Market Studio uses independent share prices.
 (() => {
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+  const safePositive = (v, fallback) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0 ? n : fallback;
+  };
   const clean = market => {
     const result = { ...market, id: String(market.id), priceFormat: 'decimal' };
     delete result._manualPriceEditing;
@@ -9,15 +14,37 @@
     return result;
   };
   const toDecimal = market => {
-    const share = market.priceFormat === 'share' || (!market.priceFormat && Number(market.yes) < 1);
-    const yes = Number(market.yes ?? market.yes_price), no = Number(market.no ?? market.no_price);
+    const rawYes = safePositive(market.yes ?? market.yes_price, 0.5);
+    const rawNo = safePositive(market.no ?? market.no_price, 0.5);
+    const share = market.priceFormat === 'share' || (!market.priceFormat && rawYes < 1);
+    const yes = share ? 1 / clamp(rawYes, 0.01, 0.99) : clamp(rawYes, 1.01, 100);
+    const no = share ? 1 / clamp(rawNo, 0.01, 0.99) : clamp(rawNo, 1.01, 100);
     const status = String(market.status || 'Open').toLowerCase();
-    return clean({ ...market, yes: share ? 1 / yes : yes, no: share ? 1 / no : no,
-      status: status.charAt(0).toUpperCase() + status.slice(1) });
+    return clean({
+      ...market,
+      yes: Number(yes.toFixed(4)),
+      no: Number(no.toFixed(4)),
+      status: status.charAt(0).toUpperCase() + status.slice(1)
+    });
   };
   const toShare = market => {
     const m = toDecimal(market);
-    return { ...m, priceFormat: 'share', yes: 1 / m.yes, no: 1 / m.no, status: m.status.toUpperCase() };
+    const yes = clamp(1 / safePositive(m.yes, 2), 0.01, 0.99);
+    const no = clamp(1 / safePositive(m.no, 2), 0.01, 0.99);
+    return {
+      ...m,
+      priceFormat: 'share',
+      yes: Number(yes.toFixed(4)),
+      no: Number(no.toFixed(4)),
+      status: m.status.toUpperCase()
+    };
+  };
+  // Prevent risk-free arbitrage: implied probabilities must sum to at least 100% (1.00).
+  const hasArbitrage = (yes, no, format = 'decimal') => {
+    const y = Number(yes), n = Number(no);
+    if (!Number.isFinite(y) || !Number.isFinite(n) || y <= 0 || n <= 0) return true;
+    const impliedSum = format === 'share' ? y + n : (1 / y) + (1 / n);
+    return impliedSum < 0.9999;
   };
   const changes = (list, previous) => {
     const before = new Map(previous.map(m => [String(m.id), JSON.stringify(toDecimal(m))]));
@@ -30,5 +57,5 @@
     for (const id of before.keys()) if (!seen.has(id)) rows.push({ id, data: {}, deleted: true });
     return rows;
   };
-  globalThis.CampusXMarkets = { toDecimal, toShare, changes };
+  globalThis.CampusXMarkets = { toDecimal, toShare, hasArbitrage, changes };
 })();

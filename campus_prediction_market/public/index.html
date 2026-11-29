@@ -330,14 +330,23 @@ body.landing-only #marketRuntime{display:none!important}.material-symbols-outlin
   cursor: pointer;
 }
 </style>
-<div id="campusComingToast">
-  <div class="campus-toast-icon">
+<div id="campusComingToast" class="coming-toast">
+  <div class="campus-toast-icon toast-icon">
     <svg viewBox="0 0 24 24" fill="none"
          stroke="currentColor" stroke-width="2">
       <circle cx="12" cy="12" r="9"/>
       <path d="M12 7v5l3 2"/>
     </svg>
   </div>
+  <div>
+    <strong>Coming Soon!</strong>
+    <p>This feature is currently under development.</p>
+  </div>
+  <button id="campusToastClose" aria-label="Close" onclick="closeComingSoon()">✕</button>
+</div>
+
+<!-- FontAwesome CDN for fa-solid icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 
  
 
@@ -345,7 +354,8 @@ body.landing-only #marketRuntime{display:none!important}.material-symbols-outlin
 function showComingSoon(event) {
   event.preventDefault();
 
-  const toast = document.getElementById("comingToast");
+  const toast = document.getElementById("campusComingToast");
+  if (!toast) return;
   toast.classList.add("show");
 
   clearTimeout(window.toastTimer);
@@ -356,8 +366,8 @@ function showComingSoon(event) {
 }
 
 function closeComingSoon() {
-  document.getElementById("comingToast")
-    .classList.remove("show");
+  const toast = document.getElementById("campusComingToast");
+  if (toast) toast.classList.remove("show");
 }
 </script>
   <div id="comingNotification">

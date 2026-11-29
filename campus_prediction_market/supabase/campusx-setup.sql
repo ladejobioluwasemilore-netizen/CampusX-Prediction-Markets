@@ -248,3 +248,7 @@ on conflict do nothing;
 
 -- 12. Shows the approved admin emails so you can check the list.
 select email, admin_user_id, role_label from public.admin_access_assignments order by email;
+
+-- Note: For atomic trading RPCs (place_trade, resolve_market), market_suggestions,
+-- market_price_history, and overround/arbitrage validation (1/yes + 1/no >= 1),
+-- run supabase/migrations/001_trading_rpcs.sql next.
