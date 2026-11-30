@@ -345,3 +345,7 @@ svg.local-icon {
   width: 18px;
   height: 18px;
 }
+
+/* Admin-only sections hidden by default; shown when body.admin is set */
+.adminonly{display:none!important;}.body.admin .adminonly,.admin .adminonly{display:block!important;}/* Admin activity table tweaks */
+#usersList .tablewrap{border-radius:12px;border:1px solid var(--line,#e5ebe5);overflow:auto;}#usersList .table{min-width:620px;}#usersList .request-status.complete{color:#27a862;}#usersList .request-status.pending{color:#c08c20;}
