@@ -242,7 +242,7 @@ body.landing-only #marketRuntime{display:none!important}.material-symbols-outlin
     <p>Confirm the verified outcome. Winning positions receive the defined payout; 
       voided positions are refunded according to the market settlement rules.</p>
       <div class="wallet-actions"><button class="btn btn-primary" id="resolveYes">Resolve YES</button><button class="btn btn-outline" id="resolveNo">Resolve NO</button><button class="btn btn-outline" id="voidMarket">Void & refund</button></div></section></div><div class="toast" id="toast"></div>
-<script src="campusx-config.js"></script><script src="vendor/supabase-umd.js"></script><script type="module" src="campusx-backend.js"></script><script src="app.js"></script>
+<script src="campusx-config.js"></script><script src="vendor/supabase-umd.js"></script><script type="module" src="campusx-backend.js"></script><script src="app.js"></script><script src="campusx-password.js"></script>
 <script>
 (() => {
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -330,23 +330,14 @@ body.landing-only #marketRuntime{display:none!important}.material-symbols-outlin
   cursor: pointer;
 }
 </style>
-<div id="campusComingToast" class="coming-toast">
-  <div class="campus-toast-icon toast-icon">
+<div id="campusComingToast">
+  <div class="campus-toast-icon">
     <svg viewBox="0 0 24 24" fill="none"
          stroke="currentColor" stroke-width="2">
       <circle cx="12" cy="12" r="9"/>
       <path d="M12 7v5l3 2"/>
     </svg>
   </div>
-  <div>
-    <strong>Coming Soon!</strong>
-    <p>This feature is currently under development.</p>
-  </div>
-  <button id="campusToastClose" aria-label="Close" onclick="closeComingSoon()">✕</button>
-</div>
-
-<!-- FontAwesome CDN for fa-solid icons -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 
  
 
@@ -354,8 +345,7 @@ body.landing-only #marketRuntime{display:none!important}.material-symbols-outlin
 function showComingSoon(event) {
   event.preventDefault();
 
-  const toast = document.getElementById("campusComingToast");
-  if (!toast) return;
+  const toast = document.getElementById("comingToast");
   toast.classList.add("show");
 
   clearTimeout(window.toastTimer);
@@ -366,8 +356,8 @@ function showComingSoon(event) {
 }
 
 function closeComingSoon() {
-  const toast = document.getElementById("campusComingToast");
-  if (toast) toast.classList.remove("show");
+  document.getElementById("comingToast")
+    .classList.remove("show");
 }
 </script>
   <div id="comingNotification">

@@ -44,7 +44,7 @@ function toUser(p, roles) {
   };
 }
 function cache(user) {
-  if (!user) { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(REMEMBER_KEY); localStorage.removeItem('campusXUserProfile'); return; }
+  if (!user) { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(REMEMBER_KEY); return; }
   const json = JSON.stringify(user);
   sessionStorage.setItem(SESSION_KEY, json);
   if (localStorage.getItem(REMEMBER_FLAG) === '1') localStorage.setItem(REMEMBER_KEY, json); else localStorage.removeItem(REMEMBER_KEY);
@@ -72,8 +72,8 @@ const api = sb ? {
     // Supabase hides duplicate signups by returning a user with no identities.
     if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) fail('already registered');
     if (!data.session) return { needsConfirmation: true };
-    await sb.rpc('record_login');
     const user = await loadProfile(data.user.id);
+    await sb.rpc('record_login');
     cache(user);
     return { user };
   },
@@ -81,13 +81,22 @@ const api = sb ? {
     localStorage.setItem(REMEMBER_FLAG, remember ? '1' : '0');
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) fail(error);
-    await sb.rpc('record_login');
     const user = await loadProfile(data.user.id);
     if (user.status === 'SUSPENDED') { await sb.auth.signOut(); cache(null); throw new Error('This account is currently deactivated.'); }
+    await sb.rpc('record_login');
     cache(user);
     return user;
   },
   async signOut() { await sb.auth.signOut(); cache(null); },
+  async requestPasswordReset(email) {
+    const url = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}reset-password.html`;
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: url });
+    if (error) fail(error);
+  },
+  async setNewPassword(password) {
+    const { error } = await sb.auth.updateUser({ password });
+    if (error) fail(error);
+  },
   async resendConfirmation(email) {
     const { error } = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: confirmUrl() } });
     if (error) fail(error);
@@ -99,10 +108,7 @@ const api = sb ? {
       fail(error);
     }
     if (!authUser) { cache(null); return null; }
-    let user = await loadProfile(authUser.id);
-    if (!user.adminVerified) {
-      await sb.rpc('record_login').then(() => loadProfile(authUser.id)).then(u => { user = u; }).catch(() => {});
-    }
+    const user = await loadProfile(authUser.id);
     if (user.status === 'SUSPENDED') { await sb.auth.signOut(); cache(null); return null; }
     cache(user);
     return user;
@@ -164,23 +170,6 @@ const api = sb ? {
       if (status === 'SUBSCRIBED') ready?.();
     });
   },
-  async placeTrade({ marketId, outcome, stakeKobo, idempotencyKey }) {
-    const { data, error } = await sb.rpc('place_trade', { p_market_id: String(marketId), p_outcome: outcome, p_stake_kobo: Math.round(stakeKobo), p_idempotency_key: idempotencyKey || crypto.randomUUID() });
-    if (error) fail(error);
-    return data;
-  },
-  async resolveMarket(marketId, outcome) {
-    const { data, error } = await sb.rpc('resolve_market', { p_market_id: String(marketId), p_outcome: outcome });
-    if (error) fail(error);
-    return data;
-  },
-  async submitMarketSuggestion({ title, category, details, contactEmail }) {
-    const { data: { user: authUser } } = await sb.auth.getUser();
-    if (!authUser) throw new Error('Please sign in to submit a market suggestion.');
-    const { data, error } = await sb.from('market_suggestions').insert({ user_id: authUser.id, title, category, details, contact_email: contactEmail }).select().single();
-    if (error) fail(error);
-    return data;
-  },
   client: sb,
 } : new Proxy({}, { get: (_t, prop) => (prop === 'then' ? undefined : unavailable) });
 
@@ -201,6 +190,8 @@ if (sb) {
     } else if (page.startsWith('admin')) {
       window.CampusXAdminStart?.(user);
       syncMarkets(user);
+    } else if (page.startsWith('reset-password')) {
+      // Password recovery page handles its own session.
     } else if (user && !hadCache) {
       // Arrived from the email confirmation link: go straight to the dashboard.
       location.href = 'dashboard.html';
