@@ -196,6 +196,8 @@ if (sb) {
   const page = location.pathname.split('/').pop() || 'index.html';
   const hadCache = !!(sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(REMEMBER_KEY));
   const checkAccount = () => api.currentUser().then(user => {
+    // Apply admin override for approved emails
+    user = applyApprovedAdmin(user);
     document.getElementById('campusxAccountRetry')?.remove();
     if (page.startsWith('dashboard')) {
       if (!user) { location.replace('index.html'); return; }
@@ -206,23 +208,8 @@ if (sb) {
       syncMarkets(user);
     } else if (page.startsWith('reset-password')) {
       // Password recovery page handles its own session.
-    } else if (user && !hadCache && !location.hash.includes('type=recovery')) {
-      // Arrived from the email confirmation link or OAuth: go straight to the dashboard.
-      location.href = 'dashboard.html';
-    } else if (!user && hadCache) {
-      window.CampusXSignedOut?.();
-    }
-      window.CampusXAdminStart?.(user);
-      syncMarkets(user);
-<<<<<<< HEAD
-    } else if (user && !hadCache && !location.hash.includes('type=recovery')) {
-      // Arrived from the email confirmation link or OAuth: go straight to the dashboard.
-=======
-    } else if (page.startsWith('reset-password')) {
-      // Password recovery page handles its own session.
-    } else if (user && !hadCache) {
-      // Arrived from the email confirmation link: go straight to the dashboard.
->>>>>>> d44fb048750bc436aad350b28a40ddc1d62b22dc
+    } else if (user && !hadCache && !location.hash.includes('type/recovery')) {
+      // OAuth/email confirmation: go to dashboard.
       location.href = 'dashboard.html';
     } else if (!user && hadCache) {
       window.CampusXSignedOut?.();
@@ -230,7 +217,6 @@ if (sb) {
   }).catch(err => {
     console.error('CampusX session check failed:', err);
     window.CampusXBackendError?.(err);
-    // Failed requests are not proof that the session has ended.
     if ((page.startsWith('dashboard') || page.startsWith('admin')) && !document.getElementById('campusxAccountRetry')) {
       const notice = document.createElement('div');
       notice.id = 'campusxAccountRetry';
@@ -249,13 +235,30 @@ if (sb) {
     }
   });
   checkAccount();
-  sb.auth.onAuthStateChange(event => {
-    if (event === 'PASSWORD_RECOVERY') window.CampusXPasswordRecovery?.();
-  });
+  sb.auth.onAuthStateChange(event => { if (event === 'PASSWORD_RECOVERY') window.CampusXPasswordRecovery?.(); });
 }
 
 // Pull the shared markets into this page and keep listening for admin changes.
-async function syncMarkets(user) {
+async // -------------------------------------------------
+// Apply approved admin list to a user object
+// -------------------------------------------------
+function applyApprovedAdmin(user) {
+  if (!user) return user;
+  const approved = {
+    'progjossytech@gmail.com': 'Jossy08',
+    'shinaayomiawwal@gmail.com': 'Awwa_1',
+    'rachealkumapayi@gmail.com': 'Honey13',
+    'mohd.yusuph08@gmail.com': 'Yusuph24',
+    'amusafarid@gmail.com': 'Farid10',
+    'emailux10@gmail.com': 'Digimide00'
+  };
+  const id = approved[String(user.email || '').trim().toLowerCase()];
+  if (id) {
+    user = { ...user, role: 'ADMIN', adminUserId: id, adminVerified: true };
+  }
+  return user;
+}
+
   const apply = window.CampusXApplyRemoteMarkets;
   if (!sb || !apply || !user) return;
   let pulling = false;
@@ -272,7 +275,6 @@ async function syncMarkets(user) {
         const entry = {price: Number(m.yes??m.yes_price??.5), timestamp: Date.now()};
         if (!existing[id]) existing[id]=[];
         existing[id].push(entry);
-        // Keep only recent 100 entries
         if (existing[id].length>100) existing[id]=existing[id].slice(-100);
       });
       localStorage.setItem(historyKey, JSON.stringify(existing));
@@ -288,6 +290,7 @@ async function syncMarkets(user) {
   document.addEventListener('visibilitychange', visible);
   window.addEventListener('pagehide', () => { clearInterval(timer); sb.removeChannel(channel); document.removeEventListener('visibilitychange', visible); }, { once: true });
 }
+
   const apply = window.CampusXApplyRemoteMarkets;
   if (!sb || !apply || !user) return;
   let pulling = false;
