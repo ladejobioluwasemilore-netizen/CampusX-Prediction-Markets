@@ -133,9 +133,11 @@
   window.startFluctuation = startFluctuation;
 
   // Auto‑start for all users (admins can still override via setTempPrice)
-  if (document.readyState === 'complete') {
+  // Use DOMContentLoaded or readyState 'interactive' to handle direct file opening.
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
     startFluctuation();
   } else if (typeof window.addEventListener === 'function') {
+    window.addEventListener('DOMContentLoaded', startFluctuation, { once: true });
     window.addEventListener('load', startFluctuation, { once: true });
   }
 })();
