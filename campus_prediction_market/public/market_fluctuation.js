@@ -126,6 +126,12 @@
 
   // Timer management – start immediately after page load
   const startFluctuation = () => {
+    // Ensure markets data is available before starting the loop
+    if (typeof markets === 'undefined' || !Array.isArray(markets)) {
+      // Retry shortly – this will run again once app.js has populated the variable
+      setTimeout(startFluctuation, 100);
+      return;
+    }
     if (window.fluctuationTimer) clearInterval(window.fluctuationTimer);
     fluctuateMarkets();
     window.fluctuationTimer = setInterval(fluctuateMarkets, 2500);
