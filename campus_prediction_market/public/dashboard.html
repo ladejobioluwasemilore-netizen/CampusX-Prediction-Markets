@@ -1167,12 +1167,13 @@ function updateMarketPriceElements(m){
 function sparkPoints(m){const vals=m.trend||[m.yes];const hi=Math.max(...vals),lo=Math.min(...vals);return vals.map((v,i)=>(i/Math.max(1,vals.length-1)*100)+','+(22-(v-lo)/(hi-lo||1)*19)).join(' ')}
 setInterval(()=>{
  if(document.hidden)return;
- if(sharedReady)return; /* Stop random walk when real backend data is available */
+ // Keep the existing automatic price ticker active even when linked account data is available.
  const nowTs=Date.now();let changed=false;
  const nudge=(value,direction,limit=25)=>{
   value=Number(value)||1.8;
   if(value<=1.05)direction=1;else if(value>=limit)direction=-1;
-  const step=.01+Math.random()*.025;
+  // Scale movement to the current odds so both short- and long-priced outcomes move visibly.
+  const step=Math.max(.01,Math.min(.12,Number(value)*(.003+Math.random()*.009)));
   let next=Number((Number(value)+direction*step).toFixed(2));
   next=Math.max(1.05,Math.min(limit,next));
   // Avoid rounded-away ticks: every open market produces a visible price-history update.
@@ -1220,9 +1221,18 @@ setInterval(()=>{
  }
  // Refresh every open position against the same latest market snapshot, on every tick.
  // This also updates cards when a market price rounds to the same displayed value.
- if($('page-portfolio')?.classList.contains('active')){
-  syncLinkedMarketData();
-  renderPositionCards();
+ // Keep position cards and their chart/return figures in sync even when another page is active.
+ renderPositionCards();
+ // Recalculate the slip's combined odds, potential return and potential profit on every tick.
+ if(slip.length){
+  slip.forEach((x,i)=>{
+   const market=state.markets.find(m=>String(m.id)===String(x.id));
+   if(market){x.odds=String(x.outcome||'Yes').toLowerCase()==='no'?market.no:market.yes;}
+   const row=$('slipItems')?.children[i];
+   const odds=row?.querySelector('.muted');
+   if(odds)odds.textContent=`${x.outcome} · ${Number(x.odds).toFixed(2)}× ${x.status&&x.status!=='Open'?' · '+x.status:''}`;
+  });
+  calcSlip();
  }
 },4500);
 // Election countdown uses a single fixed UTC start date shared by all devices.
