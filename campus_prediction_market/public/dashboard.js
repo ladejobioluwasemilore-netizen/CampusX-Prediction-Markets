@@ -44,6 +44,29 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');setT
 const save=()=>{localStorage.setItem('campusXWalletBalance',String(balance));localStorage.setItem('campusXWalletRequests',JSON.stringify(requests));localStorage.setItem('campusXPositions',JSON.stringify(positions))};
 function marketCard(m){const y=Number(m.yes??m.yes_price??.5),n=Number(m.no??m.no_price??(1-y)),pickedYes=slipSelections.some(x=>String(x.marketId)===String(m.id)&&x.side==='YES'),pickedNo=slipSelections.some(x=>String(x.marketId)===String(m.id)&&x.side==='NO');return `<article class="dash-market-card"><small>${esc(m.category||'CAMPUS MARKET')} · ${esc(m.status||'OPEN')}${m.section?' · '+esc(m.scope||m.section)+' · '+esc(m.position||''):''}</small><h3>${esc(m.question)}</h3><p>${esc(m.desc||m.description||'CampusX prediction market. Review the market rules before participating.')}</p><div class="dash-market-actions"><button class="yes ${pickedYes?'slip-picked':''}" data-slip-pick="YES" data-id="${esc(m.id)}" ${m.status&&m.status!=='OPEN'?'disabled':''}>${pickedYes?'✓ Selected YES':'Select YES'} · ${Math.round(y*100)}%</button><button class="no ${pickedNo?'slip-picked':''}" data-slip-pick="NO" data-id="${esc(m.id)}" ${m.status&&m.status!=='OPEN'?'disabled':''}>${pickedNo?'✓ Selected NO':'Select NO'} · ${Math.round(n*100)}%</button></div></article>`}
 function renderMarkets(){
+  const host=$('#allMarketGrid');if(!host)return;
+  const q=($('#marketSearch')?.value||'').toLowerCase().trim();
+  const list=marketList.filter(m=>{
+   const category=String(m.category||'').toLowerCase();
+   const election=category.includes('election');
+   const matchesCategory=activeMarketCategory==='All'||(activeMarketCategory==='Elections'?election:category===activeMarketCategory.toLowerCase());
+   return matchesCategory&&`${m.question} ${m.category} ${m.scope||''} ${m.position||''}`.toLowerCase().includes(q);
+  });
+  host.innerHTML=list.map(marketCard).join('')||`<div class="tracked-empty"><b>No ${activeMarketCategory==='All'?'':esc(activeMarketCategory.toLowerCase())+' '}markets yet</b>There are no markets in this category right now. Check another category or come back later.</div>`;
+  if($('#marketResultLabel'))$('#marketResultLabel').textContent=activeMarketCategory==='All'?'Showing all categories':`Showing ${activeMarketCategory} markets`;
+  if($('#marketResultCount'))$('#marketResultCount').textContent=`${list.length} MARKET${list.length===1?'':'S'}`;
+  // Keep the overview preview populated independently from the full Markets page.
+  // Exactly three cards are shown initially; the remaining catalogue is rendered only
+  // in the expandable region and remains expanded across market re-renders.
+  const preview=$('#overviewMarketGrid'),more=$('#overviewMoreMarkets'),expand=$('#toggleOverviewMarkets');
+  const opened=expand?.getAttribute('aria-expanded')==='true';
+  if(preview){preview.innerHTML=marketList.slice(0,3).map(marketCard).join('');preview.style.display='grid';}
+  if(more){more.innerHTML=opened?marketList.slice(3).map(marketCard).join(''):'';more.hidden=!opened;more.style.display=opened?'grid':'none';}
+  if(expand){expand.textContent=opened?'Show fewer markets ↑':`View all markets ↓ (${Math.max(0,marketList.length-3)} more)`;expand.disabled=marketList.length<=3;}
+  $$('[data-slip-pick]').forEach(b=>b.onclick=()=>toggleSlipSelection(b.dataset.id,b.dataset.slipPick));
+  // Update live charts after market list changes
+  if (typeof updateLiveCharts === 'function') updateLiveCharts();
+}
  const host=$('#allMarketGrid');if(!host)return;
  const q=($('#marketSearch')?.value||'').toLowerCase().trim();
  const list=marketList.filter(m=>{
