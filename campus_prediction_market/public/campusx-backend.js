@@ -92,6 +92,20 @@ const api = sb ? {
     const { error } = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: confirmUrl() } });
     if (error) fail(error);
   },
+  async signInWithGoogle() {
+    localStorage.setItem(REMEMBER_FLAG, '1');
+    const redirectTo = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}dashboard.html`;
+    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
+    if (error) fail(error);
+  },
+  async resetPassword(email) {
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: confirmUrl() });
+    if (error) fail(error);
+  },
+  async updatePassword(password) {
+    const { error } = await sb.auth.updateUser({ password });
+    if (error) fail(error);
+  },
   async currentUser() {
     const { data: { user: authUser }, error } = await sb.auth.getUser();
     if (error) {
@@ -201,8 +215,8 @@ if (sb) {
     } else if (page.startsWith('admin')) {
       window.CampusXAdminStart?.(user);
       syncMarkets(user);
-    } else if (user && !hadCache) {
-      // Arrived from the email confirmation link: go straight to the dashboard.
+    } else if (user && !hadCache && !location.hash.includes('type=recovery')) {
+      // Arrived from the email confirmation link or OAuth: go straight to the dashboard.
       location.href = 'dashboard.html';
     } else if (!user && hadCache) {
       window.CampusXSignedOut?.();
@@ -229,6 +243,9 @@ if (sb) {
     }
   });
   checkAccount();
+  sb.auth.onAuthStateChange(event => {
+    if (event === 'PASSWORD_RECOVERY') window.CampusXPasswordRecovery?.();
+  });
 }
 
 // Pull the shared markets into this page and keep listening for admin changes.
