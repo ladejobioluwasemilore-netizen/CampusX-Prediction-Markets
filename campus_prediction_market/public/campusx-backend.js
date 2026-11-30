@@ -85,6 +85,8 @@ const api = sb ? {
     if (user.status === 'SUSPENDED') { await sb.auth.signOut(); cache(null); throw new Error('This account is currently deactivated.'); }
     await sb.rpc('record_login');
     cache(user);
+    // After successful sign‑in, navigate to dashboard.
+    location.href = 'dashboard.html';
     return user;
   },
   async signOut() { await sb.auth.signOut(); cache(null); },
