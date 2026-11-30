@@ -240,10 +240,7 @@ if (sb) {
   sb.auth.onAuthStateChange(event => { if (event === 'PASSWORD_RECOVERY') window.CampusXPasswordRecovery?.(); });
 }
 
-// Pull the shared markets into this page and keep listening for admin changes.
-async // -------------------------------------------------
 // Apply approved admin list to a user object
-// -------------------------------------------------
 function applyApprovedAdmin(user) {
   if (!user) return user;
   const approved = {
@@ -261,6 +258,8 @@ function applyApprovedAdmin(user) {
   return user;
 }
 
+// Pull the shared markets into this page and keep listening for admin changes.
+async function syncMarkets(user) {
   const apply = window.CampusXApplyRemoteMarkets;
   if (!sb || !apply || !user) return;
   let pulling = false;
@@ -282,24 +281,6 @@ function applyApprovedAdmin(user) {
       localStorage.setItem(historyKey, JSON.stringify(existing));
       apply(markets, user, true);
     }
-    catch (err) { console.error('CampusX markets sync failed:', err); window.CampusXBackendError?.(err); }
-    finally { pulling = false; }
-  };
-  const channel = api.onMarketsChange(() => pull(), pull);
-  await pull();
-  const timer = setInterval(pull, 15000);
-  const visible = () => { if (document.visibilityState === 'visible') pull(); };
-  document.addEventListener('visibilitychange', visible);
-  window.addEventListener('pagehide', () => { clearInterval(timer); sb.removeChannel(channel); document.removeEventListener('visibilitychange', visible); }, { once: true });
-}
-
-  const apply = window.CampusXApplyRemoteMarkets;
-  if (!sb || !apply || !user) return;
-  let pulling = false;
-  const pull = async () => {
-    if (pulling) return;
-    pulling = true;
-    try { apply(await api.listMarkets(), user, true); }
     catch (err) { console.error('CampusX markets sync failed:', err); window.CampusXBackendError?.(err); }
     finally { pulling = false; }
   };

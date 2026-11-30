@@ -351,3 +351,11 @@ svg.local-icon {
 #usersList .table{min-width:620px;}
 #usersList .request-status.complete{color:#27a862;}
 #usersList .request-status.pending{color:#c08c20;}
+
+/* Responsive auth modals & overflow prevention */
+.modal-backdrop{overflow-y:auto!important;-webkit-overflow-scrolling:touch;}
+.auth-modal-card{width:min(92vw,440px)!important;max-height:min(90vh,90dvh)!important;overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;margin:auto!important;padding:clamp(16px,4vw,24px)!important;}
+.auth-modal-card form{width:100%!important;box-sizing:border-box!important;}
+.auth-modal-card input{box-sizing:border-box!important;max-width:100%!important;}
+.auth-row-between{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;flex-wrap:wrap!important;margin:10px 0!important;}
+.auth-link-btn{background:none!important;border:0!important;padding:4px 0!important;font-size:11px!important;color:#1f7047!important;cursor:pointer!important;text-decoration:underline!important;}

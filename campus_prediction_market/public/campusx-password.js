@@ -19,34 +19,9 @@
   };
   const form = document.getElementById('authForm');
   if (!form) return;
+  // If the password field doesn't already have a toggle, add it
   const pass = form.querySelector('[name=password]');
-  window.CampusXAddEye(pass);
-  const forgot = document.createElement('button');
-  forgot.type = 'button'; forgot.className = 'cx-forgot'; forgot.textContent = 'Forgot password?';
-  pass.closest('label').after(forgot);
-  const isLogin = () => document.querySelector('[data-auth].selected')?.dataset.auth === 'login';
-  const sync = () => { forgot.style.display = isLogin() ? '' : 'none'; };
-  document.querySelectorAll('[data-auth]').forEach(b => b.addEventListener('click', () => setTimeout(sync)));
-  new MutationObserver(sync).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
-  sync();
-  const say = m => (window.toast ? window.toast(m) : alert(m));
-  forgot.onclick = async () => {
-    let email = String(form.querySelector('[name=email]').value || '').trim().toLowerCase();
-    if (!email) email = String(prompt('Enter your account email address:') || '').trim().toLowerCase();
-    if (!email) return say('Enter your email address first.');
-    forgot.disabled = true; forgot.textContent = 'Sending reset link…';
-    try {
-      const api = await window.CampusXBackendReady;
-      if (typeof api?.requestPasswordReset === 'function') await api.requestPasswordReset(email);
-      else {
-        // Works even if an older cached accounts file is loaded.
-        const client = api?.client || (window.CAMPUSX_SUPABASE && window.supabase.createClient(window.CAMPUSX_SUPABASE.url, window.CAMPUSX_SUPABASE.key));
-        if (!client) throw new Error('Accounts are not connected yet. Please refresh and try again.');
-        const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname.replace(/[^/]*$/, '') + 'reset-password.html' });
-        if (error) throw error;
-      }
-      say('If an account exists for ' + email + ', a password reset link has been sent. Check your inbox and spam folder.');
-    } catch (err) { say(err?.message || 'Could not send the reset link. Please try again.'); }
-    finally { forgot.disabled = false; forgot.textContent = 'Forgot password?'; }
-  };
+  if (pass && !document.getElementById('togglePasswordBtn')) {
+    window.CampusXAddEye(pass);
+  }
 })();
