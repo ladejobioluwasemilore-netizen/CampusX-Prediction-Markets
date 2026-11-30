@@ -262,6 +262,38 @@ async function syncMarkets(user) {
   const pull = async () => {
     if (pulling) return;
     pulling = true;
+    try {
+      const markets = await api.listMarkets();
+      // Record price history for each market
+      const historyKey = 'campusXMarketPriceHistory';
+      const existing = (()=>{try{return JSON.parse(localStorage.getItem(historyKey)||'{}')}catch{return {}}})();
+      markets.forEach(m=>{
+        const id = String(m.id||m.question);
+        const entry = {price: Number(m.yes??m.yes_price??.5), timestamp: Date.now()};
+        if (!existing[id]) existing[id]=[];
+        existing[id].push(entry);
+        // Keep only recent 100 entries
+        if (existing[id].length>100) existing[id]=existing[id].slice(-100);
+      });
+      localStorage.setItem(historyKey, JSON.stringify(existing));
+      apply(markets, user, true);
+    }
+    catch (err) { console.error('CampusX markets sync failed:', err); window.CampusXBackendError?.(err); }
+    finally { pulling = false; }
+  };
+  const channel = api.onMarketsChange(() => pull(), pull);
+  await pull();
+  const timer = setInterval(pull, 15000);
+  const visible = () => { if (document.visibilityState === 'visible') pull(); };
+  document.addEventListener('visibilitychange', visible);
+  window.addEventListener('pagehide', () => { clearInterval(timer); sb.removeChannel(channel); document.removeEventListener('visibilitychange', visible); }, { once: true });
+}
+  const apply = window.CampusXApplyRemoteMarkets;
+  if (!sb || !apply || !user) return;
+  let pulling = false;
+  const pull = async () => {
+    if (pulling) return;
+    pulling = true;
     try { apply(await api.listMarkets(), user, true); }
     catch (err) { console.error('CampusX markets sync failed:', err); window.CampusXBackendError?.(err); }
     finally { pulling = false; }
