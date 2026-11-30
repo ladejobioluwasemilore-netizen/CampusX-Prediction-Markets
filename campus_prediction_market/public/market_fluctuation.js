@@ -133,11 +133,13 @@
   window.startFluctuation = startFluctuation;
 
   // Auto‑start for all users (admins can still override via setTempPrice)
-  // Use DOMContentLoaded or readyState 'interactive' to handle direct file opening.
+  // Handle direct file opening (file://) and normal page loads.
   if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    // Page already parsed – start the fluctuation loop immediately.
     startFluctuation();
   } else if (typeof window.addEventListener === 'function') {
+    // Ensure we catch both DOMContentLoaded (common for file://) and load.
     window.addEventListener('DOMContentLoaded', startFluctuation, { once: true });
-    window.addEventListener('load', startFluctuation, { once: true });
+    window.addEventListener('load',          startFluctuation, { once: true });
   }
 })();
