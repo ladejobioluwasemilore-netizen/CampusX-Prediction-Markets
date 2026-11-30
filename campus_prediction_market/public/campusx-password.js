@@ -37,7 +37,14 @@
     forgot.disabled = true; forgot.textContent = 'Sending reset link…';
     try {
       const api = await window.CampusXBackendReady;
-      await api.requestPasswordReset(email);
+      if (typeof api?.requestPasswordReset === 'function') await api.requestPasswordReset(email);
+      else {
+        // Works even if an older cached accounts file is loaded.
+        const client = api?.client || (window.CAMPUSX_SUPABASE && window.supabase.createClient(window.CAMPUSX_SUPABASE.url, window.CAMPUSX_SUPABASE.key));
+        if (!client) throw new Error('Accounts are not connected yet. Please refresh and try again.');
+        const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname.replace(/[^/]*$/, '') + 'reset-password.html' });
+        if (error) throw error;
+      }
       say('If an account exists for ' + email + ', a password reset link has been sent. Check your inbox and spam folder.');
     } catch (err) { say(err?.message || 'Could not send the reset link. Please try again.'); }
     finally { forgot.disabled = false; forgot.textContent = 'Forgot password?'; }
