@@ -121,8 +121,7 @@ function updateMarketCards(){
       if(noBtn){const picked=marketSlip.some(x=>String(x.marketId)===String(m.id)&&x.side==='NO');noBtn.classList.toggle('slip-picked',picked);noBtn.textContent=`${picked?'✓ SELECTED · ':''}NO · ${no.toFixed(2)}`;}
     });
   }
-  const lit=$('#literaryCollegeOptions');
-  if(lit){
+    if(lit){
     lit.querySelectorAll('.literary-option').forEach(opt=>{
       const id=opt.querySelector('[data-trade]')?.dataset.trade;
       const m=id&&markets.find(x=>String(x.id)===String(id));
@@ -131,6 +130,7 @@ function updateMarketCards(){
     });
   }
   if($('#tickerTrack'))$('#tickerTrack').innerHTML=markets.slice(0,6).map(m=>`<span>${esc(m.question.slice(0,48))} <b>YES ${Math.round(m.yes*100)}%</b></span>`).join('');
+  syncLandingSlipPrices();
 }
 window.updateMarketCards=updateMarketCards;
 let chartAnimationFrame=null, chartSeriesCache={};
@@ -138,11 +138,89 @@ function chartSeries(m,side){let key=m.id+'-'+side;if(chartSeriesCache[key])retu
 function drawMarketChart(m,side,animate=true){let canvas=$('#marketFluctuationChart');if(!canvas)return;let ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2),w=Math.max(260,rect.width),h=Math.max(130,rect.height);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);let values=chartSeries(m,side),start=performance.now(),duration=animate?850:0,lastPaint=0;const render=now=>{if(!canvas.isConnected||!$('#tradeModal')?.classList.contains('show')){chartAnimationFrame=null;return}if(now-lastPaint<35){chartAnimationFrame=requestAnimationFrame(render);return}lastPaint=now;let t=duration?Math.min(1,(now-start)/duration):1,eased=1-Math.pow(1-t,3),count=Math.max(2,Math.ceil(values.length*eased)),shown=values.slice(0,count);let pad={l:8,r:8,t:12,b:12},min=Math.max(0,Math.min(...values)-.07),max=Math.min(1,Math.max(...values)+.07);if(max-min<.12){min=Math.max(0,min-.05);max=Math.min(1,max+.05)}let x=i=>pad.l+(w-pad.l-pad.r)*(i/(values.length-1)),y=v=>pad.t+(h-pad.t-pad.b)*(1-(v-min)/(max-min));ctx.clearRect(0,0,w,h);ctx.strokeStyle='#edf2ed';ctx.lineWidth=1;for(let j=0;j<4;j++){let yy=pad.t+(h-pad.t-pad.b)*j/3;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke()}if(shown.length>1){const last=shown.length-1,latestUp=shown[last]>=shown[last-1],trendColor=latestUp?'#24834d':'#dc4545';let grad=ctx.createLinearGradient(0,pad.t,0,h);grad.addColorStop(0,'rgba(36,131,77,.12)');grad.addColorStop(1,'rgba(255,255,255,0)');ctx.beginPath();shown.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.lineTo(x(last),h-pad.b);ctx.lineTo(x(0),h-pad.b);ctx.closePath();ctx.fillStyle=grad;ctx.fill();ctx.lineWidth=2.7;ctx.lineJoin='round';ctx.lineCap='round';for(let i=1;i<shown.length;i++){ctx.beginPath();ctx.moveTo(x(i-1),y(shown[i-1]));ctx.lineTo(x(i),y(shown[i]));ctx.strokeStyle=shown[i]>=shown[i-1]?'#24834d':'#dc4545';ctx.stroke()}ctx.beginPath();ctx.arc(x(last),y(shown[last]),4,0,Math.PI*2);ctx.fillStyle=trendColor;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();$('#chartCurrentPrice').style.color=trendColor;$('#chartCurrentPrice').title=latestUp?'Latest recorded market movement increased':'Latest recorded market movement decreased'}if(t<1)chartAnimationFrame=requestAnimationFrame(render);else chartAnimationFrame=null};if(chartAnimationFrame)cancelAnimationFrame(chartAnimationFrame);if(duration)chartAnimationFrame=requestAnimationFrame(render);else render(start)}
 function updateMarketChart(animate=true){if(!activeMarket||!$('#tradeModal')?.classList.contains('show'))return;let side=outcome,yes=Number(activeMarket.yes),no=Number(activeMarket.no??activeMarket.no_price??(1-yes)),price=side==='YES'?yes:no;if($('#yesPrice'))$('#yesPrice').textContent='₦'+yes.toFixed(2);if($('#noPrice'))$('#noPrice').textContent='₦'+no.toFixed(2);if($('#yesProb'))$('#yesProb').textContent=Math.round(yes*100)+'% displayed price';if($('#noProb'))$('#noProb').textContent=Math.round(no*100)+'% displayed price';updateEstimate();$('#chartTitle').textContent=side+' price movement';$('#chartCurrentPrice').textContent='₦'+price.toFixed(2);$('#chartSelectedSide').textContent=side;drawMarketChart(activeMarket,side,animate)}
 // Multi-market selection slip and payment review
-function ensureSlipUI(){if(document.getElementById('cxSlipFloat'))return;const float=document.createElement('button');float.id='cxSlipFloat';float.type='button';float.className='cx-slip-float';float.innerHTML='<span class="cx-slip-icon">▤</span><span><b>Market slip</b><small id="cxSlipCount">0 selections</small></span><strong id="cxSlipFloatTotal">₦0</strong>';document.body.appendChild(float);float.onclick=openSlip;const modal=document.createElement('div');modal.id='cxSlipModal';modal.className='cx-slip-backdrop';modal.innerHTML=`<section class="cx-slip-panel" role="dialog" aria-modal="true" aria-labelledby="cxSlipTitle"><button class="cx-slip-close" type="button" aria-label="Close">×</button><span class="eyebrow">YOUR SELECTIONS</span><h2 id="cxSlipTitle">Market slip</h2><div id="cxSlipItems"></div><div class="cx-slip-stake"><label for="cxSlipStake">Total stake</label><div><span>₦</span><input id="cxSlipStake" type="number" min="100" step="50" value="1000"></div></div><div class="cx-slip-totals"><div><span>Combined multiplier</span><b id="cxSlipMultiplier">1.00×</b></div><div><span>Estimated total return</span><b id="cxSlipReturn">₦1,000.00</b></div><div><span>Potential profit</span><b id="cxSlipProfit">₦0.00</b></div></div><button class="btn btn-primary full" id="cxProceedPayment" type="button">Proceed to Payment</button><p class="cx-slip-note">Returns are estimates based on the displayed market prices.</p></section>`;document.body.appendChild(modal);modal.querySelector('.cx-slip-close').onclick=()=>modal.classList.remove('show');modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('show')});$('#cxSlipStake').addEventListener('input',renderSlip);$('#cxProceedPayment').onclick=proceedSlipPayment;}
-function slipMultiplier(){return marketSlip.reduce((v,x)=>v*(1/x.price),1)}
-function renderSlip(){ensureSlipUI();const count=marketSlip.length,stake=Math.max(0,Number($('#cxSlipStake').value)||0),mult=slipMultiplier(),ret=stake*mult;$('#cxSlipCount').textContent=`${count} selection${count===1?'':'s'}`;$('#cxSlipFloatTotal').textContent=fmt(ret);$('#cxSlipFloat').classList.toggle('visible',count>0);$('#cxSlipItems').innerHTML=marketSlip.length?marketSlip.map((x,i)=>`<article class="cx-slip-item"><div><b>${esc(x.question)}</b><small>${esc(x.side)} · Price ${x.price.toFixed(2)} · ${esc(x.category)}</small></div><button type="button" data-slip-remove="${i}" aria-label="Remove selection">×</button></article>`).join(''):'<p class="cx-slip-empty">No markets selected yet. Choose YES or NO on a market to add it here.</p>';$('#cxSlipMultiplier').textContent=Number.isFinite(mult)?mult.toFixed(2)+'×':'—';$('#cxSlipReturn').textContent=fmt(ret);$('#cxSlipProfit').textContent=fmt(Math.max(0,ret-stake));$$('[data-slip-remove]').forEach(b=>b.onclick=()=>{marketSlip.splice(Number(b.dataset.slipRemove),1);updateMarketCards();renderSlip()});}
+let landingSlipMode='combined';
+function syncLandingSlipPrices(){
+ if(!marketSlip.length)return;
+ marketSlip.forEach(x=>{
+  const m=markets.find(mk=>String(mk.id)===String(x.marketId));
+  if(m){x.price=x.side==='YES'?Number(m.yes):Number(m.no??m.no_price??(1-Number(m.yes)));x.question=m.question;}
+ });
+ if(document.getElementById('cxSlipFloat'))calcLandingSlip();
+}
+function ensureSlipUI(){
+ if(document.getElementById('cxSlipFloat'))return;
+ const float=document.createElement('button');
+ float.id='cxSlipFloat';float.type='button';float.className='cx-slip-float';
+ float.innerHTML='<span class="cx-slip-icon">▤</span><span><b>Payment slip</b><small id="cxSlipCount">0 selections</small></span><strong id="cxSlipFloatTotal">₦0</strong>';
+ document.body.appendChild(float);
+ float.onclick=openSlip;
+ const modal=document.createElement('div');
+ modal.id='cxSlipModal';modal.className='cx-slip-backdrop';
+ modal.innerHTML=`<section class="cx-slip-panel" role="dialog" aria-modal="true" aria-labelledby="cxSlipTitle"><div class="cx-slip-head"><div><span class="eyebrow">PREDICTION &amp; PAYMENT SLIP</span><h2 id="cxSlipTitle">Market slip</h2><div class="cx-slip-head-meta"><span class="cx-slip-live"><i></i> Live listing odds</span></div></div><div class="cx-slip-head-acts"><button type="button" class="cx-slip-clear" id="cxSlipClearBtn">Clear all</button><button class="cx-slip-close" type="button" aria-label="Close">×</button></div></div><div class="cx-slip-scroll"><div class="cx-slip-modes" id="cxSlipModeGroup" role="group" aria-label="Calculation mode"><button type="button" class="active" data-cx-slip-mode="combined"><span>Combined multi</span><small>All odds multiplied</small></button><button type="button" data-cx-slip-mode="singles"><span>All markets (singles)</span><small>Sum of each market</small></button></div><div id="cxSlipItems" class="cx-slip-items"></div><div class="cx-slip-stake"><label for="cxSlipStake"><span id="cxSlipStakeLabel">Total stake (₦)</span><span id="cxSlipStakeHint">Combined slip</span></label><div class="cx-slip-stake-box"><span>₦</span><input id="cxSlipStake" type="number" min="100" step="50" value="1000"></div><div class="cx-slip-presets" id="cxSlipPresets"><button type="button" data-cx-preset="500">₦500</button><button type="button" data-cx-preset="1000">₦1,000</button><button type="button" data-cx-preset="2500">₦2,500</button><button type="button" data-cx-preset="5000">₦5,000</button><button type="button" data-cx-preset="10000">₦10,000</button></div></div><div class="cx-slip-totals"><div class="cx-slip-grid"><div class="cx-slip-cell"><small id="cxSlipOddsLbl">Combined odds</small><strong id="cxSlipMultiplier">1.00×</strong></div><div class="cx-slip-cell"><small>Total stake outlay</small><strong id="cxSlipOutlay">₦0</strong></div><div class="cx-slip-cell"><small>Selections</small><strong id="cxSlipSelCount">0 markets</strong></div><div class="cx-slip-cell"><small>Potential net profit</small><strong id="cxSlipProfit" style="color:#11834f">₦0.00</strong></div></div><div class="cx-slip-hero-ret"><div><small id="cxSlipRetLbl">CALCULATED TOTAL EARNINGS</small></div><strong id="cxSlipReturn">₦0.00</strong></div><div class="cx-slip-compare" id="cxSlipCompare"></div></div><button class="btn btn-primary full" id="cxProceedPayment" type="button">Proceed to Dashboard Slip</button><p class="cx-slip-note">Odds and potential earnings recalculate live from the current market listing.</p></div></section>`;
+ document.body.appendChild(modal);
+ modal.querySelector('.cx-slip-close').onclick=()=>modal.classList.remove('show');
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('show')});
+ $('#cxSlipStake').addEventListener('input',calcLandingSlip);
+ $('#cxSlipClearBtn').onclick=()=>{marketSlip=[];updateMarketCards();renderSlip();};
+ $('#cxSlipModeGroup').onclick=e=>{const b=e.target.closest('[data-cx-slip-mode]');if(!b)return;landingSlipMode=b.dataset.cxSlipMode==='singles'?'singles':'combined';renderSlip();};
+ $('#cxSlipPresets').onclick=e=>{const b=e.target.closest('[data-cx-preset]');if(!b)return;$('#cxSlipStake').value=Number(b.dataset.cxPreset||1000);calcLandingSlip();};
+ $('#cxProceedPayment').onclick=proceedSlipPayment;
+}
+function slipMultiplier(){return marketSlip.reduce((v,x)=>v*(1/Math.max(0.01,Number(x.price||0.5))),1)}
+function calcLandingSlip(){
+ if(!document.getElementById('cxSlipFloat'))return;
+ const count=marketSlip.length,stake=Math.max(0,Number($('#cxSlipStake').value)||0);
+ const mult=count?slipMultiplier():1;
+ const oddsList=marketSlip.map(x=>1/Math.max(0.01,Number(x.price||0.5)));
+ const oddsSum=oddsList.reduce((a,b)=>a+b,0);
+ const combinedRet=count?stake*mult:0;
+ const singlesRet=oddsList.reduce((sum,o)=>sum+stake*o,0);
+ const isSingles=landingSlipMode==='singles';
+ const totalOutlay=isSingles?stake*count:(count?stake:0);
+ const totalRet=isSingles?singlesRet:combinedRet;
+ const netProfit=Math.max(0,totalRet-totalOutlay);
+ $('#cxSlipCount').textContent=`${count} selection${count===1?'':'s'}`;
+ $('#cxSlipFloatTotal').textContent=fmt(totalRet);
+ $('#cxSlipFloat').classList.toggle('visible',count>0);
+ marketSlip.forEach((x,i)=>{
+  const card=document.querySelector(`[data-cx-slip-card="${i}"]`);
+  if(!card)return;
+  const o=1/Math.max(0.01,Number(x.price||0.5));
+  const oEl=card.querySelector('[data-cx-leg-odds]');if(oEl)oEl.textContent=o.toFixed(2)+'×';
+  const pEl=card.querySelector('[data-cx-leg-price]');if(pEl)pEl.textContent=`₦${Number(x.price).toFixed(2)} (${Math.round(Number(x.price)*100)}%)`;
+  const eEl=card.querySelector('[data-cx-leg-est]');if(eEl)eEl.innerHTML=`Est. <b>${fmt(stake*o)}</b>`;
+ });
+ if($('#cxSlipStakeLabel'))$('#cxSlipStakeLabel').textContent=isSingles?'Stake per market (₦)':'Total stake (₦)';
+ if($('#cxSlipStakeHint'))$('#cxSlipStakeHint').textContent=isSingles?`${count} market${count===1?'':'s'} separately`:'Combined slip';
+ if($('#cxSlipOddsLbl'))$('#cxSlipOddsLbl').textContent=isSingles?'Total odds (sum / avg)':'Combined odds';
+ if($('#cxSlipMultiplier'))$('#cxSlipMultiplier').textContent=isSingles?(count?`${oddsSum.toFixed(2)}× sum · ${(oddsSum/count).toFixed(2)}× avg`:'0.00×'):(count?mult.toFixed(2)+'×':'1.00×');
+ if($('#cxSlipOutlay'))$('#cxSlipOutlay').textContent=isSingles&&count>1?`${fmt(totalOutlay)} (${count} × ${fmt(stake)})`:fmt(totalOutlay);
+ if($('#cxSlipSelCount'))$('#cxSlipSelCount').textContent=`${count} market${count===1?'':'s'}`;
+ if($('#cxSlipRetLbl'))$('#cxSlipRetLbl').textContent=isSingles?'ALL MARKETS TOTAL EARNINGS (SINGLES)':'CALCULATED TOTAL EARNINGS (COMBINED)';
+ $('#cxSlipReturn').textContent=fmt(totalRet);
+ $('#cxSlipProfit').textContent='+'+fmt(netProfit);
+ if($('#cxSlipCompare')){
+  $('#cxSlipCompare').textContent=count>1?(isSingles?`Combined multi-pick option: ${mult.toFixed(2)}× odds → ${fmt(combinedRet)}`:`All ${count} markets as singles (${fmt(stake)} each = ${fmt(stake*count)} outlay): ${fmt(singlesRet)} total earnings.`):(count===1?`Single market selection · ${oddsSum.toFixed(2)}× live listing odds.`:'');
+ }
+ const btn=$('#cxProceedPayment');
+ if(btn){btn.disabled=!count;btn.textContent=count?(user?`Continue to Dashboard · ${fmt(totalOutlay)}`:`Sign up to place · ${fmt(totalOutlay)}`):'Select markets to continue';}
+}
+function renderSlip(){
+ ensureSlipUI();
+ syncLandingSlipPrices();
+ if($('#cxSlipModeGroup'))$('#cxSlipModeGroup').querySelectorAll('[data-cx-slip-mode]').forEach(b=>b.classList.toggle('active',b.dataset.cxSlipMode===landingSlipMode));
+ const stake=Math.max(0,Number($('#cxSlipStake').value)||0);
+ $('#cxSlipItems').innerHTML=marketSlip.length?marketSlip.map((x,i)=>{
+  const o=1/Math.max(0.01,Number(x.price||0.5));
+  const isYes=String(x.side||'YES').toUpperCase()==='YES';
+  return `<article class="cx-slip-item" data-cx-slip-card="${i}"><div class="cx-slip-item-top"><div class="cx-slip-badges"><span class="cx-slip-cat">${esc(x.category||'Market')}</span><span class="cx-slip-side ${isYes?'yes':'no'}">${esc(x.side)}</span></div><div class="cx-slip-acts"><button type="button" class="cx-slip-flip" data-cx-flip="${i}">Switch to ${isYes?'NO':'YES'}</button><button type="button" class="cx-slip-item-del" data-slip-remove="${i}" aria-label="Remove selection">×</button></div></div><b class="cx-slip-q">${esc(x.question)}</b><div class="cx-slip-item-meta"><div><strong data-cx-leg-odds>${o.toFixed(2)}×</strong> · <span data-cx-leg-price>₦${Number(x.price).toFixed(2)} (${Math.round(Number(x.price)*100)}%)</span></div><div class="cx-slip-item-est" data-cx-leg-est>Est. <b>${fmt(stake*o)}</b></div></div></article>`;
+ }).join(''):'<p class="cx-slip-empty">No markets selected yet. Choose YES or NO on any market listing to calculate odds and earnings.</p>';
+ $$('[data-slip-remove]').forEach(b=>b.onclick=()=>{marketSlip.splice(Number(b.dataset.slipRemove),1);updateMarketCards();renderSlip()});
+ $$('[data-cx-flip]').forEach(b=>b.onclick=()=>{const x=marketSlip[Number(b.dataset.cxFlip)];if(!x)return;const m=markets.find(mk=>String(mk.id)===String(x.marketId));x.side=x.side==='YES'?'NO':'YES';if(m)x.price=x.side==='YES'?Number(m.yes):Number(m.no??m.no_price??(1-Number(m.yes)));updateMarketCards();renderSlip();});
+ calcLandingSlip();
+}
 function openSlip(){ensureSlipUI();renderSlip();$('#cxSlipModal').classList.add('show')}
-function proceedSlipPayment(){if(!marketSlip.length)return toast('Select at least one market first.');if(!user){$('#cxSlipModal').classList.remove('show');openAuth('signup');return}const stake=Number($('#cxSlipStake').value);if(!Number.isFinite(stake)||stake<100)return toast('Enter a total stake of at least ₦100.');localStorage.setItem('campusXPendingSlip',JSON.stringify({stake,selections:marketSlip,createdAt:new Date().toISOString()}));toast('Your selections are saved locally. Payment checkout will be added with the backend.');$('#cxSlipModal').classList.remove('show')}
+function proceedSlipPayment(){if(!marketSlip.length)return toast('Select at least one market first.');const stake=Number($('#cxSlipStake').value);if(!Number.isFinite(stake)||stake<100)return toast('Enter a stake of at least ₦100.');localStorage.setItem('campusXPendingSlip',JSON.stringify({stake,mode:landingSlipMode,selections:marketSlip,createdAt:new Date().toISOString()}));if(!user){$('#cxSlipModal').classList.remove('show');openAuth('signup');return toast('Sign in or create an account to place your saved slip.');}$('#cxSlipModal').classList.remove('show');window.location.href='dashboard.html';}
 ensureSlipUI();renderSlip();
 function openTrade(id,side='YES'){let m=markets.find(x=>x.id===id);if(!m||m.status!=='OPEN'){toast('This market is not open for trading.');return}if(new Date(m.close)<=new Date()){toast('This market has passed its closing time.');return}activeMarket=m;outcome=side;$('#tradeQuestion').textContent=m.question;$('#tradeMeta').textContent=`${m.category} · ${closeLabel(m.close)}`;$('#yesPrice').textContent='₦'+Number(m.yes).toFixed(2);$('#noPrice').textContent='₦'+Number(m.no??m.no_price??(1-m.yes)).toFixed(2);$('#yesProb').textContent=Math.round(m.yes*100)+'% displayed price';$('#noProb').textContent=Math.round(Number(m.no??m.no_price??(1-m.yes))*100)+'% displayed price';$$('[data-outcome]').forEach(b=>b.classList.toggle('selected',b.dataset.outcome===side));updateEstimate();show('tradeModal');requestAnimationFrame(()=>updateMarketChart())}
 function updateEstimate(){if(!activeMarket)return;let amount=Math.max(0,Number($('#tradeAmount').value)||0),price=outcome==='YES'?Number(activeMarket.yes):Number(activeMarket.no??activeMarket.no_price??(1-Number(activeMarket.yes))),shares=price?amount/price:0,payout=shares;$('#sharesEstimate').textContent=shares.toLocaleString('en-NG',{maximumFractionDigits:2});$('#payoutEstimate').textContent=fmt(payout);$('#profitEstimate').textContent=fmt(Math.max(0,payout-amount))}

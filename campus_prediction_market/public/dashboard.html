@@ -250,6 +250,59 @@ body:not(.light) .position-result-pill.lost{background:#4b2323;color:#ffadad;bor
 .wallet-gateway-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:800;background:rgba(214,163,68,.16);color:#c7932f}
 .wallet-gateway-pill.connected{background:rgba(16,163,98,.18);color:#14a464}
 .wallet-saved-bank{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;border:1px dashed var(--line);border-radius:12px;background:var(--panel2);margin-bottom:14px;font-size:11px}
+/* Redesigned Prediction & Payment Slip */
+#slipModal .modal{width:min(560px,100%);padding:0;overflow:hidden;display:flex;flex-direction:column;border-radius:22px}
+.slip-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 22px 14px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,rgba(13,139,88,.12),rgba(184,243,107,.06))}
+.slip-head h2{font-size:19px;margin:2px 0 4px;letter-spacing:-.4px}
+.slip-head-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:10px;color:var(--muted)}
+.slip-live-dot{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:rgba(16,163,98,.14);color:#15a365;font-weight:800}
+.slip-live-dot i{width:6px;height:6px;border-radius:50%;background:#18c277;display:inline-block}
+.slip-balance-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
+.slip-head-actions{display:flex;align-items:center;gap:6px;flex:none}
+.slip-clear-btn{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:8px;padding:6px 10px;font-size:10px;font-weight:750}
+.slip-clear-btn:hover{color:var(--red);border-color:rgba(240,113,113,.45)}
+.slip-body{padding:16px 22px 20px;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:14px;max-height:calc(90vh - 82px)}
+.slip-mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.slip-mode-switch button{border:0;background:transparent;color:var(--muted);padding:9px 10px;border-radius:9px;font-size:11px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:2px;transition:.18s}
+.slip-mode-switch button small{font-size:9px;font-weight:600;opacity:.8}
+.slip-mode-switch button.active{background:var(--green);color:#fff;box-shadow:0 6px 16px rgba(13,139,88,.25)}
+.slip-list{display:grid;gap:9px;max-height:245px;overflow-y:auto;padding-right:2px}
+.slip-leg-card{border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:12px 13px;display:grid;gap:8px;transition:border-color .18s}
+.slip-leg-card.is-unavailable{border-color:rgba(240,113,113,.5);background:rgba(240,113,113,.07)}
+.slip-leg-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.slip-leg-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.slip-cat-tag{font-size:9px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.slip-outcome-pill{padding:3px 9px;border-radius:999px;font-size:10px;font-weight:850;border:1px solid transparent}
+.slip-outcome-pill.yes{background:rgba(16,163,98,.16);color:#16a96a;border-color:rgba(16,163,98,.35)}
+.slip-outcome-pill.no{background:rgba(232,84,84,.15);color:#e15858;border-color:rgba(232,84,84,.35)}
+.slip-leg-actions{display:flex;align-items:center;gap:5px}
+.slip-flip-btn{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:7px;padding:4px 8px;font-size:9px;font-weight:750}
+.slip-flip-btn:hover{border-color:var(--green);color:var(--green)}
+.slip-leg-del{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--red);display:grid;place-items:center}
+.slip-leg-del svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.slip-leg-q{font-size:12px;font-weight:700;line-height:1.4;color:var(--text);overflow-wrap:anywhere}
+.slip-leg-metrics{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:7px;border-top:1px dashed var(--line);font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.slip-leg-odds strong{font-size:13px;color:var(--text);margin-right:4px}
+.slip-leg-est{color:var(--text);font-weight:700}
+.slip-leg-est b{color:#17b370}
+.slip-stake-box{padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);display:grid;gap:9px}
+.slip-stake-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.slip-stake-inputrow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:4px 12px}
+.slip-stake-inputrow span{font-weight:900;font-size:16px;color:var(--muted)}
+.slip-stake-inputrow input{width:100%;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;font-size:18px;font-weight:850;padding:8px 0;color:var(--text);font-variant-numeric:tabular-nums}
+.slip-summary-card{border:1px solid var(--line);border-radius:15px;background:var(--panel2);padding:13px 14px;display:grid;gap:11px}
+.slip-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.slip-sum-cell{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:9px 11px;min-width:0}
+.slip-sum-cell small{display:block;font-size:9px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.slip-sum-cell strong{display:block;font-size:14px;font-weight:850;margin-top:3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.slip-hero-return{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px;border-radius:13px;background:linear-gradient(125deg,#074931,#0e8f5b);color:#f3fff7;box-shadow:0 10px 26px rgba(7,73,49,.22)}
+.slip-hero-return small{display:block;font-size:9px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#c9f6cf}
+.slip-hero-return strong{font-size:22px;font-weight:900;letter-spacing:-.7px;font-variant-numeric:tabular-nums;color:#c8ff82}
+.slip-compare-note{font-size:10px;color:var(--muted);line-height:1.45;padding-top:2px;font-variant-numeric:tabular-nums}
+.slip-fund-warn{display:none;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;border:1px solid rgba(232,189,104,.55);background:rgba(232,189,104,.12);font-size:11px;color:var(--text)}
+.slip-fund-warn.show{display:flex}
+.slip-fund-warn button{flex:none;padding:6px 10px;font-size:10px;border-radius:8px}
+@media(max-width:520px){#slipModal .modal{border-radius:20px 20px 10px 10px}.slip-head,.slip-body{padding-left:15px;padding-right:15px}.slip-hero-return{flex-direction:column;align-items:flex-start;gap:4px}}
 @media(max-width:760px){.cx-portfolio-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cx-portfolio-toolbar{align-items:stretch}.cx-portfolio-toolbar .search{width:100%;max-width:none}}
 @media(max-width:390px){.cx-portfolio-kpi{padding:12px}.cx-portfolio-kpi strong{font-size:17px}.cx-portfolio-filters{width:100%}.cx-portfolio-filters button{flex:1;padding:8px 7px}}
 
@@ -774,10 +827,10 @@ body:not(.light) .position-status.closed{background:#34443a;color:#d1ddd4}
 </section>
 </div></main></div>
 <div class="modalback" id="positionPayoutModal" role="dialog" aria-modal="true"><div class="modal" style="max-width:430px"><div class="modalhead"><div><div class="eyebrow">SUCCESSFUL TRADE</div><h2>Receive your winnings</h2></div><button class="close" data-close="positionPayoutModal" aria-label="Close">×</button></div><p class="muted">Choose where you want your successful trade payout sent.</p><div class="p2-row"><button class="primary" id="payoutToWallet" style="flex:1">◈ Withdraw to wallet</button><button class="ghost" id="payoutToBank" style="flex:1">▤ Withdraw to bank</button></div><small class="muted">Bank withdrawals are recorded as pending requests until processed by the platform.</small></div></div><div class="modalback" id="walletModal"><div class="modal"><div class="modalhead"><h2 id="walletModalTitle">Add funds</h2><button class="close" data-close="walletModal">×</button></div><div class="muted" style="font-size:11px">Available real balance</div><div class="balance" id="modalBalance">—</div><div class="tabs"><button class="tab active wallet-mode-tab" data-wallet-mode="deposit"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg> Deposit</button><button class="tab wallet-mode-tab" data-wallet-mode="withdraw"><svg viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></svg> Withdraw</button></div><form id="walletForm" class="formgrid"><div class="field full"><label>AMOUNT (₦)</label><input id="walletAmount" type="number" min="100" step="100" required placeholder="Enter amount (min ₦100)"><div class="wallet-presets" id="walletAmountPresets"><button type="button" data-wallet-preset="500">₦500</button><button type="button" data-wallet-preset="1000">₦1,000</button><button type="button" data-wallet-preset="2500">₦2,500</button><button type="button" data-wallet-preset="5000">₦5,000</button><button type="button" data-wallet-preset="10000">₦10,000</button><button type="button" id="walletMaxPreset" style="display:none">Max available</button></div></div><div class="field full" id="walletMethodField"><label>PAYMENT CHANNEL</label><div class="wallet-method-row" role="group" aria-label="Deposit payment channel"><button type="button" class="active" data-wallet-channel="Bank transfer">Bank transfer</button><button type="button" data-wallet-channel="Card / Gateway">Card / Gateway</button><button type="button" data-wallet-channel="USSD">USSD</button></div></div><div class="field full" id="bankFields"><label>BANK NAME</label><select id="bankName" required><option value="">Select your bank</option><option>Access Bank</option><option>First Bank</option><option>GTBank</option><option>UBA</option><option>Zenith Bank</option><option>OPay</option><option>Moniepoint</option><option>Palmpay</option><option>FCMB</option><option>Fidelity Bank</option><option>Union Bank</option><option>Wema Bank</option><option>Stanbic IBTC</option><option>Ecobank</option><option>Other</option></select></div><div class="field full" id="accountFields"><label>ACCOUNT NUMBER</label><input id="bankAccount" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required placeholder="Enter 10-digit account number"><label class="cx-inline-toggle" style="margin-top:6px"><input type="checkbox" id="saveBankDetailsCheck" checked> Save this bank account for future withdrawals</label></div><div class="field full"><button class="ghost" id="verifyAccount" type="button"><svg class="cx-svg" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="10"/></svg> Verify account details</button><div id="accountVerification" class="account-verification" aria-live="polite">Account details check will appear here.</div></div><div class="field full"><button class="primary" id="walletSubmit" disabled>Continue</button></div></form><div class="notice" id="walletModalNotice">Only real funds verified via your payment provider or treasury review are credited to your wallet.</div></div></div>
-<div class="modalback" id="slipModal"><div class="modal"><div class="modalhead"><h2>Prediction slip</h2><button class="close" data-close="slipModal">×</button></div><div id="slipItems"></div><div class="field" style="margin-top:14px"><label>STAKE (₦)</label><input id="stakeInput" type="number" min="100" step="100" value="500"></div><div class="activityrow" style="margin-top:13px"><span class="muted">Combined odds</span><strong id="combinedOdds">1.00×</strong></div><div class="activityrow" style="margin-top:13px"><span class="muted">Combined potential return</span><strong id="potentialReturn">₦0</strong></div><div class="activityrow"><span class="muted">Potential profit</span><strong id="potentialProfit" class="positive">₦0</strong></div><div class="notice" id="slipNotice">Selections from different markets can be combined.</div><button class="primary" id="confirmSlip" style="width:100%;margin-top:8px">Confirm predictions</button></div></div>
+<div class="modalback" id="slipModal" role="dialog" aria-modal="true" aria-labelledby="slipTitle"><div class="modal"><div class="slip-head"><div><div class="eyebrow">PREDICTION &amp; PAYMENT SLIP</div><h2 id="slipTitle">Market slip</h2><div class="slip-head-meta"><span class="slip-live-dot"><i></i> Live listing odds</span><span class="slip-balance-chip">Wallet: <strong id="slipBalanceVal">₦0</strong></span></div></div><div class="slip-head-actions"><button type="button" class="slip-clear-btn" id="slipClearAll">Clear all</button><button class="close" data-close="slipModal" aria-label="Close slip">×</button></div></div><div class="slip-body"><div class="slip-mode-switch" id="slipModeSwitch" role="group" aria-label="Calculation mode"><button type="button" class="active" data-slip-mode="combined"><span>Combined multi</span><small>All picks multiply together</small></button><button type="button" data-slip-mode="singles"><span>All markets (singles)</span><small>Independent bet on each pick</small></button></div><div id="slipItems" class="slip-list"></div><div class="slip-stake-box"><div class="slip-stake-top"><label for="stakeInput" id="slipStakeLabel">TOTAL STAKE (₦)</label><span id="slipStakeSub">Applied to combined slip</span></div><div class="slip-stake-inputrow"><span>₦</span><input id="stakeInput" type="number" min="100" step="100" value="500"></div><div class="wallet-presets" id="slipStakePresets"><button type="button" data-slip-preset="500">₦500</button><button type="button" data-slip-preset="1000">₦1,000</button><button type="button" data-slip-preset="2500">₦2,500</button><button type="button" data-slip-preset="5000">₦5,000</button><button type="button" data-slip-preset="10000">₦10,000</button><button type="button" id="slipMaxStake">Max</button></div></div><div class="slip-fund-warn" id="slipFundWarn"><span id="slipFundWarnText">Insufficient balance for this stake.</span><button type="button" class="primary" id="slipQuickDeposit">Deposit</button></div><div class="slip-summary-card" id="slipSummaryCard"><div class="slip-summary-grid"><div class="slip-sum-cell"><small id="slipOddsLabel">Combined odds</small><strong id="combinedOdds">1.00×</strong></div><div class="slip-sum-cell"><small>Total stake outlay</small><strong id="slipTotalOutlay">₦0</strong></div><div class="slip-sum-cell"><small>Selections</small><strong id="slipSelSummary">0 markets</strong></div><div class="slip-sum-cell"><small>Potential net profit</small><strong id="potentialProfit" class="positive">₦0</strong></div></div><div class="slip-hero-return"><div><small id="slipReturnLabel">CALCULATED TOTAL EARNINGS</small><div id="slipReturnSub" style="font-size:10px;color:#d6f5de">Based on current market listing</div></div><strong id="potentialReturn">₦0</strong></div><div class="slip-compare-note" id="slipComparisonNote">Add markets from the listing to calculate combined and per-market potential earnings.</div></div><button class="primary" id="confirmSlip" style="width:100%;min-height:46px;font-size:13px">Confirm &amp; place predictions</button></div></div>
 <div class="modalback" id="marketModal"><div class="modal"><div class="modalhead"><h2>Market details</h2><button class="close" data-close="marketModal">×</button></div><div id="marketDetails"></div></div></div>
 <div class="modalback" id="notifModal"><div class="modal"><div class="modalhead"><h2>Notifications</h2><button class="close" data-close="notifModal">×</button></div><div class="activity" id="notificationsList"><div class="empty">You're all caught up.</div></div><button class="ghost" id="markAll" style="margin-top:14px">Mark all as read</button></div></div>
-<button id="floatingSlip" class="floating-slip" type="button" aria-label="Open prediction slip" title="Open prediction slip"><svg viewBox="0 0 24 24"><path d="M6 3h12l2 18H4L6 3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Open slip</span><b id="slipCount">0</b></button><div class="toast" id="toast"></div>
+<button id="floatingSlip" class="floating-slip" type="button" aria-label="Open prediction slip" title="Open prediction slip"><svg viewBox="0 0 24 24"><path d="M6 3h12l2 18H4L6 3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Payment slip</span><span id="slipFloatReturn" style="font-size:11px;color:#d6ff9e;font-variant-numeric:tabular-nums">₦0</span><b id="slipCount">0</b></button><div class="toast" id="toast"></div>
 <style id="campusx-phase2">.p2-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.p2-kpi{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px;min-width:0}.p2-kpi small,.p2-row small,.p2-sentiment small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.p2-kpi strong{display:block;font-size:20px;margin-top:5px;overflow-wrap:anywhere}.p2-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.p2-panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;min-width:0}.p2-panel h2{font-size:15px;margin:0 0 4px}.p2-panel .panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.p2-form,.p2-alertform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}.p2-form label,.p2-alertform label{font-size:11px;color:var(--muted);display:grid;gap:5px}.p2-form input,.p2-form select,.p2-alertform input,.p2-alertform select,.p2-bulkbar select{width:100%;min-width:0;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:10px}.p2-form button,.p2-alertform button{align-self:end;min-height:38px}.p2-list{display:grid;gap:7px;margin-top:10px}.p2-row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0;min-width:0}.p2-row>div{min-width:0;overflow-wrap:anywhere}.p2-row b{font-size:12px}.p2-row button{flex-shrink:0}.p2-sentiment{padding:10px 0;border-top:1px solid var(--line)}.p2-votebar{height:6px;background:#b94d4d55;border-radius:9px;overflow:hidden;margin:8px 0}.p2-votebar i{height:100%;display:block;background:#1ca66a}.p2-votes{display:flex;gap:7px;flex-wrap:wrap}.p2-votes button{font-size:10px;padding:6px 9px}.p2-risk{font-size:10px;border-radius:20px;padding:5px 8px}.p2-risk.low{color:#51d69b;background:#1a9a5b20}.p2-risk.medium{color:#e8bd67;background:#c08d2620}.p2-risk.high{color:#f17a7a;background:#c33a3a20}.p2-bulklist{max-height:300px;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}.p2-check{display:flex;gap:7px;align-items:flex-start;padding:8px;border:1px solid var(--line);border-radius:8px;font-size:11px;min-width:0}.p2-check span{overflow-wrap:anywhere}.p2-check small{display:block;color:var(--muted)}.p2-bulkbar{display:flex;gap:8px}.p2-bulkbar select{max-width:220px}.p2-history-chart{height:110px;border:1px solid var(--line);border-radius:10px;padding:8px;margin:10px 0}.p2-history-chart svg{width:100%;height:100%;overflow:visible}.p2-history-chart path{fill:none;stroke:var(--green);stroke-width:2.5;vector-effect:non-scaling-stroke}.p2-badges{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.p2-admin-only{display:none}.p2-admin-only.is-admin{display:block}.p2-alertform{border-top:1px solid var(--line);padding-top:12px}.p2-actions{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:850px){.p2-grid{grid-template-columns:1fr}.p2-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.p2-bulklist{grid-template-columns:1fr}}@media(max-width:420px){.p2-panel{padding:12px}.p2-form,.p2-alertform{grid-template-columns:1fr}.p2-kpi{padding:10px}.p2-kpi strong{font-size:17px}.p2-bulkbar{flex-direction:column}.p2-bulkbar select{max-width:none}}</style><script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id), money=n=>'₦'+Number(n||0).toLocaleString('en-NG',{maximumFractionDigits:2}), now=()=>new Date().toISOString();
@@ -1141,6 +1194,7 @@ window.CampusXApplyRemoteMarkets=function(rows,user,isFullSync){
   }else if(priceUpdatedMarkets.length){
    priceUpdatedMarkets.forEach(m=>updateMarketPriceElements(m));
    if(typeof updatePositionCardsLive==='function')updatePositionCardsLive();
+   if(typeof refreshSlipQuotes==='function')refreshSlipQuotes();
    if(currentMarket&&$('marketModal')?.classList.contains('show')){
     const cm=state.markets.find(x=>String(x.id)===String(currentMarket.id));
     if(cm){currentMarket=cm;const side=$('marketDetails').querySelector('[data-chart-outcome].active')?.dataset.chartOutcome||'Yes';const range=$('marketDetails').querySelector('[data-range].active')?.dataset.range||'1D';drawMarketProgress(cm,range,side,true);}
@@ -1170,6 +1224,7 @@ window.CampusXApplyRemoteMarkets=function(rows,user,isFullSync){
  else if(incPriceUpdated.length){
   incPriceUpdated.forEach(m=>updateMarketPriceElements(m));
   if(typeof updatePositionCardsLive==='function')updatePositionCardsLive();
+  if(typeof refreshSlipQuotes==='function')refreshSlipQuotes();
   if(currentMarket&&$('marketModal')?.classList.contains('show')){
    const cm=state.markets.find(x=>String(x.id)===String(currentMarket.id));
    if(cm){currentMarket=cm;const side=$('marketDetails').querySelector('[data-chart-outcome].active')?.dataset.chartOutcome||'Yes';const range=$('marketDetails').querySelector('[data-range].active')?.dataset.range||'1D';drawMarketProgress(cm,range,side,true);}
@@ -1604,10 +1659,10 @@ function renderChallenge(){let c=state.challenge||{markets:[],entries:[]},market
 
 function navigate(page){if(['admin','phase4','phase5'].includes(page)&&!isAdmin()){toast('This area is available to authorised administrators only.');return}document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$('page-'+page)?.classList.add('active');document.querySelectorAll('#nav button,#adminNav button,[data-page="profile"]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('crumb').textContent=page[0].toUpperCase()+page.slice(1);$('sidebar').classList.remove('open');$('menuBtn').setAttribute('aria-expanded','false');if(page==='markets')renderMarkets();if(page==='portfolio')renderPositionCards();if(page==='trading')renderPhase3();if(page==='admin'&&isAdmin()){renderAdmin();renderAdminGovernance();}if(page==='phase4'&&isAdmin())renderPhase4();if(page==='phase5')window.renderPhase5?.()}
 function openModal(id){const el=$(id);if(!el)return;el.hidden=false;el.classList.add('show');el.style.setProperty('display','flex','important');el.setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}function closeModal(id){const el=$(id);if(!el)return;el.classList.remove('show');el.style.removeProperty('display');el.setAttribute('aria-hidden','true');document.body.style.overflow=''}
-function addPick(id,outcome){let m=state.markets.find(x=>String(x.id)===String(id));if(!m||String(m.status).toLowerCase()!=='open'){toast('This market is not accepting predictions.');return}if(!state.settings.trading){toast('Trading is currently paused.');return}slip=slip.filter(x=>String(x.id)!==String(id));slip.push({id:m.id,outcome,odds:Number(outcome==='Yes'?m.yes:m.no),question:m.question});renderSlip();toast('Added to your prediction slip.')}
+function addPick(id,outcome){let m=state.markets.find(x=>String(x.id)===String(id));if(!m||String(m.status).toLowerCase()!=='open'){toast('This market is not accepting predictions.');return}if(!state.settings.trading){toast('Trading is currently paused.');return}slip=slip.filter(x=>String(x.id)!==String(id));slip.push({id:m.id,outcome,category:m.category||'Campus market',odds:Number(outcome==='Yes'?m.yes:m.no),question:m.question});renderSlip();toast('Added to your prediction slip.')}
 function syncLinkedMarketData(autoSettle=false){
  // Slip quotes follow live prices. Position entry prices remain immutable after purchase.
- slip=slip.map(x=>{const m=state.markets.find(a=>String(a.id)===String(x.id));return m?{...x,question:m.question,odds:Number(String(x.outcome||'Yes').toLowerCase()==='yes'?m.yes:m.no),status:m.status}:{...x,status:'Deleted'};});
+ slip=slip.map(x=>{const m=state.markets.find(a=>String(a.id)===String(x.id));return m?{...x,question:m.question,category:m.category||x.category||'Market',odds:Number(String(x.outcome||'Yes').toLowerCase()==='yes'?m.yes:m.no),status:m.status}:{...x,status:'Deleted'};});
  let settledCount=0;
  (state.positions||[]).forEach(pos=>{
   const rawLegs=Array.isArray(pos.selections)&&pos.selections.length?pos.selections:[{id:pos.marketId,question:pos.question,outcome:pos.outcome||'Yes',entryOdds:pos.entryPrice||pos.price||pos.combinedOdds||1}];
@@ -1652,8 +1707,90 @@ function syncLinkedMarketData(autoSettle=false){
  });
  return settledCount;
 }
-function renderSlip(){syncLinkedMarketData();$('slipItems').innerHTML=slip.length?slip.map((x,i)=>`<div class="slipitem"><span><b>${esc(x.question)}</b><br><span class="muted">${esc(x.outcome)} · ${Number(x.odds).toFixed(2)}× ${x.status&&x.status!=='Open'?' · '+esc(x.status):''}</span></span><button data-remove="${i}" title="Remove selection" aria-label="Remove selection"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>`).join(''):'<div class="empty">No selections yet.</div>';$('slipCount').textContent=slip.length;$('floatingSlip').classList.toggle('show',slip.length>0);calcSlip()}
-function calcSlip(){let stake=Number($('stakeInput').value)||0,odds=slip.reduce((a,x)=>a*Number(x.odds||1),1),ret=stake*odds;$('combinedOdds').textContent=odds.toFixed(2)+'×';$('potentialReturn').textContent=money(ret);$('potentialProfit').textContent=money(Math.max(0,ret-stake))}
+let slipMode='combined';
+function renderSlip(){
+ syncLinkedMarketData();
+ if($('slipModeSwitch'))$('slipModeSwitch').querySelectorAll('[data-slip-mode]').forEach(b=>b.classList.toggle('active',b.dataset.slipMode===slipMode));
+ if($('slipBalanceVal'))$('slipBalanceVal').textContent=money(state.balance);
+ const stake=Math.max(0,Number($('stakeInput')?.value)||0);
+ $('slipItems').innerHTML=slip.length?slip.map((x,i)=>{
+  const odds=Number(x.odds||1);
+  const implied=Math.min(99,Math.max(1,Math.round(100/Math.max(1.01,odds))));
+  const outLower=String(x.outcome||'Yes').toLowerCase()==='no'?'no':'yes';
+  const unavail=x.status&&String(x.status).toLowerCase()!=='open';
+  const est=stake*odds;
+  return `<article class="slip-leg-card ${unavail?'is-unavailable':''}" data-slip-card="${i}"><div class="slip-leg-top"><div class="slip-leg-badges"><span class="slip-cat-tag">${esc(x.category||'Market')}</span><span class="slip-outcome-pill ${outLower}">${esc(x.outcome)}</span>${unavail?`<span class="status negative">● ${esc(x.status)}</span>`:'<span class="status">● Open</span>'}</div><div class="slip-leg-actions"><button type="button" class="slip-flip-btn" data-slip-flip="${i}" title="Switch YES / NO">Switch to ${outLower==='yes'?'NO':'YES'}</button><button type="button" class="slip-leg-del" data-remove="${i}" title="Remove selection" aria-label="Remove selection"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></div><div class="slip-leg-q">${esc(x.question)}</div><div class="slip-leg-metrics"><div class="slip-leg-odds"><strong data-slip-odds>${odds.toFixed(2)}×</strong> <span data-slip-prob>(${implied}% implied)</span></div><div class="slip-leg-est" data-slip-est>Return on ${money(stake)}: <b>${money(est)}</b></div></div></article>`;
+ }).join(''):'<div class="empty">No selections yet. Pick YES or NO on any market to calculate odds and potential earnings.</div>';
+ $('slipCount').textContent=slip.length;
+ $('floatingSlip').classList.toggle('show',slip.length>0);
+ calcSlip();
+}
+function refreshSlipQuotes(){
+ if(!slip.length)return;
+ syncLinkedMarketData();
+ slip.forEach((x,i)=>{
+  const card=$('slipItems')?.querySelector(`[data-slip-card="${i}"]`);
+  if(!card)return;
+  const odds=Number(x.odds||1);
+  const implied=Math.min(99,Math.max(1,Math.round(100/Math.max(1.01,odds))));
+  const oEl=card.querySelector('[data-slip-odds]');if(oEl)oEl.textContent=odds.toFixed(2)+'×';
+  const pEl=card.querySelector('[data-slip-prob]');if(pEl)pEl.textContent=`(${implied}% implied)`;
+ });
+ calcSlip();
+}
+function calcSlip(){
+ const stake=Math.max(0,Number($('stakeInput')?.value)||0);
+ const count=slip.length;
+ const oddsSum=slip.reduce((a,x)=>a+Number(x.odds||1),0);
+ const combinedOdds=count?slip.reduce((a,x)=>a*Number(x.odds||1),1):1;
+ const singlesTotalRet=slip.reduce((a,x)=>a+stake*Number(x.odds||1),0);
+ const combinedRet=count?stake*combinedOdds:0;
+ const isSingles=slipMode==='singles';
+ const totalOutlay=isSingles?stake*count:(count?stake:0);
+ const totalRet=isSingles?singlesTotalRet:combinedRet;
+ const netProfit=Math.max(0,totalRet-totalOutlay);
+ slip.forEach((x,i)=>{
+  const card=$('slipItems')?.querySelector(`[data-slip-card="${i}"]`);
+  if(!card)return;
+  const odds=Number(x.odds||1),est=stake*odds;
+  const estEl=card.querySelector('[data-slip-est]');
+  if(estEl)estEl.innerHTML=`Return on ${money(stake)}: <b>${money(est)}</b> (+${money(Math.max(0,est-stake))})`;
+ });
+ if($('slipBalanceVal'))$('slipBalanceVal').textContent=money(state.balance);
+ if($('slipStakeLabel'))$('slipStakeLabel').textContent=isSingles?'STAKE PER MARKET (₦)':'TOTAL STAKE (₦)';
+ if($('slipStakeSub'))$('slipStakeSub').textContent=isSingles?`Applied to each of ${count} market${count===1?'':'s'}`:'Applied to combined slip';
+ if($('slipOddsLabel'))$('slipOddsLabel').textContent=isSingles?'Total odds (sum / avg)':'Combined odds';
+ if($('combinedOdds'))$('combinedOdds').textContent=isSingles?(count?`${oddsSum.toFixed(2)}× sum · ${(oddsSum/count).toFixed(2)}× avg`:'0.00×'):(count?combinedOdds.toFixed(2)+'×':'1.00×');
+ if($('slipTotalOutlay'))$('slipTotalOutlay').textContent=isSingles&&count>1?`${money(totalOutlay)} (${count} × ${money(stake)})`:money(totalOutlay);
+ if($('slipSelSummary'))$('slipSelSummary').textContent=`${count} market${count===1?'':'s'}`;
+ if($('potentialProfit'))$('potentialProfit').textContent='+'+money(netProfit);
+ if($('slipReturnLabel'))$('slipReturnLabel').textContent=isSingles?'ALL MARKETS TOTAL EARNINGS (SINGLES)':'CALCULATED TOTAL EARNINGS (COMBINED)';
+ if($('slipReturnSub'))$('slipReturnSub').textContent=isSingles?`Sum of ${count} market payout${count===1?'':'s'} at ${money(stake)} each`:`Multiplied across ${count} live listing selection${count===1?'':'s'}`;
+ $('potentialReturn').textContent=money(totalRet);
+ if($('slipFloatReturn'))$('slipFloatReturn').textContent=money(totalRet);
+ if($('slipComparisonNote')){
+  if(count>1){
+   $('slipComparisonNote').textContent=isSingles
+    ?`Combined multi-pick option: ${combinedOdds.toFixed(2)}× odds → ${money(combinedRet)} on ${money(stake)} stake.`
+    :`All ${count} markets as singles (${money(stake)} each = ${money(stake*count)} outlay): ${money(singlesTotalRet)} total earnings.`;
+  }else if(count===1){
+   $('slipComparisonNote').textContent=`Single market selection · ${oddsSum.toFixed(2)}× live listing odds.`;
+  }else{
+   $('slipComparisonNote').textContent='Add markets from the listing to calculate combined and per-market potential earnings.';
+  }
+ }
+ const warn=$('slipFundWarn'),warnText=$('slipFundWarnText');
+ if(warn){
+  const lacks=count>0&&stake>=100&&totalOutlay>Number(state.balance||0);
+  warn.classList.toggle('show',lacks);
+  if(lacks&&warnText)warnText.textContent=`Required outlay ${money(totalOutlay)} exceeds wallet balance (${money(state.balance)}).`;
+ }
+ const btn=$('confirmSlip');
+ if(btn){
+  btn.disabled=!count;
+  btn.textContent=count?(isSingles?`Place ${count} single prediction${count===1?'':'s'} · ${money(totalOutlay)}`:`Confirm predictions · ${money(totalOutlay)}`):'Confirm & place predictions';
+ }
+}
 function wallet(mode){
  if(mode)walletMode=mode;
  document.querySelectorAll('[data-wallet-mode]').forEach(b=>b.classList.toggle('active',b.dataset.walletMode===walletMode));
@@ -1744,7 +1881,38 @@ function drawMarketProgress(m,range='1D',side='Yes',liveUpdate=false){
 document.addEventListener('click',e=>{let p=e.target.closest('[data-pick]');if(p)addPick(p.dataset.pick,p.dataset.outcome);let d=e.target.closest('[data-details]');if(d){let m=state.markets.find(x=>String(x.id)===String(d.dataset.details));if(m){currentMarket=m;$('marketDetails').innerHTML=`<span class="tag">${esc(m.category)}</span><h2>${esc(m.question)}</h2><p class="muted">Market volume: ${money(m.volume)} · Status: ${esc(m.status)}</p><div class="market-chart-card"><div class="chart-topline"><div><small>PRICE HISTORY</small><strong class="chart-current">${Number(m.yes).toFixed(2)}× <em>YES ODDS</em></strong></div><span class="chart-live"><i></i> LIVE MARKET</span></div><div class="chart-outcome-switch"><span>View price history</span><button class="active" data-chart-outcome="Yes" type="button">YES</button><button data-chart-outcome="No" type="button">NO</button></div><div class="chart-range"><button class="active" data-range="1D">1D</button><button data-range="1W">1W</button><button data-range="1M">1M</button><button data-range="ALL">ALL</button></div><div class="chartbox premium-chart"><svg viewBox="0 0 640 190" preserveAspectRatio="none" role="img" aria-label="Selected market price progress"><defs><linearGradient id="cxChartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#16a36a" stop-opacity=".28"/><stop offset="100%" stop-color="#16a36a" stop-opacity="0"/></linearGradient></defs><path class="chart-area-path" d=""/><path class="chart-line-path" d=""/><circle class="chart-dot" cx="0" cy="0" r="5"/></svg></div><div class="chart-axis"><span>Market opened</span><span>Latest</span></div></div><div class="outcomes"><button class="outcome" data-pick="${m.id}" data-outcome="Yes" ${m.status!=='Open'?'disabled':''}><small>YES ODDS</small><strong>${Number(m.yes).toFixed(2)}×</strong></button><button class="outcome" data-pick="${m.id}" data-outcome="No" ${m.status!=='Open'?'disabled':''}><small>NO ODDS</small><strong>${Number(m.no).toFixed(2)}×</strong></button></div>`;openModal('marketModal');drawMarketProgress(m,'1D','Yes',false)}}let range=e.target.closest('[data-range]');if(range&&currentMarket){range.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===range));let side=$('marketDetails').querySelector('[data-chart-outcome].active')?.dataset.chartOutcome||'Yes';drawMarketProgress(currentMarket,range.dataset.range,side,true)}let chartSide=e.target.closest('[data-chart-outcome]');if(chartSide&&currentMarket){$('marketDetails').querySelectorAll('[data-chart-outcome]').forEach(b=>b.classList.toggle('active',b===chartSide));let r=$('marketDetails').querySelector('[data-range].active')?.dataset.range||'1D';drawMarketProgress(currentMarket,r,chartSide.dataset.chartOutcome,true)}let r=e.target.closest('[data-remove]');if(r){slip.splice(Number(r.dataset.remove),1);renderSlip()}let c=e.target.closest('[data-close]');if(c)closeModal(c.dataset.close);let wm=e.target.closest('[data-wallet-mode]');if(wm)wallet(wm.dataset.walletMode)});
 if($('adminMarketSearch'))$('adminMarketSearch').addEventListener('input',renderAdminMarketRows);if($('clearAdminMarketSearch'))$('clearAdminMarketSearch').onclick=()=>{if($('adminMarketSearch'))$('adminMarketSearch').value='';renderAdminMarketRows();$('adminMarketSearch').focus()};
 $('overviewTabs').onclick=$('marketTabs').onclick=e=>{let b=e.target.closest('[data-cat]');if(!b)return;category=b.dataset.cat;let root=b.closest('.tabs');root.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-cat]').forEach(x=>{if(x.dataset.cat===category)x.classList.add('active');else x.classList.remove('active')});renderMarkets()};$('marketSearch').oninput=renderMarkets;
-$('floatingSlip').onclick=()=>{renderSlip();openModal('slipModal')};$('stakeInput').oninput=calcSlip;$('confirmSlip').onclick=()=>{let stake=Number($('stakeInput').value)||0;if(!slip.length)return toast('Add at least one selection.');syncLinkedMarketData();if(slip.some(x=>{let m=state.markets.find(m=>String(m.id)===String(x.id));return !m||String(m.status).toLowerCase()!=='open'}))return toast('A selected market is paused, closed, voided or deleted. Remove it before confirming.');if(stake<100)return toast('Minimum stake is ₦100.');if(stake>state.balance)return toast(`Insufficient wallet balance (${money(state.balance)}). Deposit real funds first.`);let combinedOdds=slip.reduce((a,x)=>a*Number(x.odds),1),potential=stake*combinedOdds;state.balance-=stake;state.positions.push({id:'p'+Date.now(),question:slip.map(x=>x.question).join(' + '),outcome:slip.map(x=>x.outcome).join(' + '),selections:slip.map(x=>({...x,entryOdds:Number(x.odds),liveOdds:Number(x.odds)})),stake,price:combinedOdds,entryPrice:combinedOdds,combinedOdds,potential,status:'Open',date:now()});log('Prediction placed',`${slip.length} selection(s), stake ${money(stake)}`);state.notifications.unshift({id:Date.now(),text:'Your prediction has been placed successfully.',read:false,date:now()});slip=[];renderSlip();save({flushUserSync:true});closeModal('slipModal');toast('Prediction placed.');};
+$('floatingSlip').onclick=()=>{renderSlip();openModal('slipModal')};$('stakeInput').oninput=calcSlip;
+$('slipModeSwitch')?.addEventListener('click',e=>{const b=e.target.closest('[data-slip-mode]');if(!b)return;slipMode=b.dataset.slipMode==='singles'?'singles':'combined';renderSlip();});
+$('slipClearAll')?.addEventListener('click',()=>{if(!slip.length)return;slip=[];renderSlip();toast('Prediction slip cleared.');});
+$('slipStakePresets')?.addEventListener('click',e=>{const p=e.target.closest('[data-slip-preset]');if(p){$('stakeInput').value=Number(p.dataset.slipPreset||500);calcSlip();return;}if(e.target.id==='slipMaxStake'){const bal=Math.max(0,Math.floor(Number(state.balance||0)));const val=slipMode==='singles'&&slip.length>1?Math.floor(bal/slip.length):bal;$('stakeInput').value=val;calcSlip();}});
+$('slipQuickDeposit')?.addEventListener('click',()=>{closeModal('slipModal');wallet('deposit');});
+$('slipItems')?.addEventListener('click',e=>{const flip=e.target.closest('[data-slip-flip]');if(!flip)return;const item=slip[Number(flip.dataset.slipFlip)];if(!item)return;item.outcome=String(item.outcome||'Yes').toLowerCase()==='yes'?'No':'Yes';renderSlip();});
+$('confirmSlip').onclick=()=>{
+ let stake=Number($('stakeInput').value)||0;
+ if(!slip.length)return toast('Add at least one selection.');
+ syncLinkedMarketData();
+ if(slip.some(x=>{let m=state.markets.find(m=>String(m.id)===String(x.id));return !m||String(m.status).toLowerCase()!=='open'}))return toast('A selected market is paused, closed, voided or deleted. Remove it before confirming.');
+ if(stake<100)return toast('Minimum stake is ₦100.');
+ const isSingles=slipMode==='singles';
+ const totalOutlay=isSingles?stake*slip.length:stake;
+ if(totalOutlay>state.balance)return toast(`Insufficient wallet balance (${money(state.balance)}). Deposit real funds first.`);
+ state.balance-=totalOutlay;
+ if(isSingles){
+  const ts=Date.now();
+  slip.forEach((x,idx)=>{
+   const odds=Number(x.odds||1);
+   state.positions.push({id:'p'+ts+'_'+idx,question:x.question,outcome:x.outcome,selections:[{...x,entryOdds:odds,liveOdds:odds}],stake,price:odds,entryPrice:odds,combinedOdds:odds,potential:stake*odds,status:'Open',date:now()});
+  });
+  log('Single predictions placed',`${slip.length} market(s) · ${money(stake)} each (${money(totalOutlay)} total)`);
+  state.notifications.unshift({id:ts,text:`${slip.length} single market prediction${slip.length===1?'':'s'} placed (${money(totalOutlay)} total).`,read:false,date:now()});
+ }else{
+  let combinedOdds=slip.reduce((a,x)=>a*Number(x.odds),1),potential=stake*combinedOdds;
+  state.positions.push({id:'p'+Date.now(),question:slip.map(x=>x.question).join(' + '),outcome:slip.map(x=>x.outcome).join(' + '),selections:slip.map(x=>({...x,entryOdds:Number(x.odds),liveOdds:Number(x.odds)})),stake,price:combinedOdds,entryPrice:combinedOdds,combinedOdds,potential,status:'Open',date:now()});
+  log('Prediction placed',`${slip.length} selection(s), stake ${money(stake)}`);
+  state.notifications.unshift({id:Date.now(),text:'Your prediction has been placed successfully.',read:false,date:now()});
+ }
+ slip=[];renderSlip();save({flushUserSync:true});closeModal('slipModal');toast(isSingles?'All single predictions placed.':'Prediction placed.');
+};
 $('topDeposit').onclick=$('walletDeposit').onclick=$('pageDeposit').onclick=()=>wallet('deposit');$('walletWithdraw').onclick=$('pageWithdraw').onclick=()=>wallet('withdraw');$('walletManageBankBtn')?.addEventListener('click',()=>wallet('withdraw'));
 $('walletTxFilters')?.addEventListener('click',e=>{const b=e.target.closest('[data-wallet-tx-filter]');if(!b)return;walletTxFilter=b.dataset.walletTxFilter||'All';$('walletTxFilters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));renderWalletLedger();});
 $('walletAmountPresets')?.addEventListener('click',e=>{const p=e.target.closest('[data-wallet-preset]');if(p){$('walletAmount').value=Number(p.dataset.walletPreset||0);return;}if(e.target.id==='walletMaxPreset'){$('walletAmount').value=Math.max(0,Math.floor(Number(state.balance||0)));}});
@@ -1972,21 +2140,32 @@ setInterval(()=>{
  }
  // Update portfolio cards and open charts in-place without rebuilding page DOM on every tick.
  updatePositionCardsLive();
- if(slip.length){
-  slip.forEach((x,i)=>{
-   const market=state.markets.find(m=>String(m.id)===String(x.id));
-   if(market){x.odds=String(x.outcome||'Yes').toLowerCase()==='no'?market.no:market.yes;}
-   const row=$('slipItems')?.children[i];
-   const odds=row?.querySelector('.muted');
-   if(odds)odds.textContent=`${x.outcome} · ${Number(x.odds).toFixed(2)}× ${x.status&&x.status!=='Open'?' · '+x.status:''}`;
-  });
-  calcSlip();
- }
+ refreshSlipQuotes();
 },4000);
 // Election countdown uses a single fixed UTC start date shared by all devices.
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modalback.show').forEach(x=>x.classList.remove('show'))});document.querySelectorAll('.modalback').forEach(x=>x.addEventListener('click',e=>{if(e.target===x)closeModal(x.id)}));
 if(localStorage.getItem('campusx_theme')!=='dark')document.body.classList.add('light');syncThemeControls();render();
+try{
+ const pendingRaw=localStorage.getItem('campusXPendingSlip');
+ if(pendingRaw){
+  const pendingObj=JSON.parse(pendingRaw);
+  localStorage.removeItem('campusXPendingSlip');
+  if(pendingObj&&Array.isArray(pendingObj.selections)&&pendingObj.selections.length){
+   pendingObj.selections.forEach(s=>{
+    const m=state.markets.find(mk=>String(mk.id)===String(s.marketId||s.id))||state.markets.find(mk=>mk.question===s.question);
+    const outcome=String(s.side||s.outcome||'Yes').toLowerCase()==='no'?'No':'Yes';
+    const fallbackOdds=Number(s.price)>0?(Number(s.price)<=1?1/Number(s.price):Number(s.price)):1.8;
+    const odds=m?Number(outcome==='No'?m.no:m.yes):fallbackOdds;
+    slip.push({id:m?m.id:(s.marketId||s.id),outcome,category:(m?.category||s.category||'Market'),odds,question:(m?.question||s.question||'Market')});
+   });
+   if(Number(pendingObj.stake)>=100&&$('stakeInput'))$('stakeInput').value=Number(pendingObj.stake);
+   if(pendingObj.mode==='singles'||pendingObj.mode==='combined')slipMode=pendingObj.mode;
+   renderSlip();
+   if(slip.length)openModal('slipModal');
+  }
+ }
+}catch{}
 const initialHashPage=location.hash.replace(/^#/,'').trim();if(initialHashPage&&$('page-'+initialHashPage))navigate(initialHashPage);
 
 // Weekly challenge administration and entry submission.
