@@ -7,7 +7,18 @@ window.CAMPUSX_SUPABASE = {
 window.CAMPUSX_PAYMENTS = {
   enabled: false,
   provider: "",
+  mode: "test",
+  currency: "NGN",
+  supportedChannels: ["Card / Gateway", "Bank transfer", "USSD"],
   checkoutEdgeFunction: "",
-  resolveBankEdgeFunction: ""
+  verifyCheckoutEdgeFunction: "",
+  resolveBankEdgeFunction: "",
+  payoutEdgeFunction: "",
+  minDeposit: 100,
+  minWithdrawal: 100,
+  maxWithdrawal: 5000000,
+  depositFeePercent: 0,
+  depositFeeCap: 0,
+  withdrawFeeFlat: 0
 };
 window.CampusXBackendReady = new Promise(function (resolve) { window.__cxResolveBackend = resolve; });
