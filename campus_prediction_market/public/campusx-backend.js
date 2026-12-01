@@ -420,21 +420,24 @@ const api = sb ? {
     // Sync the balance & transaction status on the requesting user's user_states record.
     if (reqRow.user_id && reqRow.user_id !== authData?.user?.id) {
       const { data: uRow } = await sb.from('user_states').select('data').eq('user_id', reqRow.user_id).maybeSingle();
-      if (uRow?.data) {
-        const uData = { ...uRow.data };
-        const txs = Array.isArray(uData.transactions) ? uData.transactions.map(t => ({ ...t })) : [];
-        const tx = txs.find(t => String(t.ref || t.id) === String(id));
-        if (tx) {
-          tx.status = nextStatus;
-          tx.reviewedAt = reviewedAt;
-        }
-        const amt = Number(reqRow.amount || 0);
-        if (reqRow.type === 'Deposit' && nextStatus === 'Completed') uData.balance = Number(uData.balance || 0) + amt;
-        if (reqRow.type === 'Withdrawal' && nextStatus === 'Rejected') uData.balance = Number(uData.balance || 0) + amt;
-        uData.transactions = txs;
-        uData.updatedAt = reviewedAt;
-        await sb.from('user_states').upsert({ user_id: reqRow.user_id, data: uData, updated_at: reviewedAt });
+      const baseData = (uRow?.data && typeof uRow.data === 'object') ? uRow.data : { balance: 0, walletRealModeMigrated: true, positions: [], transactions: [] };
+      const uData = { ...baseData, walletRealModeMigrated: true };
+      const txs = Array.isArray(uData.transactions) ? uData.transactions.map(t => ({ ...t })) : [];
+      const tx = txs.find(t => String(t.ref || t.id) === String(id));
+      if (tx) {
+        tx.status = nextStatus;
+        tx.reviewedAt = reviewedAt;
+      } else if (reqRow.data && typeof reqRow.data === 'object') {
+        txs.unshift({ ...reqRow.data, status: nextStatus, reviewedAt });
       }
+      const amt = Number(reqRow.amount || 0);
+      const currentBal = baseData.walletRealModeMigrated === true ? Number(uData.balance || 0) : 0;
+      if (reqRow.type === 'Deposit' && nextStatus === 'Completed') uData.balance = currentBal + amt;
+      else if (reqRow.type === 'Withdrawal' && nextStatus === 'Rejected') uData.balance = currentBal + amt;
+      else uData.balance = currentBal;
+      uData.transactions = txs;
+      uData.updatedAt = reviewedAt;
+      await sb.from('user_states').upsert({ user_id: reqRow.user_id, data: uData, updated_at: reviewedAt });
     }
     return { id: String(id), status: nextStatus, reviewedAt, reviewedBy: reviewer, userId: reqRow.user_id, type: reqRow.type, amount: Number(reqRow.amount || 0) };
   },

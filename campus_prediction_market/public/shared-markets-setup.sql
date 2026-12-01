@@ -142,4 +142,10 @@ begin
     alter publication supabase_realtime add table public.wallet_requests;
   end if;
 end $$;
+
+-- Remove leftover demo balances across existing user_states rows (real-money wallet migration).
+update public.user_states
+set data = jsonb_set(jsonb_set(coalesce(data, '{}'::jsonb), '{balance}', '0'::jsonb, true), '{walletRealModeMigrated}', 'true'::jsonb, true),
+    updated_at = now()
+where coalesce((data->>'walletRealModeMigrated')::boolean, false) = false;
 commit;

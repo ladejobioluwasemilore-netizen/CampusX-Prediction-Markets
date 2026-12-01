@@ -212,11 +212,25 @@ body:not(.light) #walletModal #verifyAccount{color:#a8e7bd}
 .cx-portfolio-filters button{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:8px 12px;border-radius:9px;font-size:10px;font-weight:800}
 .cx-portfolio-filters button.active{background:#0d8b581b;color:var(--green);border-color:var(--green)}
 .portfolio-asof{font-size:10px;color:var(--muted)}
-.position-card{position:relative;overflow:hidden}
+.position-card{position:relative;overflow:hidden;contain:layout paint}
 .position-card-head{gap:12px}.position-card-head h3{overflow-wrap:anywhere}
 .position-status{white-space:nowrap}
+.position-chart-wrap{contain:layout paint}
+.position-chart-top strong,.cx-portfolio-kpi strong{font-variant-numeric:tabular-nums}
 .position-metrics .position-metric{min-width:0}
 .position-metric strong{overflow-wrap:anywhere}
+.position-results{margin-top:12px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);display:grid;gap:8px}
+.position-results-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;font-weight:800;letter-spacing:.4px;color:var(--muted);text-transform:uppercase}
+.position-result-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:8px;border-top:1px solid var(--line);font-size:11px}
+.position-result-row:first-of-type{padding-top:2px;border-top:0}
+.position-result-row>div:first-child{min-width:0;overflow-wrap:anywhere}
+.position-result-row small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.position-result-pill{flex:none;display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap}
+.position-result-pill.won{background:rgba(16,163,98,.14);color:#0b8753;border:1px solid rgba(16,163,98,.32)}
+.position-result-pill.lost{background:rgba(217,67,67,.12);color:#c93b3b;border:1px solid rgba(217,67,67,.3)}
+.position-result-pill.pending{background:rgba(125,148,134,.12);color:var(--muted);border:1px solid var(--line)}
+body:not(.light) .position-result-pill.won{background:#18442e;color:#9cf2be;border-color:#3b7a57}
+body:not(.light) .position-result-pill.lost{background:#4b2323;color:#ffadad;border-color:#7d3a3a}
 .position-legs{margin-top:13px}
 .position-legs summary{cursor:pointer;color:var(--green);font-size:11px;font-weight:800;padding:5px 0}
 .position-leg{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:10px}
@@ -224,6 +238,18 @@ body:not(.light) #walletModal #verifyAccount{color:#a8e7bd}
 .cx-position-risk{margin-top:12px;padding:10px 12px;border:1px solid #d6a34466;background:#d6a34412;border-radius:10px;color:var(--text);font-size:10px;line-height:1.55}
 .cx-position-risk b{color:#bd8730}
 .cx-portfolio-empty{padding:30px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted);background:var(--panel)}
+.wallet-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.wallet-presets button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:5px 10px;font-size:10px;font-weight:750;cursor:pointer}
+.wallet-presets button:hover{border-color:var(--green);color:var(--green)}
+.wallet-filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
+.wallet-filter-bar button{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:9px;padding:6px 11px;font-size:10px;font-weight:800;cursor:pointer}
+.wallet-filter-bar button.active{background:#0d8b581b;color:var(--green);border-color:var(--green)}
+.wallet-method-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px}
+.wallet-method-row button{flex:1;min-width:110px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:9px 10px;font-size:11px;font-weight:700;cursor:pointer;text-align:left}
+.wallet-method-row button.active{border-color:var(--green);background:#0d8b5814;color:var(--green)}
+.wallet-gateway-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:800;background:rgba(214,163,68,.16);color:#c7932f}
+.wallet-gateway-pill.connected{background:rgba(16,163,98,.18);color:#14a464}
+.wallet-saved-bank{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;border:1px dashed var(--line);border-radius:12px;background:var(--panel2);margin-bottom:14px;font-size:11px}
 @media(max-width:760px){.cx-portfolio-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cx-portfolio-toolbar{align-items:stretch}.cx-portfolio-toolbar .search{width:100%;max-width:none}}
 @media(max-width:390px){.cx-portfolio-kpi{padding:12px}.cx-portfolio-kpi strong{font-size:17px}.cx-portfolio-filters{width:100%}.cx-portfolio-filters button{flex:1;padding:8px 7px}}
 
@@ -658,11 +684,11 @@ body:not(.light) .position-status.closed{background:#34443a;color:#d1ddd4}
 <section class="page" id="page-challenge"><div class="welcome"><div><div class="eyebrow">CAMPUSX WEEKLY CHALLENGE</div><h1>10 picks. One million naira.</h1><p>Predict all ten outcomes correctly to claim the weekly prize.</p></div></div><div class="challenge-hero"><div><div class="eyebrow" style="color:#c8ff82">THE PERFECT TEN</div><h2>Can you get all 10 right?</h2><p>Admins select ten of the hardest prediction markets each week. Make one call on every market and submit your entry before the round closes.</p><div class="challenge-stats"><span class="challenge-stat">Entry stake: <b id="challengeEntryFeeStat">₦5,000</b></span><span class="challenge-stat">10 predictions required</span><span class="challenge-stat">All 10 correct to win</span></div></div><div class="trophy-art" aria-hidden="true"><svg viewBox="0 0 120 120"><path d="M38 17h44v22c0 20-9 31-22 31S38 59 38 39V17Z"/><path d="M38 25H20v12c0 14 9 22 23 22M82 25h18v12c0 14-9 22-23 22M60 70v20M42 98h36M48 90h24"/><path d="m60 28 4 8 9 1-6.5 6 1.5 9-8-4.5-8 4.5 1.5-9-6.5-6 9-1 4-8Z"/></svg></div><div class="challenge-prize"><small>WEEKLY PRIZE</small><strong id="challengePrizeDisplay">₦1,000,000</strong><small>For a perfect prediction card</small></div></div><div class="panel"><div class="sectionhead"><div><h2>This week's challenge markets</h2><p id="challengeRoundLabel">Weekly round · Awaiting admin markets</p></div><span class="admin-status" id="challengeMarketCount">0 / 10 markets</span></div><div id="challengeMarkets" class="challenge-grid"><div class="challenge-empty">The weekly challenge has not been published yet. Check back when admins add the ten markets.</div></div><div class="challenge-footer"><div><div class="muted" style="font-size:10px">Weekly entry fee</div><strong id="challengeEntryFeeFooter" style="font-size:19px">₦5,000</strong></div><button class="primary" id="joinChallenge" disabled>Submit all 10 predictions</button></div><div class="notice">You must select an outcome for all ten markets. Choose how you would like to pay the current weekly entry fee. A perfect card wins the displayed weekly prize.</div></div><div id="challengeWinnerPanel" class="panel" style="margin-top:14px;display:none"><div class="sectionhead"><div><h2>🏆 Weekly challenge winner</h2><p>Official winner announced for this round</p></div><span class="admin-status">Winner</span></div><div id="challengeWinnerDisplay" class="notice">Winner will be announced here after the round is verified.</div></div><div id="challengeManagerPanel" class="panel" style="margin-top:14px;display:none"><div class="sectionhead"><div><h2>Weekly challenge settings</h2><p>Admin and verified market creators can update this week's fee and prize.</p></div><span class="admin-status">Manager tools</span></div><form id="challengeManagerForm" class="formgrid"><div class="field"><label>ENTRY FEE (₦)</label><input id="managerChallengeFee" type="number" min="0" step="100" required></div><div class="field"><label>WEEKLY PRIZE (₦)</label><input id="managerChallengePrize" type="number" min="0" step="1000" required></div><div class="field full"><button class="primary" type="submit">Save weekly fee & prize</button></div></form><div class="divider" style="height:1px;background:var(--line);margin:15px 0"></div><h3 style="font-size:13px;margin-bottom:9px">Publish this week's winner</h3><form id="challengeWinnerForm" class="formgrid"><div class="field full"><label>WINNER NAME / DISPLAY NAME</label><input id="challengeWinnerName" maxlength="80" placeholder="Enter the verified winner's name"></div><div class="field full"><label>OPTIONAL WINNING ENTRY / USERNAME</label><input id="challengeWinnerEntry" maxlength="80" placeholder="@username or entry reference"></div><div class="field full"><button class="ghost" type="submit">Publish winner announcement</button></div></form></div><div class="panel" style="margin-top:14px"><div class="sectionhead"><div><h2>My challenge entries</h2><p>Your submitted weekly prediction cards</p></div></div><div id="challengeEntries" class="activity"><div class="empty">No challenge entries yet.</div></div></div></section><div class="modalback" id="challengePaymentModal" role="dialog" aria-modal="true" aria-labelledby="challengePaymentTitle"><div class="modal challenge-payment-modal"><div class="modalhead"><div><div class="eyebrow">WEEKLY CHALLENGE ENTRY</div><h2 id="challengePaymentTitle">Complete your payment</h2></div><button class="close" data-close="challengePaymentModal" aria-label="Close payment">×</button></div><div class="challenge-pay-total"><span>Entry fee</span><strong id="challengeModalFee">₦5,000</strong><small id="challengeModalPrize">10 predictions · Perfect card prize ₦1,000,000</small></div><div class="challenge-pay-methods"><button type="button" class="challenge-pay-method active" data-challenge-method="balance"><span class="pay-method-icon">◈</span><span><b>Pay from balance</b><small>Available: <strong id="challengePayBalance">₦0</strong></small></span><span class="pay-radio"></span></button><button type="button" class="challenge-pay-method" data-challenge-method="bank"><span class="pay-method-icon">▤</span><span><b>Pay from bank account</b><small>Use your bank account</small></span><span class="pay-radio"></span></button></div><div id="challengeBankFields" class="challenge-bank-fields" hidden><div class="field"><label>BANK</label><select id="challengePayBank"><option value="">Select your bank</option><option>Access Bank</option><option>First Bank</option><option>GTBank</option><option>UBA</option><option>Zenith Bank</option><option>OPay</option><option>Moniepoint</option><option>Palmpay</option><option>FCMB</option><option>Fidelity Bank</option><option>Union Bank</option><option>Wema Bank</option><option>Stanbic IBTC</option><option>Ecobank</option></select></div><div class="field"><label>ACCOUNT NUMBER</label><input id="challengePayAccount" inputmode="numeric" maxlength="10" placeholder="10-digit account number"></div><div class="field"><label>ACCOUNT HOLDER</label><input id="challengePayName" placeholder="Account holder name"></div></div><div class="notice" id="challengePaymentNotice">Your selected payment method will be used for the current weekly entry fee.</div><button class="primary challenge-pay-confirm" id="confirmChallengePayment" type="button">Pay entry fee & enter challenge</button><p class="challenge-pay-secure"> <span>✓</span> Secure payment selection</p></div></div><section class="page" id="page-portfolio">
 <div class="welcome"><div><div class="eyebrow">YOUR PERFORMANCE</div><h1>My portfolio</h1><p>A live view of your positions, exposure and trading performance.</p></div><div class="portfolio-asof" id="portfolioUpdatedAt">Portfolio overview</div></div>
 <div class="cx-portfolio-kpis" id="cxPortfolioKpis"></div>
-<div class="cx-portfolio-toolbar"><div class="cx-portfolio-filters" role="group" aria-label="Filter positions"><button type="button" class="active" data-portfolio-filter="All">All positions</button><button type="button" data-portfolio-filter="Open">Open</button><button type="button" data-portfolio-filter="Settled">Settled</button></div><input id="cxPortfolioSearch" class="search" type="search" placeholder="Search your positions…" aria-label="Search positions"></div>
-<div class="sectionhead"><div><h2>Position book</h2><p>Review entry prices, current market prices and estimated returns.</p></div><span class="muted" id="cxPortfolioCount"></span></div>
+<div class="cx-portfolio-toolbar"><div class="cx-portfolio-filters" role="group" aria-label="Filter positions"><button type="button" class="active" data-portfolio-filter="All">All positions</button><button type="button" data-portfolio-filter="Open">Open</button><button type="button" data-portfolio-filter="Won">Won</button><button type="button" data-portfolio-filter="Lost">Lost</button><button type="button" data-portfolio-filter="Settled">All settled</button></div><input id="cxPortfolioSearch" class="search" type="search" placeholder="Search your positions…" aria-label="Search positions"></div>
+<div class="sectionhead"><div><h2>Position book</h2><p>Review entry prices, published market outcomes, current market prices and returns.</p></div><span class="muted" id="cxPortfolioCount"></span></div>
 <div id="positionsCards" class="positions-cards"></div>
 </section>
-<section class="page" id="page-wallet"><div class="welcome"><div><div class="eyebrow">YOUR FUNDS</div><h1>Wallet & transactions</h1><p>A clear view of your available funds and account activity.</p></div></div><div class="wallet-hero"><div><small>Available balance</small><strong id="walletPageBalance">—</strong><div class="walletactions"><button class="primary wallet-action-btn deposit-cta" id="pageDeposit"><svg class="cx-svg" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Add funds</button><button class="ghost wallet-action-btn withdraw-cta" id="pageWithdraw"><svg class="cx-svg" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg> Withdraw</button></div></div><div class="wallet-mini"><div class="activityrow"><span class="muted">Account currency</span><strong>NGN · ₦</strong></div><div class="activityrow"><span class="muted">Deposit status</span><strong> <span class="admin-status">Available</span></strong></div><div class="activityrow"><span class="muted">Withdrawal status</span><strong> <span class="admin-status">Available</span></strong></div></div></div><div class="wallet-stat-grid"><div class="stat"><div class="stathead">Total deposits <span class="wallet-action-icon"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></span></div><div class="statval" id="depositTotal">₦0</div><div class="statfoot">Recorded deposits</div></div><div class="stat"><div class="stathead">Total withdrawals <span class="wallet-action-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span></div><div class="statval" id="withdrawTotal">₦0</div><div class="statfoot">Recorded withdrawals</div></div><div class="stat"><div class="stathead">Transactions <span class="wallet-action-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span></div><div class="statval" id="transactionCount">0</div><div class="statfoot">All wallet activity</div></div></div><div class="panel tablewrap"><div class="sectionhead"><div><h2>Transaction history</h2><p>Deposits, withdrawals and wallet activity</p></div><span class="admin-status">Account ledger</span></div><table class="table"><thead><tr><th>DATE</th><th>TYPE</th><th>REFERENCE</th><th>AMOUNT</th><th>STATUS</th></tr></thead><tbody id="transactionsTable"></tbody></table><div class="notice">Standalone mode: wallet requests are stored in this browser. Connect a verified payment gateway and secure backend before processing real funds.</div></div></section>
+<section class="page" id="page-wallet"><div class="welcome"><div><div class="eyebrow">YOUR FUNDS</div><h1>Wallet & transactions</h1><p>Real-money NGN balance, verified payouts and transparent ledger tracking.</p></div></div><div class="wallet-hero"><div><small>Available real balance</small><strong id="walletPageBalance">—</strong><div class="walletactions"><button class="primary wallet-action-btn deposit-cta" id="pageDeposit"><svg class="cx-svg" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Deposit</button><button class="ghost wallet-action-btn withdraw-cta" id="pageWithdraw"><svg class="cx-svg" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg> Withdraw</button></div></div><div class="wallet-mini"><div class="activityrow"><span class="muted">Account currency</span><strong>NGN · ₦</strong></div><div class="activityrow"><span class="muted">Payment gateway</span><strong><span class="wallet-gateway-pill" id="walletGatewayStatus">Awaiting provider</span></strong></div><div class="activityrow"><span class="muted">Pending requests</span><strong id="walletPendingSummary">₦0 (0)</strong></div></div></div><div class="wallet-stat-grid"><div class="stat"><div class="stathead">Verified deposits <span class="wallet-action-icon"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></span></div><div class="statval" id="depositTotal">₦0</div><div class="statfoot">Completed deposits only</div></div><div class="stat"><div class="stathead">Completed withdrawals <span class="wallet-action-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span></div><div class="statval" id="withdrawTotal">₦0</div><div class="statfoot">Completed payouts only</div></div><div class="stat"><div class="stathead">Transactions <span class="wallet-action-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span></div><div class="statval" id="transactionCount">0</div><div class="statfoot">All wallet activity</div></div></div><div class="wallet-saved-bank" id="walletSavedBankBar"><div><strong>Saved payout bank</strong><div class="muted" id="walletSavedBankText">No payout bank saved yet. Verify details in Deposit / Withdraw to save one.</div></div><button class="ghost" type="button" id="walletManageBankBtn">Set payout bank</button></div><div class="panel tablewrap"><div class="sectionhead"><div><h2>Transaction history</h2><p>Real deposits, withdrawals and status tracking</p></div><span class="admin-status">Account ledger</span></div><div class="wallet-filter-bar" id="walletTxFilters" role="group" aria-label="Filter wallet transactions"><button type="button" class="active" data-wallet-tx-filter="All">All</button><button type="button" data-wallet-tx-filter="Deposit">Deposits</button><button type="button" data-wallet-tx-filter="Withdrawal">Withdrawals</button><button type="button" data-wallet-tx-filter="Pending">Pending</button><button type="button" data-wallet-tx-filter="Completed">Completed</button></div><table class="table"><thead><tr><th>DATE</th><th>TYPE</th><th>DETAILS &amp; REF</th><th>AMOUNT</th><th>STATUS</th></tr></thead><tbody id="transactionsTable"></tbody></table><div class="notice" id="walletGatewayNotice">Real-money mode active: demo balances have been removed. Deposits only credit live balances after payment-provider checkout or administrator verification.</div></div></section>
 <section class="page" id="page-activity"><div class="welcome"><div><div class="eyebrow">ACCOUNT LOG</div><h1>Activity</h1><p>Your recent actions and wallet events.</p></div></div><div class="panel tablewrap"><table class="table"><thead><tr><th>DATE</th><th>ACTIVITY</th><th>DETAIL</th><th>AMOUNT</th></tr></thead><tbody id="activityTable"></tbody></table></div></section>
 <section class="page" id="page-trading">
 <div class="welcome"><div><div class="eyebrow">CAMPUSX TRADING INTELLIGENCE</div><h1>Trading desk</h1><p>Manage limit orders, estimate trade outcomes and understand your portfolio exposure.</p></div></div>
@@ -747,7 +773,7 @@ body:not(.light) .position-status.closed{background:#34443a;color:#d1ddd4}
  </div>
 </section>
 </div></main></div>
-<div class="modalback" id="positionPayoutModal" role="dialog" aria-modal="true"><div class="modal" style="max-width:430px"><div class="modalhead"><div><div class="eyebrow">SUCCESSFUL TRADE</div><h2>Receive your winnings</h2></div><button class="close" data-close="positionPayoutModal" aria-label="Close">×</button></div><p class="muted">Choose where you want your successful trade payout sent.</p><div class="p2-row"><button class="primary" id="payoutToWallet" style="flex:1">◈ Withdraw to wallet</button><button class="ghost" id="payoutToBank" style="flex:1">▤ Withdraw to bank</button></div><small class="muted">Bank withdrawals are recorded as pending requests until processed by the platform.</small></div></div><div class="modalback" id="walletModal"><div class="modal"><div class="modalhead"><h2 id="walletModalTitle">Add funds</h2><button class="close" data-close="walletModal">×</button></div><div class="muted" style="font-size:11px">Available balance</div><div class="balance" id="modalBalance">—</div><div class="tabs"><button class="tab active wallet-mode-tab" data-wallet-mode="deposit"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg> Deposit</button><button class="tab wallet-mode-tab" data-wallet-mode="withdraw"><svg viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></svg> Withdraw</button></div><form id="walletForm" class="formgrid"><div class="field full"><label>AMOUNT (₦)</label><input id="walletAmount" type="number" min="100" step="100" required placeholder="Enter amount"></div><div class="field full" id="bankFields"><label>BANK NAME</label><select id="bankName" required><option value="">Select your bank</option><option>Access Bank</option><option>First Bank</option><option>GTBank</option><option>UBA</option><option>Zenith Bank</option><option>OPay</option><option>Moniepoint</option><option>Palmpay</option><option>FCMB</option><option>Fidelity Bank</option><option>Union Bank</option><option>Wema Bank</option><option>Stanbic IBTC</option><option>Ecobank</option><option>Other</option></select></div><div class="field full" id="accountFields"><label>ACCOUNT NUMBER</label><input id="bankAccount" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required placeholder="Enter 10-digit account number"></div><div class="field full"><button class="ghost" id="verifyAccount" type="button"><svg class="cx-svg" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="10"/></svg> Verify account details</button><div id="accountVerification" class="account-verification" aria-live="polite">Account name will appear here after verification.</div></div><div class="field full"><button class="primary" id="walletSubmit" disabled>Continue</button></div></form><div class="notice"></div></div></div>
+<div class="modalback" id="positionPayoutModal" role="dialog" aria-modal="true"><div class="modal" style="max-width:430px"><div class="modalhead"><div><div class="eyebrow">SUCCESSFUL TRADE</div><h2>Receive your winnings</h2></div><button class="close" data-close="positionPayoutModal" aria-label="Close">×</button></div><p class="muted">Choose where you want your successful trade payout sent.</p><div class="p2-row"><button class="primary" id="payoutToWallet" style="flex:1">◈ Withdraw to wallet</button><button class="ghost" id="payoutToBank" style="flex:1">▤ Withdraw to bank</button></div><small class="muted">Bank withdrawals are recorded as pending requests until processed by the platform.</small></div></div><div class="modalback" id="walletModal"><div class="modal"><div class="modalhead"><h2 id="walletModalTitle">Add funds</h2><button class="close" data-close="walletModal">×</button></div><div class="muted" style="font-size:11px">Available real balance</div><div class="balance" id="modalBalance">—</div><div class="tabs"><button class="tab active wallet-mode-tab" data-wallet-mode="deposit"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg> Deposit</button><button class="tab wallet-mode-tab" data-wallet-mode="withdraw"><svg viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></svg> Withdraw</button></div><form id="walletForm" class="formgrid"><div class="field full"><label>AMOUNT (₦)</label><input id="walletAmount" type="number" min="100" step="100" required placeholder="Enter amount (min ₦100)"><div class="wallet-presets" id="walletAmountPresets"><button type="button" data-wallet-preset="500">₦500</button><button type="button" data-wallet-preset="1000">₦1,000</button><button type="button" data-wallet-preset="2500">₦2,500</button><button type="button" data-wallet-preset="5000">₦5,000</button><button type="button" data-wallet-preset="10000">₦10,000</button><button type="button" id="walletMaxPreset" style="display:none">Max available</button></div></div><div class="field full" id="walletMethodField"><label>PAYMENT CHANNEL</label><div class="wallet-method-row" role="group" aria-label="Deposit payment channel"><button type="button" class="active" data-wallet-channel="Bank transfer">Bank transfer</button><button type="button" data-wallet-channel="Card / Gateway">Card / Gateway</button><button type="button" data-wallet-channel="USSD">USSD</button></div></div><div class="field full" id="bankFields"><label>BANK NAME</label><select id="bankName" required><option value="">Select your bank</option><option>Access Bank</option><option>First Bank</option><option>GTBank</option><option>UBA</option><option>Zenith Bank</option><option>OPay</option><option>Moniepoint</option><option>Palmpay</option><option>FCMB</option><option>Fidelity Bank</option><option>Union Bank</option><option>Wema Bank</option><option>Stanbic IBTC</option><option>Ecobank</option><option>Other</option></select></div><div class="field full" id="accountFields"><label>ACCOUNT NUMBER</label><input id="bankAccount" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required placeholder="Enter 10-digit account number"><label class="cx-inline-toggle" style="margin-top:6px"><input type="checkbox" id="saveBankDetailsCheck" checked> Save this bank account for future withdrawals</label></div><div class="field full"><button class="ghost" id="verifyAccount" type="button"><svg class="cx-svg" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="10"/></svg> Verify account details</button><div id="accountVerification" class="account-verification" aria-live="polite">Account details check will appear here.</div></div><div class="field full"><button class="primary" id="walletSubmit" disabled>Continue</button></div></form><div class="notice" id="walletModalNotice">Only real funds verified via your payment provider or treasury review are credited to your wallet.</div></div></div>
 <div class="modalback" id="slipModal"><div class="modal"><div class="modalhead"><h2>Prediction slip</h2><button class="close" data-close="slipModal">×</button></div><div id="slipItems"></div><div class="field" style="margin-top:14px"><label>STAKE (₦)</label><input id="stakeInput" type="number" min="100" step="100" value="500"></div><div class="activityrow" style="margin-top:13px"><span class="muted">Combined odds</span><strong id="combinedOdds">1.00×</strong></div><div class="activityrow" style="margin-top:13px"><span class="muted">Combined potential return</span><strong id="potentialReturn">₦0</strong></div><div class="activityrow"><span class="muted">Potential profit</span><strong id="potentialProfit" class="positive">₦0</strong></div><div class="notice" id="slipNotice">Selections from different markets can be combined.</div><button class="primary" id="confirmSlip" style="width:100%;margin-top:8px">Confirm predictions</button></div></div>
 <div class="modalback" id="marketModal"><div class="modal"><div class="modalhead"><h2>Market details</h2><button class="close" data-close="marketModal">×</button></div><div id="marketDetails"></div></div></div>
 <div class="modalback" id="notifModal"><div class="modal"><div class="modalhead"><h2>Notifications</h2><button class="close" data-close="notifModal">×</button></div><div class="activity" id="notificationsList"><div class="empty">You're all caught up.</div></div><button class="ghost" id="markAll" style="margin-top:14px">Mark all as read</button></div></div>
@@ -787,7 +813,15 @@ const challengeSeed=[
 if(state.challenge&&!state.challenge.initialized){state.challenge.markets=challengeSeed.map((x,i)=>({id:'cmseed'+(i+1),question:x[0].trim(),yes:x[1],no:x[2],status:'Open'}));state.challenge.initialized=true;localStorage.setItem(key,JSON.stringify(state));}
 state.challenge=state.challenge||{markets:[],entries:[],round:'2026-W48'};state.challenge.entryFee=Number.isFinite(Number(state.challenge.entryFee))?Number(state.challenge.entryFee):5000;state.challenge.prize=Number.isFinite(Number(state.challenge.prize))?Number(state.challenge.prize):1000000;state.challenge.winner=state.challenge.winner||null;
 
-function load(){try{let s=JSON.parse(localStorage.getItem(key));if(s&&Array.isArray(s.markets)){s.challenge=s.challenge||{markets:[],entries:[],round:'2026-W48'};s.challenge.markets=Array.isArray(s.challenge.markets)?s.challenge.markets:[];s.challenge.entries=Array.isArray(s.challenge.entries)?s.challenge.entries:[];let publicCount=s.markets.filter(m=>m.category!=='Elections').length,knownQuestions=new Set(s.markets.map(m=>m.question));seed.forEach((x,i)=>{if(publicCount<20&&!knownQuestions.has(x[0])){let yes=Number((100/x[2]).toFixed(2)),no=Number((100/x[3]).toFixed(2));s.markets.push({id:'mseed'+(i+1),question:x[0],category:x[1],yes,no,status:'Open',type:'binary',volume:Math.round(12000+Math.random()*90000),created:now(),trend:Array(12).fill(yes),trendNo:Array(12).fill(no)});knownQuestions.add(x[0]);publicCount++}});s.markets.forEach(m=>{if(Number(m.yes)>10)m.yes=100/Number(m.yes);if(Number(m.no)>10)m.no=100/Number(m.no);m.yes=Number(m.yes)||1.8;m.no=Number(m.no)||1.8;m.trend=Array.isArray(m.trend)&&m.trend.length?m.trend.map(v=>Number(v)>10?100/Number(v):Number(v)):Array(12).fill(m.yes);m.trendNo=Array.isArray(m.trendNo)&&m.trendNo.length?m.trendNo.map(v=>Number(v)>10?100/Number(v):Number(v)):Array(12).fill(m.no)});return s}}catch(e){}return {profile:null,balance:25000,markets:seed.map((x,i)=>({id:'m'+(i+1),question:x[0],category:x[1],yes:Number((100/x[2]).toFixed(2)),no:Number((100/x[3]).toFixed(2)),status:'Open',type:'binary',volume:Math.round(12000+Math.random()*90000),created:now(),trend:Array.from({length:12},(_,j)=>Number((100/x[2]+(Math.random()-.5)*.08).toFixed(2))),trendNo:Array.from({length:12},(_,j)=>Number((100/x[3]+(Math.random()-.5)*.08).toFixed(2)))})),positions:[],transactions:[],logs:[],notifications:[{id:1,text:'Welcome to CampusX. Explore the available markets.',read:false,date:now()}],settings:{trading:true,deposit:true,withdraw:true},challenge:{markets:[],entries:[],round:'2026-W48'}}}
+function enforceRealWalletState(s){
+ if(!s||typeof s!=='object')return false;
+ if(s.walletRealModeMigrated===true)return false;
+ const hasRealDeposit=Array.isArray(s.transactions)&&s.transactions.some(t=>t&&t.type==='Deposit'&&t.status==='Completed'&&t.gatewayVerified===true);
+ if(!hasRealDeposit)s.balance=0;
+ s.walletRealModeMigrated=true;
+ return true;
+}
+function load(){try{let s=JSON.parse(localStorage.getItem(key));if(s&&Array.isArray(s.markets)){s.challenge=s.challenge||{markets:[],entries:[],round:'2026-W48'};s.challenge.markets=Array.isArray(s.challenge.markets)?s.challenge.markets:[];s.challenge.entries=Array.isArray(s.challenge.entries)?s.challenge.entries:[];let publicCount=s.markets.filter(m=>m.category!=='Elections').length,knownQuestions=new Set(s.markets.map(m=>m.question));seed.forEach((x,i)=>{if(publicCount<20&&!knownQuestions.has(x[0])){let yes=Number((100/x[2]).toFixed(2)),no=Number((100/x[3]).toFixed(2));s.markets.push({id:'mseed'+(i+1),question:x[0],category:x[1],yes,no,status:'Open',type:'binary',volume:Math.round(12000+Math.random()*90000),created:now(),trend:Array(12).fill(yes),trendNo:Array(12).fill(no)});knownQuestions.add(x[0]);publicCount++}});s.markets.forEach(m=>{if(Number(m.yes)>10)m.yes=100/Number(m.yes);if(Number(m.no)>10)m.no=100/Number(m.no);m.yes=Number(m.yes)||1.8;m.no=Number(m.no)||1.8;m.trend=Array.isArray(m.trend)&&m.trend.length?m.trend.map(v=>Number(v)>10?100/Number(v):Number(v)):Array(12).fill(m.yes);m.trendNo=Array.isArray(m.trendNo)&&m.trendNo.length?m.trendNo.map(v=>Number(v)>10?100/Number(v):Number(v)):Array(12).fill(m.no)});if(enforceRealWalletState(s))localStorage.setItem(key,JSON.stringify(s));return s}}catch(e){}return {profile:null,balance:0,walletRealModeMigrated:true,savedBank:null,markets:seed.map((x,i)=>({id:'m'+(i+1),question:x[0],category:x[1],yes:Number((100/x[2]).toFixed(2)),no:Number((100/x[3]).toFixed(2)),status:'Open',type:'binary',volume:Math.round(12000+Math.random()*90000),created:now(),trend:Array.from({length:12},(_,j)=>Number((100/x[2]+(Math.random()-.5)*.08).toFixed(2))),trendNo:Array.from({length:12},(_,j)=>Number((100/x[3]+(Math.random()-.5)*.08).toFixed(2)))})),positions:[],transactions:[],logs:[],notifications:[{id:1,text:'Welcome to CampusX. Explore the available markets.',read:false,date:now()}],settings:{trading:true,deposit:true,withdraw:true},challenge:{markets:[],entries:[],round:'2026-W48'}}}
 function buildChallengeSyncPayload(){
  const c=state.challenge||{markets:[],entries:[],round:'2026-W48'};
  return {
@@ -811,7 +845,9 @@ function buildPlatformSyncPayload(){
 }
 function buildUserStatePayload(){
  return {
-  balance:Number(state.balance??25000),
+  balance:Number(state.balance??0),
+  walletRealModeMigrated:state.walletRealModeMigrated!==false,
+  savedBank:state.savedBank||null,
   positions:Array.isArray(state.positions)?state.positions:[],
   transactions:Array.isArray(state.transactions)?state.transactions:[],
   challengeEntries:Array.isArray(state.challenge?.entries)?state.challenge.entries:[],
@@ -1065,10 +1101,11 @@ window.CampusXApplyRemoteMarkets=function(rows,user,isFullSync){
   lastSharedMarkets=remote.map(m=>({...m}));
   const elections=state.markets.filter(m=>m.category==='Elections');
   const remoteIds=new Set(remote.map(m=>String(m.id)));
-  let structuralChange=!sharedSnapshotReady||state.markets.filter(m=>m.category!=='Elections').length!==remote.length;
+  const localById=new Map(state.markets.map(m=>[String(m.id),m]));
+  let structuralChange=!sharedSnapshotReady||state.markets.some(m=>m.category!=='Elections'&&!remoteIds.has(String(m.id)))||remote.some(rm=>!localById.has(String(rm.id)));
   const priceUpdatedMarkets=[];
   const merged=remote.map(rm=>{
-   const local=state.markets.find(m=>String(m.id)===String(rm.id));
+   const local=localById.get(String(rm.id));
    const prev=prevMap.get(String(rm.id));
    if(!local){structuralChange=true;return {...rm,trend:[Number(rm.yes)||1.8],trendNo:[Number(rm.no)||1.8]};}
    if(local._manualPriceEditing){return local;}
@@ -1087,28 +1124,14 @@ window.CampusXApplyRemoteMarkets=function(rows,user,isFullSync){
    }
    const updated={...local,...rm,yes,no,trend:trend.slice(-120),trendNo:trendNo.slice(-120)};
    if(priceChanged)priceUpdatedMarkets.push(updated);
-   if(String(rm.status).toLowerCase()==='resolved'&&rm.finalOutcome&&String(local.status).toLowerCase()!=='resolved'){
-    structuralChange=true;
-    (state.positions||[]).forEach(pos=>{
-     if(['Won','Lost','Sold','Voided'].includes(pos.status))return;
-     const legs=pos.selections&&pos.selections.length?pos.selections:[{id:pos.marketId,outcome:pos.outcome}];
-     const leg=legs.find(z=>String(z.id)===String(rm.id));
-     if(!leg)return;
-     leg.resolvedOutcome=rm.finalOutcome;
-     leg.isCorrect=String(leg.outcome).toLowerCase()===String(rm.finalOutcome).toLowerCase();
-     if(!leg.isCorrect){pos.status='Lost';pos.settledAt=now();pos.payout=0;return;}
-     if(legs.every(z=>z.resolvedOutcome)){
-      const won=legs.every(z=>z.isCorrect);
-      pos.status=won?'Won':'Lost';pos.settledAt=now();
-      pos.payout=won?Number(pos.stake||0)*Number(pos.price||pos.combinedOdds||1):0;
-     }
-    });
-   }
    return updated;
   });
   state.markets=[...merged,...elections.filter(m=>!remoteIds.has(String(m.id)))];
+  const newlySettled=typeof syncLinkedMarketData==='function'?syncLinkedMarketData(true):0;
+  if(newlySettled>0)structuralChange=true;
   sharedSnapshotReady=true;
   localStorage.setItem(key,JSON.stringify(state));
+  if(newlySettled>0)flushUserStateSave();
   if(structuralChange){
    render();
    if(currentMarket&&$('marketModal')?.classList.contains('show')){
@@ -1139,7 +1162,10 @@ window.CampusXApplyRemoteMarkets=function(rows,user,isFullSync){
   merged.set(String(rm.id),next);
  });
  state.markets=Array.from(merged.values());
+ const incSettled=typeof syncLinkedMarketData==='function'?syncLinkedMarketData(true):0;
+ if(incSettled>0)incStructural=true;
  localStorage.setItem(key,JSON.stringify(state));
+ if(incSettled>0)flushUserStateSave();
  if(incStructural){render();}
  else if(incPriceUpdated.length){
   incPriceUpdated.forEach(m=>updateMarketPriceElements(m));
@@ -1164,6 +1190,8 @@ window.CampusXApplyUserState=function(remoteState,user){
  if(remoteAt&&remoteAt===lastSyncedUserStateAt)return;
  if(localTs>0&&remoteTs>0&&remoteTs<=localTs)return;
  if(typeof remoteState.balance==='number'&&Number.isFinite(remoteState.balance))state.balance=remoteState.balance;
+ if(remoteState.savedBank&&typeof remoteState.savedBank==='object')state.savedBank=remoteState.savedBank;
+ state.walletRealModeMigrated=remoteState.walletRealModeMigrated===true;
  if(Array.isArray(remoteState.positions))state.positions=remoteState.positions;
  if(Array.isArray(remoteState.transactions))state.transactions=remoteState.transactions;
  if(Array.isArray(remoteState.challengeEntries)){
@@ -1182,11 +1210,14 @@ window.CampusXApplyUserState=function(remoteState,user){
  if(Array.isArray(remoteState.logs))state.logs=remoteState.logs;
  if(remoteState.announcementSeenAt)state.announcementSeenAt=remoteState.announcementSeenAt;
  if(remoteState.challengeWinnerSeenAt)state.challengeWinnerSeenAt=remoteState.challengeWinnerSeenAt;
+ const migratedWallet=enforceRealWalletState(state);
+ const settledOnLoad=typeof syncLinkedMarketData==='function'?syncLinkedMarketData(true):0;
  const addedSharedNotif=ensureSharedNotifications();
- state.workspaceUpdatedAt=addedSharedNotif?now():(remoteAt||now());
+ const needsFlush=migratedWallet||settledOnLoad>0||addedSharedNotif;
+ state.workspaceUpdatedAt=needsFlush?now():(remoteAt||now());
  lastSyncedUserStateAt=state.workspaceUpdatedAt;
  localStorage.setItem(key,JSON.stringify(state));
- if(addedSharedNotif)flushUserStateSave();
+ if(needsFlush)flushUserStateSave();
  render();
 };
 window.CampusXApplyWalletRequests=function(rows,user){
@@ -1306,38 +1337,75 @@ function computePortfolioMetrics(){
  const pnl=value-invested;
  const won=settled.filter(x=>String(x.status).toLowerCase()==='won').length,decided=settled.length,winRate=decided?Math.round(won/decided*100):0;
  const filter=window.cxPortfolioFilter||'All',query=String($('cxPortfolioSearch')?.value||'').trim().toLowerCase();
- let visible=all.filter(x=>filter==='Open'?!isClosed(x):filter==='Settled'?isClosed(x):true);
- if(query)visible=visible.filter(x=>`${x.question||''} ${x.outcome||''} ${x.status||''} ${(x.selections||[]).map(z=>(z.question||'')+' '+(z.outcome||'')).join(' ')}`.toLowerCase().includes(query));
+ let visible=all.filter(x=>{
+  const st=String(x.status||'').toLowerCase();
+  if(filter==='Open')return !isClosed(x);
+  if(filter==='Won')return st==='won';
+  if(filter==='Lost')return st==='lost'||st==='voided';
+  if(filter==='Settled')return isClosed(x);
+  return true;
+ });
+ if(query)visible=visible.filter(x=>`${x.question||''} ${x.outcome||''} ${x.status||''} ${(x.selections||[]).map(z=>(z.question||'')+' '+(z.outcome||'')+' '+(z.resolvedOutcome||'')).join(' ')}`.toLowerCase().includes(query));
  return {all,isClosed,priceFor,currentFor,open,settled,invested,value,pnl,won,decided,winRate,visible};
 }
-function updatePositionCardsLive(){
- if(!$('page-portfolio')?.classList.contains('active'))return;
- const host=$('positionsCards');if(!host)return;
- const mData=computePortfolioMetrics();
+function resolveLegOutcome(leg,x,market){
+ if(leg.resolvedOutcome)return String(leg.resolvedOutcome);
+ if(market&&String(market.status||'').toLowerCase()==='resolved'&&market.finalOutcome)return String(market.finalOutcome);
+ return '';
+}
+function positionStructureSig(visible){
+ return visible.slice().reverse().map(x=>{
+  const legs=Array.isArray(x.selections)&&x.selections.length?x.selections:[{id:x.marketId,question:x.question,outcome:x.outcome}];
+  const legSig=legs.map(leg=>{
+   const market=findPositionMarket(leg,x);
+   return `${leg.id||''}:${resolveLegOutcome(leg,x,market)}`;
+  }).join(',');
+  return `${x.id}|${x.status||''}|${Boolean(x.payoutClaimed)}|${Number(x.payout||0)}|${legSig}`;
+ }).join(';;');
+}
+function updatePortfolioKpisDOM(mData){
  const kpiHost=$('cxPortfolioKpis');
  const kpiRows=[
-  [money(mData.invested),'Capital currently in open positions',''],
-  [money(mData.value),'Repriced from the latest market odds',''],
-  [(mData.pnl>=0?'+':'')+money(mData.pnl),mData.pnl>=0?'Above entry value':'Below entry value',mData.pnl>=0?'positive':'negative'],
-  [mData.winRate+'%',`${mData.won} wins across ${mData.decided} settled positions`,'']
+  ['Open exposure',money(mData.invested),'Capital currently in open positions',''],
+  ['Estimated portfolio value',money(mData.value),'Repriced from the latest market odds',''],
+  ['Unrealized P/L',(mData.pnl>=0?'+':'')+money(mData.pnl),mData.pnl>=0?'Above entry value':'Below entry value',mData.pnl>=0?'positive':'negative'],
+  ['Historical win rate',mData.winRate+'%',`${mData.won} wins across ${mData.decided} settled positions`,'']
  ];
  if(kpiHost&&kpiHost.children.length===4){
-  kpiRows.forEach(([val,sub,cls],i)=>{
+  kpiRows.forEach(([_lbl,val,sub,cls],i)=>{
    const box=kpiHost.children[i];if(!box)return;
    const st=box.querySelector('strong'),em=box.querySelector('em');
    if(st){st.textContent=val;st.className=cls||'';}
    if(em)em.textContent=sub;
   });
- }else{return renderPositionCards();}
- const expectedIds=mData.visible.slice().reverse().map(x=>String(x.id));
+  return true;
+ }
+ if(kpiHost){
+  kpiHost.innerHTML=kpiRows.map(([label,val,sub,cls])=>`<div class="cx-portfolio-kpi"><small>${label}</small><strong class="${cls||''}">${val}</strong><em>${sub}</em></div>`).join('');
+  return true;
+ }
+ return false;
+}
+function updatePositionCardsLive(){
+ if(!$('page-portfolio')?.classList.contains('active'))return;
+ const host=$('positionsCards');if(!host)return;
+ const mData=computePortfolioMetrics();
+ updatePortfolioKpisDOM(mData);
+ const sig=positionStructureSig(mData.visible);
+ if(!mData.visible.length){
+  if(!host.querySelector('.cx-portfolio-empty')||host.dataset.structureSig!==sig){
+   return renderPositionCards({forceRebuild:true});
+  }
+  return;
+ }
  const cards=[...host.querySelectorAll('.position-card[data-pos-id]')];
- if(!expectedIds.length||cards.length!==expectedIds.length||cards.some((el,i)=>el.dataset.posId!==expectedIds[i])){
-  return renderPositionCards();
+ if(host.dataset.structureSig!==sig||cards.length!==mData.visible.length){
+  return renderPositionCards({forceRebuild:true});
  }
  mData.visible.slice().reverse().forEach((x,idx)=>{
   const card=cards[idx];
   const closed=mData.isClosed(x);if(closed)return;
-  const legs=Array.isArray(x.selections)?x.selections:[];
+  const legs=Array.isArray(x.selections)&&x.selections.length?x.selections:[{id:x.marketId,question:x.question,outcome:x.outcome,entryOdds:x.entryPrice||x.price}];
   const current=mData.currentFor(x),entry=Number(x.entryPrice||x.price||x.combinedOdds||1)||1,stake=Number(x.stake||0);
   let series=positionSeries(x).map(Number).filter(v=>Number.isFinite(v)&&v>0);
   if(!series.length)series=[entry];
@@ -1351,7 +1419,7 @@ function updatePositionCardsLive(){
   const curEl=card.querySelector('[data-pos-current]');if(curEl)curEl.textContent=current.toFixed(2)+'×';
   const dEl=card.querySelector('[data-pos-delta]');if(dEl){dEl.textContent=`${delta>=0?'+':''}${delta.toFixed(2)}%`;dEl.className=delta>=0?'positive':'negative';}
   const poly=card.querySelector('[data-pos-polyline]');if(poly){poly.setAttribute('points',pts);poly.setAttribute('stroke',col);}
-  const dot=card.querySelector('[data-pos-dot]');if(dot){dot.setAttribute('cx',last[0]);dot.setAttribute('cy',last[1]);dot.setAttribute('fill',col);}
+  const dot=card.querySelector('[data-pos-dot]');if(dot){dot.setAttribute('cx',last[0]);dot.setAttribute('cy',last[1]);dot.style.fill=col;}
   const subEl=card.querySelector('[data-pos-sub]');if(subEl)subEl.textContent=`Entry price ${entry.toFixed(2)}× · Latest market price ${current.toFixed(2)}× · Live market tracking`;
   const cpEl=card.querySelector('[data-pos-card-price]');if(cpEl)cpEl.textContent=current.toFixed(2)+'×';
   const valEl=card.querySelector('[data-pos-value]');if(valEl)valEl.textContent=money(currentPotential);
@@ -1366,21 +1434,23 @@ function updatePositionCardsLive(){
   });
  });
 }
-function renderPositionCards(){
+function renderPositionCards(opts={}){
  const host=$('positionsCards');if(!host)return;
- const {all,isClosed,priceFor,currentFor,invested,value,pnl,won,decided,winRate,visible}=computePortfolioMetrics();
- const kpis=$('cxPortfolioKpis');
- if(kpis)kpis.innerHTML=[
-  ['Open exposure',money(invested),'Capital currently in open positions'],
-  ['Estimated portfolio value',money(value),'Repriced from the latest market odds'],
-  ['Unrealized P/L',(pnl>=0?'+':'')+money(pnl),pnl>=0?'Above entry value':'Below entry value',pnl>=0?'positive':'negative'],
-  ['Historical win rate',winRate+'%',`${won} wins across ${decided} settled positions`]
- ].map(([label,val,sub,cls])=>`<div class="cx-portfolio-kpi"><small>${label}</small><strong class="${cls||''}">${val}</strong><em>${sub}</em></div>`).join('');
+ const mData=computePortfolioMetrics();
+ const {all,isClosed,priceFor,currentFor,visible}=mData;
+ updatePortfolioKpisDOM(mData);
  const count=$('cxPortfolioCount');if(count)count.textContent=`${visible.length} position${visible.length===1?'':'s'}`;
+ const sig=positionStructureSig(visible);
+ if(!opts.forceRebuild&&host.dataset.structureSig===sig&&(visible.length?host.querySelector('.position-card[data-pos-id]'):host.querySelector('.cx-portfolio-empty'))){
+  if(visible.length)updatePositionCardsLive();
+  return;
+ }
+ const openDetailIds=new Set([...host.querySelectorAll('.position-card[data-pos-id]')].filter(el=>el.querySelector('details.position-legs[open]')).map(el=>el.dataset.posId));
  const updated=$('portfolioUpdatedAt');if(updated)updated.textContent='Updated '+new Date().toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit'});
+ host.dataset.structureSig=sig;
  if(!visible.length){host.innerHTML=`<div class="cx-portfolio-empty">${all.length?'No positions match this filter.':'Your portfolio is ready. Your positions will appear here after you make a prediction.'}</div>`;return;}
  host.innerHTML=visible.slice().reverse().map(x=>{
-  const legs=Array.isArray(x.selections)?x.selections:[];
+  const legs=Array.isArray(x.selections)&&x.selections.length?x.selections:[{id:x.marketId,question:x.question,outcome:x.outcome,entryOdds:x.entryPrice||x.price||x.combinedOdds}];
   const current=currentFor(x);
   const entry=Number(x.entryPrice||x.price||x.combinedOdds||1)||1;
   const closed=isClosed(x),status=String(x.status||'Open'),statusLower=status.toLowerCase(),stake=Number(x.stake||0);
@@ -1395,42 +1465,36 @@ function renderPositionCards(){
   const currentPotential=stake*(current/entry),currentProfit=currentPotential-stake;
   const entryPotential=Number(x.potential||stake*entry);
   const cls=statusLower==='lost'||statusLower==='voided'?'lost':statusLower==='won'?'won':closed?'closed':'';
-  const legsHtml=legs.length?legs.map(leg=>{
+  const legSummaries=legs.map(leg=>{
    const market=findPositionMarket(leg,x);
    const live=priceFor(market,leg.outcome)??Number(leg.liveOdds??leg.odds??leg.entryOdds??1);
-   const resolved=leg.resolvedOutcome?String(leg.resolvedOutcome).toLowerCase():'';
-   const correct=resolved?resolved===String(leg.outcome||'').toLowerCase():null;
-   return `<div class="position-leg"><div><b>${esc(leg.question||market?.question||'Market selection')}</b><br><span>${esc(leg.outcome||'—')} ${resolved?'· '+(correct?'Correct':'Incorrect'):'· Awaiting result'}</span></div><div style="text-align:right"><b data-leg-live>${Number(live||1).toFixed(2)}×</b><br><span>Entry ${Number(leg.entryOdds??leg.odds??live??1).toFixed(2)}×</span></div></div>`;
-  }).join(''):`<div class="position-leg"><span>Single-market position</span><b>${esc(x.outcome||'Prediction')}</b></div>`;
+   const pubRaw=resolveLegOutcome(leg,x,market);
+   const resolved=pubRaw.toLowerCase();
+   const correct=resolved?resolved===String(leg.outcome||'').toLowerCase():(statusLower==='won'?true:statusLower==='lost'&&legs.length===1?false:null);
+   return {leg,market,live,pubRaw,resolved,correct};
+  });
+  const hasAnyPublished=legSummaries.some(z=>Boolean(z.pubRaw))||statusLower==='won'||statusLower==='lost';
+  const resultsSummaryHtml=hasAnyPublished?`<div class="position-results"><div class="position-results-head"><span>Published market results</span><span>${legSummaries.filter(z=>z.correct===true).length} won · ${legSummaries.filter(z=>z.correct===false).length} lost</span></div>${legSummaries.map(({leg,market,pubRaw,correct})=>{
+   const label=esc(leg.question||market?.question||x.question||'Market selection');
+   const pickLabel=esc(leg.outcome||'—');
+   const resultText=pubRaw?`Published result: <b>${esc(pubRaw.toUpperCase())}</b>`:(correct===true?'Confirmed winning pick':correct===false?'Confirmed losing pick':'Awaiting published result');
+   const pillClass=correct===true?'won':correct===false?'lost':'pending';
+   const pillText=correct===true?'✓ Won':correct===false?'× Lost':'Pending';
+   return `<div class="position-result-row"><div><b>${label}</b><small>Your pick: <b>${pickLabel}</b> · ${resultText}</small></div><span class="position-result-pill ${pillClass}">${pillText}</span></div>`;
+  }).join('')}</div>`:'';
+  const legsHtml=legSummaries.map(({leg,market,live,pubRaw,correct})=>{
+   const statusLabel=pubRaw?`· Published: ${esc(pubRaw.toUpperCase())} (${correct?'Won':'Lost'})`:(correct===true?'· Won':correct===false?'· Lost':'· Awaiting result');
+   return `<div class="position-leg"><div><b>${esc(leg.question||market?.question||'Market selection')}</b><br><span>Pick: ${esc(leg.outcome||'—')} ${statusLabel}</span></div><div style="text-align:right"><b data-leg-live>${Number(live||1).toFixed(2)}×</b><br><span>Entry ${Number(leg.entryOdds??leg.odds??live??1).toFixed(2)}×</span></div></div>`;
+  }).join('');
   const risk=legs.length>1&&!closed?`<div class="cx-position-risk"><b>Combined position risk:</b> every selection must be correct. If even one selection is incorrect, the entire combined position is voided and the full stake is lost.</div>`:'';
   const settlement=closed?`<div class="position-leg"><span>Settlement</span><b>${statusLower==='won'?'Winning position':statusLower==='sold'?'Position sold':statusLower==='voided'?'Voided · full stake lost':'Position lost'}</b></div>`:'';
   const payoutButton=statusLower==='won'&&!x.payoutClaimed?`<button class="primary position-payout" type="button" data-position-withdraw="${esc(x.id)}">Withdraw ${money(Number(x.payout||entryPotential))}</button>`:'';
   const deleteButton=closed?`<button class="position-delete-icon" type="button" data-position-delete="${esc(x.id)}" title="Delete this settled position" aria-label="Delete ${esc(statusLower)} position"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>`:'';
-  return `<article class="position-card" data-pos-id="${esc(x.id)}"><div class="position-card-head"><div><h3>${esc(x.question||legs.map(z=>z.question).filter(Boolean).join(' + ')||'CampusX position')}</h3><div class="position-outcome">${esc(x.outcome||`${legs.length||1} selection${legs.length===1?'':'s'}`)} · ${fmtDate(x.date)}</div></div><div class="position-card-actions"><span class="position-status ${cls}">${esc(status)}</span>${deleteButton}</div></div><div class="position-chart-wrap"><div class="position-chart-top"><div><small>Current combined price</small><br><strong data-pos-current>${current.toFixed(2)}×</strong></div><div style="text-align:right"><small>Movement from entry</small><br><strong data-pos-delta class="${delta>=0?'positive':'negative'}">${delta>=0?'+':''}${delta.toFixed(2)}%</strong></div></div><svg viewBox="0 0 300 96" role="img" aria-label="Position chart updating from current market prices" preserveAspectRatio="none"><path d="M5 88H295" stroke="var(--line)" stroke-width="1" fill="none"/><polyline data-pos-polyline points="${pts}" fill="none" stroke="${delta>=0?'#20a56b':'#d95d5d'}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle data-pos-dot cx="${last[0]}" cy="${last[1]}" r="3.5" fill="${delta>=0?'#20a56b':'#d95d5d'}"/></svg><small data-pos-sub style="color:var(--muted)">Entry price ${entry.toFixed(2)}× · Latest market price ${current.toFixed(2)}× · Live market tracking</small></div><div class="position-metrics"><div class="position-metric"><small>Stake amount</small><strong>${money(stake)}</strong></div><div class="position-metric"><small>Entry price</small><strong>${entry.toFixed(2)}×</strong></div><div class="position-metric"><small>Current price</small><strong data-pos-card-price>${current.toFixed(2)}×</strong></div><div class="position-metric"><small>${closed?'Final payout':'Position value now'}</small><strong data-pos-value>${money(closed?Number(x.payout??x.sellValue??0):currentPotential)}</strong></div><div class="position-metric position-potential-return"><small>${closed?'FINAL RETURN':'POTENTIAL RETURN'}</small><strong data-pos-return>${money(closed?Number(x.payout??x.sellValue??0):currentPotential)}</strong><em>${closed?(statusLower==='won'?'Winning payout':'Settled position'):'Estimated payout if all selections win · includes your stake'}</em></div><div class="position-metric"><small>${closed?'Final status':'Estimated P/L'}</small><strong data-pos-pnl class="${currentProfit>=0?'positive':'negative'}">${closed?esc(status):(currentProfit>=0?'+':'')+money(currentProfit)}</strong></div></div><details class="position-legs"><summary>View individual selection prices (${legs.length||1})</summary>${legsHtml}${settlement}</details>${risk}${payoutButton}</article>`;
+  return `<article class="position-card" data-pos-id="${esc(x.id)}"><div class="position-card-head"><div><h3>${esc(x.question||legs.map(z=>z.question).filter(Boolean).join(' + ')||'CampusX position')}</h3><div class="position-outcome">${esc(x.outcome||`${legs.length||1} selection${legs.length===1?'':'s'}`)} · ${fmtDate(x.date)}</div></div><div class="position-card-actions"><span class="position-status ${cls}">${esc(status)}</span>${deleteButton}</div></div><div class="position-chart-wrap"><div class="position-chart-top"><div><small>Current combined price</small><br><strong data-pos-current>${current.toFixed(2)}×</strong></div><div style="text-align:right"><small>Movement from entry</small><br><strong data-pos-delta class="${delta>=0?'positive':'negative'}">${delta>=0?'+':''}${delta.toFixed(2)}%</strong></div></div><svg viewBox="0 0 300 96" role="img" aria-label="Position chart updating from current market prices" preserveAspectRatio="none"><path d="M5 88H295" stroke="var(--line)" stroke-width="1" fill="none"/><polyline data-pos-polyline points="${pts}" fill="none" stroke="${delta>=0?'#20a56b':'#d95d5d'}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle data-pos-dot cx="${last[0]}" cy="${last[1]}" r="3.5" fill="${delta>=0?'#20a56b':'#d95d5d'}"/></svg><small data-pos-sub style="color:var(--muted)">Entry price ${entry.toFixed(2)}× · Latest market price ${current.toFixed(2)}× · Live market tracking</small></div><div class="position-metrics"><div class="position-metric"><small>Stake amount</small><strong>${money(stake)}</strong></div><div class="position-metric"><small>Entry price</small><strong>${entry.toFixed(2)}×</strong></div><div class="position-metric"><small>Current price</small><strong data-pos-card-price>${current.toFixed(2)}×</strong></div><div class="position-metric"><small>${closed?'Final payout':'Position value now'}</small><strong data-pos-value>${money(closed?Number(x.payout??x.sellValue??0):currentPotential)}</strong></div><div class="position-metric position-potential-return"><small>${closed?'FINAL RETURN':'POTENTIAL RETURN'}</small><strong data-pos-return>${money(closed?Number(x.payout??x.sellValue??0):currentPotential)}</strong><em>${closed?(statusLower==='won'?'Winning payout':'Settled position'):'Estimated payout if all selections win · includes your stake'}</em></div><div class="position-metric"><small>${closed?'Final status':'Estimated P/L'}</small><strong data-pos-pnl class="${currentProfit>=0?'positive':'negative'}">${closed?esc(status):(currentProfit>=0?'+':'')+money(currentProfit)}</strong></div></div>${resultsSummaryHtml}<details class="position-legs" ${openDetailIds.has(String(x.id))?'open':''}><summary>View individual selection prices (${legs.length||1})</summary>${legsHtml}${settlement}</details>${risk}${payoutButton}</article>`;
  }).join('');
 }
 function getAllActivities(){
  let list=[...(state.logs||[])];
- try{
-  const pos=JSON.parse(localStorage.getItem('campusXPositions')||'[]');
-  pos.forEach(p=>{
-   list.push({
-    date:p.date||p.placedAt||now(),
-    action:`Position: ${p.side||'YES'} on ${p.question?(p.question.length>40?p.question.slice(0,40)+'…':p.question):'Market'}`,
-    detail:`${money(p.amount||p.cost||p.stake||0)} (${p.shares?Number(p.shares).toFixed(1)+' shares':(p.status||'Open')})`
-   });
-  });
- }catch(e){}
- try{
-  const reqs=JSON.parse(localStorage.getItem('campusXWalletRequests')||'[]');
-  reqs.forEach(r=>{
-   list.push({
-    date:r.date||now(),
-    action:r.label||'Wallet request',
-    detail:`${money(r.amount||0)} · ${r.status||'Submitted'}`
-   });
-  });
- }catch(e){}
  (state.positions||[]).forEach(p=>{
   list.push({
    date:p.date||now(),
@@ -1442,24 +1506,56 @@ function getAllActivities(){
   list.push({
    date:t.date||now(),
    action:`${t.type||'Transaction'}: ${t.ref||''}`,
-   detail:`${money(t.amount||0)} · ${t.status||'Complete'}`
+   detail:`${money(t.amount||0)} · ${t.status||'Pending'}`
   });
  });
- if(!list.length){
-  list=[
-   {date:new Date(Date.now()-1000*60*15).toISOString(),action:'Trade: YES on Literary Night winner',detail:'₦5,000 · Active'},
-   {date:new Date(Date.now()-1000*60*45).toISOString(),action:'Trade: NO on Campus comedy sellout',detail:'₦2,500 · Active'},
-   {date:new Date(Date.now()-1000*60*120).toISOString(),action:'Wallet deposit confirmed',detail:'₦25,000 · Verified'},
-   {date:new Date(Date.now()-1000*60*240).toISOString(),action:'Account created & verified',detail:'CampusX trader profile active'}
-  ];
- }
  list.sort((a,b)=>new Date(b.date)-new Date(a.date));
  return list;
 }
 window.renderPositionCards=renderPositionCards;
-function render(){syncCampusXAccess();syncLinkedMarketData();const waitingAuth=!state.profile&&!verifiedUser&&!initialCachedUser&&!authCheckSettled;let p=state.profile||(waitingAuth?{name:'Checking session…',email:'Verifying account'}:{name:'Guest user',email:'Sign in to continue'});let unread=(state.notifications||[]).some(n=>!n.read);$('notifBadge')?.classList.toggle('show',unread);let first=waitingAuth?'there':(String(p.name||'there').trim().split(/\s+/)[0]||'there');$('welcomeName').textContent=first;const hour=new Date().getHours();$('greetingPrefix').textContent=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';$('sideName').textContent=p.name;$('sideEmail').textContent=p.email;$('avatar').textContent=waitingAuth?'…':(p.name[0]||'U').toUpperCase();$('profileAvatar').textContent=waitingAuth?'…':(p.name[0]||'U').toUpperCase();$('profileDisplayName').textContent=p.name;$('profileDisplayEmail').textContent=p.email;$('profileName').value=waitingAuth?'':(p.name||'');$('profileEmail').value=waitingAuth?'':(p.email||'');$('profileInstitution').value=p.institution||'';$('profileAdminId').value=p.adminId||'';if($('cxProfileName'))$('cxProfileName').textContent=p.name||'Guest user';const balText=waitingAuth?'—':money(state.balance);$('statBalance').textContent=balText;$('walletBalance').textContent=balText;$('walletPageBalance').textContent=balText;$('modalBalance').textContent=balText;$('statPositions').textContent=state.positions.length;$('statInvested').textContent=money(state.positions.reduce((a,x)=>a+x.stake,0));$('depositTotal').textContent=money(state.transactions.filter(t=>t.type==='Deposit').reduce((a,t)=>a+t.amount,0));$('withdrawTotal').textContent=money(state.transactions.filter(t=>t.type==='Withdrawal').reduce((a,t)=>a+t.amount,0));$('transactionCount').textContent=state.transactions.length;
+window.updatePositionCardsLive=updatePositionCardsLive;
+let walletTxFilter='All', walletChannel='Bank transfer';
+function renderWalletLedger(){
+ const txs=Array.isArray(state.transactions)?state.transactions:[];
+ const completedDep=txs.filter(t=>t.type==='Deposit'&&t.status==='Completed').reduce((a,t)=>a+Number(t.amount||0),0);
+ const completedWdr=txs.filter(t=>t.type==='Withdrawal'&&t.status==='Completed').reduce((a,t)=>a+Number(t.amount||0),0);
+ const pendingTxs=txs.filter(t=>t.status==='Pending');
+ const pendingAmt=pendingTxs.reduce((a,t)=>a+Number(t.amount||0),0);
+ if($('depositTotal'))$('depositTotal').textContent=money(completedDep);
+ if($('withdrawTotal'))$('withdrawTotal').textContent=money(completedWdr);
+ if($('transactionCount'))$('transactionCount').textContent=txs.length;
+ if($('walletPendingSummary'))$('walletPendingSummary').textContent=`${money(pendingAmt)} (${pendingTxs.length})`;
+ const gw=window.CAMPUSX_PAYMENTS;
+ const gwPill=$('walletGatewayStatus');
+ if(gwPill){
+  const connected=Boolean(gw&&gw.enabled&&gw.provider);
+  gwPill.classList.toggle('connected',connected);
+  gwPill.textContent=connected?`Connected · ${String(gw.provider)}`:'Awaiting provider';
+ }
+ const savedText=$('walletSavedBankText'),manageBtn=$('walletManageBankBtn');
+ if(savedText){
+  if(state.savedBank&&state.savedBank.bank&&state.savedBank.account){
+   savedText.textContent=`${state.savedBank.bank} · ••••••${String(state.savedBank.account).slice(-4)} (${state.savedBank.accountName||'NUBAN saved'})`;
+   if(manageBtn)manageBtn.textContent='Update payout bank';
+  }else{
+   savedText.textContent='No payout bank saved yet. Verify details in Deposit / Withdraw to save one.';
+   if(manageBtn)manageBtn.textContent='Set payout bank';
+  }
+ }
+ const filtered=txs.filter(t=>walletTxFilter==='All'||t.type===walletTxFilter||t.status===walletTxFilter);
+ if($('transactionsTable')){
+  $('transactionsTable').innerHTML=filtered.length?filtered.map(t=>{
+   const acct=t.account?` · ••••${String(t.account).slice(-4)}`:'';
+   const channel=t.channel?`${esc(t.channel)} · `:'';
+   const refInfo=`<div><b>${esc(t.ref||'—')}</b><div class="muted" style="font-size:10px">${channel}${esc(t.bank||'CampusX')}${acct}</div></div>`;
+   const statusCls=t.status==='Completed'?'positive':t.status==='Rejected'?'negative':'';
+   return `<tr><td>${fmtDate(t.date)}</td><td>${esc(t.type)}</td><td>${refInfo}</td><td>${money(t.amount)}</td><td><span class="${statusCls}">${esc(t.status||'Pending')}</span></td></tr>`;
+  }).join(''):`<tr><td colspan="5" class="muted">${txs.length?'No transactions match this filter.':'No real wallet transactions yet.'}</td></tr>`;
+ }
+}
+function render(){syncCampusXAccess();syncLinkedMarketData();const waitingAuth=!state.profile&&!verifiedUser&&!initialCachedUser&&!authCheckSettled;let p=state.profile||(waitingAuth?{name:'Checking session…',email:'Verifying account'}:{name:'Guest user',email:'Sign in to continue'});let unread=(state.notifications||[]).some(n=>!n.read);$('notifBadge')?.classList.toggle('show',unread);let first=waitingAuth?'there':(String(p.name||'there').trim().split(/\s+/)[0]||'there');$('welcomeName').textContent=first;const hour=new Date().getHours();$('greetingPrefix').textContent=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';$('sideName').textContent=p.name;$('sideEmail').textContent=p.email;$('avatar').textContent=waitingAuth?'…':(p.name[0]||'U').toUpperCase();$('profileAvatar').textContent=waitingAuth?'…':(p.name[0]||'U').toUpperCase();$('profileDisplayName').textContent=p.name;$('profileDisplayEmail').textContent=p.email;$('profileName').value=waitingAuth?'':(p.name||'');$('profileEmail').value=waitingAuth?'':(p.email||'');$('profileInstitution').value=p.institution||'';$('profileAdminId').value=p.adminId||'';if($('cxProfileName'))$('cxProfileName').textContent=p.name||'Guest user';const balText=waitingAuth?'—':money(state.balance);$('statBalance').textContent=balText;$('walletBalance').textContent=balText;$('walletPageBalance').textContent=balText;$('modalBalance').textContent=balText;$('statPositions').textContent=state.positions.length;$('statInvested').textContent=money(state.positions.reduce((a,x)=>a+x.stake,0));
+renderWalletLedger();
 renderMarkets();renderChallenge();renderPositionCards();
-$('transactionsTable').innerHTML=state.transactions.length?state.transactions.map(t=>`<tr><td>${fmtDate(t.date)}</td><td>${esc(t.type)}</td><td>${esc(t.ref)}</td><td>${money(t.amount)}</td><td>${esc(t.status)}</td></tr>`).join(''):'<tr><td colspan="5" class="muted">No transactions recorded.</td></tr>';
 const allActs=getAllActivities();
 $('activityTable').innerHTML=allActs.length?allActs.map(l=>`<tr><td>${fmtDate(l.date)}</td><td>${esc(l.action)}</td><td>${esc(l.detail)}</td><td>—</td></tr>`).join(''):'<tr><td colspan="4" class="muted">No activity recorded.</td></tr>';
 $('recentActivity').innerHTML=allActs.length?allActs.slice(0,5).map(l=>`<div class="activityrow"><span><i class="dot"></i>${esc(l.action)}<small>${fmtDate(l.date)} · ${esc(l.detail)}</small></span></div>`).join(''):'<div class="empty">No activity yet</div>';
@@ -1509,17 +1605,21 @@ function renderChallenge(){let c=state.challenge||{markets:[],entries:[]},market
 function navigate(page){if(['admin','phase4','phase5'].includes(page)&&!isAdmin()){toast('This area is available to authorised administrators only.');return}document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$('page-'+page)?.classList.add('active');document.querySelectorAll('#nav button,#adminNav button,[data-page="profile"]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('crumb').textContent=page[0].toUpperCase()+page.slice(1);$('sidebar').classList.remove('open');$('menuBtn').setAttribute('aria-expanded','false');if(page==='markets')renderMarkets();if(page==='portfolio')renderPositionCards();if(page==='trading')renderPhase3();if(page==='admin'&&isAdmin()){renderAdmin();renderAdminGovernance();}if(page==='phase4'&&isAdmin())renderPhase4();if(page==='phase5')window.renderPhase5?.()}
 function openModal(id){const el=$(id);if(!el)return;el.hidden=false;el.classList.add('show');el.style.setProperty('display','flex','important');el.setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}function closeModal(id){const el=$(id);if(!el)return;el.classList.remove('show');el.style.removeProperty('display');el.setAttribute('aria-hidden','true');document.body.style.overflow=''}
 function addPick(id,outcome){let m=state.markets.find(x=>String(x.id)===String(id));if(!m||String(m.status).toLowerCase()!=='open'){toast('This market is not accepting predictions.');return}if(!state.settings.trading){toast('Trading is currently paused.');return}slip=slip.filter(x=>String(x.id)!==String(id));slip.push({id:m.id,outcome,odds:Number(outcome==='Yes'?m.yes:m.no),question:m.question});renderSlip();toast('Added to your prediction slip.')}
-function syncLinkedMarketData(){
+function syncLinkedMarketData(autoSettle=false){
  // Slip quotes follow live prices. Position entry prices remain immutable after purchase.
  slip=slip.map(x=>{const m=state.markets.find(a=>String(a.id)===String(x.id));return m?{...x,question:m.question,odds:Number(String(x.outcome||'Yes').toLowerCase()==='yes'?m.yes:m.no),status:m.status}:{...x,status:'Deleted'};});
+ let settledCount=0;
  (state.positions||[]).forEach(pos=>{
-  if(!pos.selections)return;
-  let valid=pos.selections.map(leg=>{
+  const rawLegs=Array.isArray(pos.selections)&&pos.selections.length?pos.selections:[{id:pos.marketId,question:pos.question,outcome:pos.outcome||'Yes',entryOdds:pos.entryPrice||pos.price||pos.combinedOdds||1}];
+  let valid=rawLegs.map(leg=>{
    const m=findPositionMarket(leg,pos);
    if(!m)return {...leg,status:'Market unavailable'};
-   const live=Number(leg.outcome==='Yes'?m.yes:m.no)||1;
+   const live=Number(String(leg.outcome||'Yes').toLowerCase()==='yes'?m.yes:m.no)||1;
    const entry=Number(leg.entryOdds??leg.odds??live)||live;
-   return {...leg,question:m.question,entryOdds:entry,odds:entry,liveOdds:live,status:m.status};
+   const isRes=String(m.status||'').toLowerCase()==='resolved'&&m.finalOutcome;
+   const resolvedOutcome=isRes?String(m.finalOutcome):(leg.resolvedOutcome||'');
+   const isCorrect=resolvedOutcome?String(leg.outcome||'').toLowerCase()===resolvedOutcome.toLowerCase():leg.isCorrect;
+   return {...leg,question:m.question,entryOdds:entry,odds:entry,liveOdds:live,status:m.status,resolvedOutcome,isCorrect};
   });
   pos.selections=valid;
   pos.question=valid.map(x=>x.question).join(' + ');
@@ -1530,14 +1630,53 @@ function syncLinkedMarketData(){
   pos.price=Number(pos.entryPrice);
   pos.combinedOdds=Number(pos.entryPrice);
   if(!Number.isFinite(Number(pos.potential))||Number(pos.potential)<=0)pos.potential=Number(pos.stake||0)*Number(pos.entryPrice);
-  if(valid.some(x=>x.status==='Voided'||x.status==='Deleted'))pos.status='Review required';
-  else if(valid.some(x=>x.status==='Closed'||x.status==='Paused'))pos.status='Market unavailable';
-  else if(pos.status==='Market unavailable'||pos.status==='Review required')pos.status='Open';
+  const stLower=String(pos.status||'Open').toLowerCase();
+  const isFinal=['won','lost','sold','voided'].includes(stLower);
+  if(!isFinal){
+   const anyWrong=valid.some(x=>x.resolvedOutcome&&x.isCorrect===false);
+   const allResolved=valid.length>0&&valid.every(x=>Boolean(x.resolvedOutcome));
+   if(autoSettle&&(anyWrong||allResolved)){
+    const won=!anyWrong&&valid.every(x=>x.isCorrect===true);
+    pos.status=won?'Won':'Lost';
+    pos.settledAt=pos.settledAt||now();
+    pos.payout=won?Number(pos.stake||0)*Number(pos.price||pos.combinedOdds||1):0;
+    settledCount++;
+    state.notifications=state.notifications||[];
+    state.notifications.unshift({id:'settle_'+pos.id+'_'+Date.now(),text:`Final result published: ${pos.question} — ${pos.status}${won?' ('+money(pos.payout)+')':''}.`,read:false,date:now()});
+    return;
+   }
+   if(valid.some(x=>x.status==='Voided'||x.status==='Deleted'))pos.status='Review required';
+   else if(valid.some(x=>x.status==='Closed'||x.status==='Paused'))pos.status='Market unavailable';
+   else if(pos.status==='Market unavailable'||pos.status==='Review required')pos.status='Open';
+  }
  });
+ return settledCount;
 }
 function renderSlip(){syncLinkedMarketData();$('slipItems').innerHTML=slip.length?slip.map((x,i)=>`<div class="slipitem"><span><b>${esc(x.question)}</b><br><span class="muted">${esc(x.outcome)} · ${Number(x.odds).toFixed(2)}× ${x.status&&x.status!=='Open'?' · '+esc(x.status):''}</span></span><button data-remove="${i}" title="Remove selection" aria-label="Remove selection"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>`).join(''):'<div class="empty">No selections yet.</div>';$('slipCount').textContent=slip.length;$('floatingSlip').classList.toggle('show',slip.length>0);calcSlip()}
 function calcSlip(){let stake=Number($('stakeInput').value)||0,odds=slip.reduce((a,x)=>a*Number(x.odds||1),1),ret=stake*odds;$('combinedOdds').textContent=odds.toFixed(2)+'×';$('potentialReturn').textContent=money(ret);$('potentialProfit').textContent=money(Math.max(0,ret-stake))}
-function wallet(mode){if(mode)walletMode=mode;document.querySelectorAll('[data-wallet-mode]').forEach(b=>b.classList.toggle('active',b.dataset.walletMode===walletMode));$('walletModalTitle').textContent=walletMode==='deposit'?'Add funds':'Request withdrawal';$('bankFields').style.display='grid';$('accountFields').style.display='grid';$('walletSubmit').textContent=walletMode==='deposit'?'Continue to deposit':'Submit withdrawal request';$('walletSubmit').disabled=true;$('accountVerification').textContent='Account name will appear here after verification.';$('modalBalance').textContent=money(state.balance);openModal('walletModal')}
+function wallet(mode){
+ if(mode)walletMode=mode;
+ document.querySelectorAll('[data-wallet-mode]').forEach(b=>b.classList.toggle('active',b.dataset.walletMode===walletMode));
+ const isDep=walletMode==='deposit';
+ const gw=window.CAMPUSX_PAYMENTS;
+ const gwConnected=Boolean(gw&&gw.enabled&&gw.provider);
+ $('walletModalTitle').textContent=isDep?'Deposit funds':'Withdraw funds';
+ $('bankFields').style.display='grid';
+ $('accountFields').style.display='grid';
+ if($('walletMethodField'))$('walletMethodField').style.display=isDep?'grid':'none';
+ if($('walletMaxPreset'))$('walletMaxPreset').style.display=isDep?'none':'inline-flex';
+ if($('walletModalNotice'))$('walletModalNotice').textContent=isDep?(gwConnected?`Deposits are processed securely via ${gw.provider}.`:'Payment gateway not connected yet: submitted deposits stay Pending until provider integration or treasury verification. Demo money is disabled.'):'Withdrawals deduct from your available real balance immediately and stay Pending until disbursed.';
+ $('walletSubmit').textContent=isDep?(gwConnected?'Continue to payment':'Submit deposit request'):'Submit withdrawal request';
+ if(state.savedBank&&state.savedBank.bank&&state.savedBank.account){
+  if($('bankName'))$('bankName').value=state.savedBank.bank;
+  if($('bankAccount'))$('bankAccount').value=state.savedBank.account;
+ }
+ $('walletSubmit').disabled=true;
+ $('walletSubmit').dataset.verified='false';
+ $('accountVerification').textContent=state.savedBank?.account?'Saved bank prefilled — click Verify account details to confirm.':'Account details check will appear here.';
+ $('modalBalance').textContent=money(state.balance);
+ openModal('walletModal');
+}
 function renderAdminFinance(){
  const tx=getFinanceTransactions(),pendingD=tx.filter(t=>t.type==='Deposit'&&t.status==='Pending'),pendingW=tx.filter(t=>t.type==='Withdrawal'&&t.status==='Pending');
  const today=new Date().toDateString(),doneToday=tx.filter(t=>t.status==='Completed'&&new Date(t.date).toDateString()===today);
@@ -1605,8 +1744,81 @@ function drawMarketProgress(m,range='1D',side='Yes',liveUpdate=false){
 document.addEventListener('click',e=>{let p=e.target.closest('[data-pick]');if(p)addPick(p.dataset.pick,p.dataset.outcome);let d=e.target.closest('[data-details]');if(d){let m=state.markets.find(x=>String(x.id)===String(d.dataset.details));if(m){currentMarket=m;$('marketDetails').innerHTML=`<span class="tag">${esc(m.category)}</span><h2>${esc(m.question)}</h2><p class="muted">Market volume: ${money(m.volume)} · Status: ${esc(m.status)}</p><div class="market-chart-card"><div class="chart-topline"><div><small>PRICE HISTORY</small><strong class="chart-current">${Number(m.yes).toFixed(2)}× <em>YES ODDS</em></strong></div><span class="chart-live"><i></i> LIVE MARKET</span></div><div class="chart-outcome-switch"><span>View price history</span><button class="active" data-chart-outcome="Yes" type="button">YES</button><button data-chart-outcome="No" type="button">NO</button></div><div class="chart-range"><button class="active" data-range="1D">1D</button><button data-range="1W">1W</button><button data-range="1M">1M</button><button data-range="ALL">ALL</button></div><div class="chartbox premium-chart"><svg viewBox="0 0 640 190" preserveAspectRatio="none" role="img" aria-label="Selected market price progress"><defs><linearGradient id="cxChartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#16a36a" stop-opacity=".28"/><stop offset="100%" stop-color="#16a36a" stop-opacity="0"/></linearGradient></defs><path class="chart-area-path" d=""/><path class="chart-line-path" d=""/><circle class="chart-dot" cx="0" cy="0" r="5"/></svg></div><div class="chart-axis"><span>Market opened</span><span>Latest</span></div></div><div class="outcomes"><button class="outcome" data-pick="${m.id}" data-outcome="Yes" ${m.status!=='Open'?'disabled':''}><small>YES ODDS</small><strong>${Number(m.yes).toFixed(2)}×</strong></button><button class="outcome" data-pick="${m.id}" data-outcome="No" ${m.status!=='Open'?'disabled':''}><small>NO ODDS</small><strong>${Number(m.no).toFixed(2)}×</strong></button></div>`;openModal('marketModal');drawMarketProgress(m,'1D','Yes',false)}}let range=e.target.closest('[data-range]');if(range&&currentMarket){range.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===range));let side=$('marketDetails').querySelector('[data-chart-outcome].active')?.dataset.chartOutcome||'Yes';drawMarketProgress(currentMarket,range.dataset.range,side,true)}let chartSide=e.target.closest('[data-chart-outcome]');if(chartSide&&currentMarket){$('marketDetails').querySelectorAll('[data-chart-outcome]').forEach(b=>b.classList.toggle('active',b===chartSide));let r=$('marketDetails').querySelector('[data-range].active')?.dataset.range||'1D';drawMarketProgress(currentMarket,r,chartSide.dataset.chartOutcome,true)}let r=e.target.closest('[data-remove]');if(r){slip.splice(Number(r.dataset.remove),1);renderSlip()}let c=e.target.closest('[data-close]');if(c)closeModal(c.dataset.close);let wm=e.target.closest('[data-wallet-mode]');if(wm)wallet(wm.dataset.walletMode)});
 if($('adminMarketSearch'))$('adminMarketSearch').addEventListener('input',renderAdminMarketRows);if($('clearAdminMarketSearch'))$('clearAdminMarketSearch').onclick=()=>{if($('adminMarketSearch'))$('adminMarketSearch').value='';renderAdminMarketRows();$('adminMarketSearch').focus()};
 $('overviewTabs').onclick=$('marketTabs').onclick=e=>{let b=e.target.closest('[data-cat]');if(!b)return;category=b.dataset.cat;let root=b.closest('.tabs');root.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-cat]').forEach(x=>{if(x.dataset.cat===category)x.classList.add('active');else x.classList.remove('active')});renderMarkets()};$('marketSearch').oninput=renderMarkets;
-$('floatingSlip').onclick=()=>{renderSlip();openModal('slipModal')};$('stakeInput').oninput=calcSlip;$('confirmSlip').onclick=()=>{let stake=Number($('stakeInput').value)||0;if(!slip.length)return toast('Add at least one selection.');syncLinkedMarketData();if(slip.some(x=>{let m=state.markets.find(m=>String(m.id)===String(x.id));return !m||String(m.status).toLowerCase()!=='open'}))return toast('A selected market is paused, closed, voided or deleted. Remove it before confirming.');if(stake<100)return toast('Minimum stake is ₦100.');if(stake>state.balance)return toast('Insufficient wallet balance.');let combinedOdds=slip.reduce((a,x)=>a*Number(x.odds),1),potential=stake*combinedOdds;state.balance-=stake;state.positions.push({id:'p'+Date.now(),question:slip.map(x=>x.question).join(' + '),outcome:slip.map(x=>x.outcome).join(' + '),selections:slip.map(x=>({...x,entryOdds:Number(x.odds),liveOdds:Number(x.odds)})),stake,price:combinedOdds,entryPrice:combinedOdds,combinedOdds,potential,status:'Open',date:now()});log('Prediction placed',`${slip.length} selection(s), stake ${money(stake)}`);state.notifications.unshift({id:Date.now(),text:'Your prediction has been placed successfully.',read:false,date:now()});slip=[];renderSlip();save({flushUserSync:true});closeModal('slipModal');toast('Prediction placed.');};
-$('topDeposit').onclick=$('walletDeposit').onclick=$('pageDeposit').onclick=()=>wallet('deposit');$('walletWithdraw').onclick=$('pageWithdraw').onclick=()=>wallet('withdraw');$('verifyAccount').onclick=()=>{let bank=$('bankName').value,account=$('bankAccount').value.trim();if(!bank)return toast('Select your bank first.');if(!/^\d{10}$/.test(account))return toast('Enter a valid 10-digit account number.');$('accountVerification').innerHTML='<span class="verified-mark">✓</span><span><b>Bank &amp; 10-digit NUBAN format checked</b><small>Live bank name lookup requires a payment provider connection</small></span>';$('walletSubmit').disabled=false;$('walletSubmit').dataset.verified='true';};$('bankName').onchange=$('bankAccount').oninput=()=>{$('walletSubmit').disabled=true;$('walletSubmit').dataset.verified='false';$('accountVerification').textContent='Please verify the updated bank details.'};$('walletForm').onsubmit=async e=>{e.preventDefault();let amount=Number($('walletAmount').value),bank=$('bankName').value,account=$('bankAccount').value.trim();if(amount<100)return toast('Minimum amount is ₦100.');if($('walletSubmit').dataset.verified!=='true')return toast('Verify the bank account before continuing.');const holderName=verifiedUser?.name||state.profile?.name||'10-digit NUBAN format checked';const baseReq={date:now(),amount,status:'Pending',bank,account,accountName:holderName,userId:verifiedUser?.id||state.profile?.id||'',userEmail:verifiedUser?.email||state.profile?.email||'',userName:verifiedUser?.name||state.profile?.name||''};let req=null;if(walletMode==='deposit'){if(!state.settings.deposit)return toast('Deposits are paused.');req={...baseReq,type:'Deposit',ref:'DEP-'+Date.now()};state.transactions.unshift(req);log('Deposit request created',money(amount)+' · '+bank);toast('Deposit request saved as pending.')}else{if(!state.settings.withdraw)return toast('Withdrawals are paused.');let payoutId=$('walletSubmit').dataset.payoutPosition;let payoutPos=payoutId?(state.positions||[]).find(z=>z.id===payoutId):null;if(payoutPos){if(payoutPos.status!=='Won'||payoutPos.payoutClaimed||amount>Number(payoutPos.payout||0))return toast('Winning payout is no longer available.');payoutPos.payoutClaimed=true;payoutPos.payoutMethod='Bank';payoutPos.payoutClaimedAt=now();delete $('walletSubmit').dataset.payoutPosition;}else{if(amount>state.balance)return toast('Insufficient balance.');state.balance-=amount;}req={...baseReq,type:'Withdrawal',ref:'WDR-'+Date.now()};state.transactions.unshift(req);log('Withdrawal requested',money(amount)+' · '+bank);toast('Withdrawal request saved as pending.')}save({flushUserSync:true});if(req&&sharedReady&&typeof window.CampusXBackendAPI?.submitWalletRequest==='function'){window.CampusXBackendAPI.submitWalletRequest(req).then(ok=>{if(ok)window.CampusXPullWorkspace?.();else updateAdminSyncBanner();}).catch(err=>{console.warn('Wallet request sync failed',err);toast('Saved locally, but could not submit to shared finance queue.');});}closeModal('walletModal');$('walletAmount').value='';$('walletSubmit').dataset.verified='false'};
+$('floatingSlip').onclick=()=>{renderSlip();openModal('slipModal')};$('stakeInput').oninput=calcSlip;$('confirmSlip').onclick=()=>{let stake=Number($('stakeInput').value)||0;if(!slip.length)return toast('Add at least one selection.');syncLinkedMarketData();if(slip.some(x=>{let m=state.markets.find(m=>String(m.id)===String(x.id));return !m||String(m.status).toLowerCase()!=='open'}))return toast('A selected market is paused, closed, voided or deleted. Remove it before confirming.');if(stake<100)return toast('Minimum stake is ₦100.');if(stake>state.balance)return toast(`Insufficient wallet balance (${money(state.balance)}). Deposit real funds first.`);let combinedOdds=slip.reduce((a,x)=>a*Number(x.odds),1),potential=stake*combinedOdds;state.balance-=stake;state.positions.push({id:'p'+Date.now(),question:slip.map(x=>x.question).join(' + '),outcome:slip.map(x=>x.outcome).join(' + '),selections:slip.map(x=>({...x,entryOdds:Number(x.odds),liveOdds:Number(x.odds)})),stake,price:combinedOdds,entryPrice:combinedOdds,combinedOdds,potential,status:'Open',date:now()});log('Prediction placed',`${slip.length} selection(s), stake ${money(stake)}`);state.notifications.unshift({id:Date.now(),text:'Your prediction has been placed successfully.',read:false,date:now()});slip=[];renderSlip();save({flushUserSync:true});closeModal('slipModal');toast('Prediction placed.');};
+$('topDeposit').onclick=$('walletDeposit').onclick=$('pageDeposit').onclick=()=>wallet('deposit');$('walletWithdraw').onclick=$('pageWithdraw').onclick=()=>wallet('withdraw');$('walletManageBankBtn')?.addEventListener('click',()=>wallet('withdraw'));
+$('walletTxFilters')?.addEventListener('click',e=>{const b=e.target.closest('[data-wallet-tx-filter]');if(!b)return;walletTxFilter=b.dataset.walletTxFilter||'All';$('walletTxFilters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));renderWalletLedger();});
+$('walletAmountPresets')?.addEventListener('click',e=>{const p=e.target.closest('[data-wallet-preset]');if(p){$('walletAmount').value=Number(p.dataset.walletPreset||0);return;}if(e.target.id==='walletMaxPreset'){$('walletAmount').value=Math.max(0,Math.floor(Number(state.balance||0)));}});
+$('walletMethodField')?.addEventListener('click',e=>{const b=e.target.closest('[data-wallet-channel]');if(!b)return;walletChannel=b.dataset.walletChannel||'Bank transfer';$('walletMethodField').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));});
+$('verifyAccount').onclick=async()=>{
+ let bank=$('bankName').value,account=$('bankAccount').value.trim();
+ if(!bank)return toast('Select your bank first.');
+ if(!/^\d{10}$/.test(account))return toast('Enter a valid 10-digit account number.');
+ const gw=window.CAMPUSX_PAYMENTS;
+ if(gw&&gw.enabled&&gw.resolveBankEdgeFunction&&window.CampusXBackend?.client){
+  $('verifyAccount').disabled=true;
+  try{
+   const {data,error}=await window.CampusXBackend.client.functions.invoke(gw.resolveBankEdgeFunction,{body:{bank,account}});
+   if(error||!data?.account_name)throw new Error(error?.message||'Could not verify account name.');
+   $('accountVerification').innerHTML=`<span class="verified-mark">✓</span><span><b>${esc(data.account_name)}</b><small>${esc(bank)} · Verified via ${esc(gw.provider||'payment provider')}</small></span>`;
+   $('walletSubmit').dataset.verifiedName=String(data.account_name);
+   $('walletSubmit').disabled=false;$('walletSubmit').dataset.verified='true';
+  }catch(err){toast(err?.message||'Bank lookup failed.');}finally{$('verifyAccount').disabled=false;}
+  return;
+ }
+ $('walletSubmit').dataset.verifiedName='';
+ $('accountVerification').innerHTML='<span class="verified-mark">✓</span><span><b>Bank &amp; 10-digit NUBAN format checked</b><small>Live bank name lookup activates once payment provider is connected</small></span>';
+ $('walletSubmit').disabled=false;$('walletSubmit').dataset.verified='true';
+};
+$('bankName').onchange=$('bankAccount').oninput=()=>{$('walletSubmit').disabled=true;$('walletSubmit').dataset.verified='false';$('walletSubmit').dataset.verifiedName='';$('accountVerification').textContent='Please verify the updated bank details.'};
+$('walletForm').onsubmit=async e=>{
+ e.preventDefault();
+ let amount=Number($('walletAmount').value),bank=$('bankName').value,account=$('bankAccount').value.trim();
+ if(amount<100||!Number.isFinite(amount))return toast('Minimum amount is ₦100.');
+ if($('walletSubmit').dataset.verified!=='true')return toast('Verify the bank account before continuing.');
+ const holderName=$('walletSubmit').dataset.verifiedName||verifiedUser?.name||state.profile?.name||'10-digit NUBAN format checked';
+ if($('saveBankDetailsCheck')?.checked){state.savedBank={bank,account,accountName:holderName};}
+ const gw=window.CAMPUSX_PAYMENTS;
+ const baseReq={date:now(),amount,status:'Pending',bank,account,accountName:holderName,channel:walletMode==='deposit'?walletChannel:'Bank transfer',gatewayVerified:false,userId:verifiedUser?.id||state.profile?.id||'',userEmail:verifiedUser?.email||state.profile?.email||'',userName:verifiedUser?.name||state.profile?.name||''};
+ let req=null;
+ if(walletMode==='deposit'){
+  if(!state.settings.deposit)return toast('Deposits are paused.');
+  if(gw&&gw.enabled&&gw.checkoutEdgeFunction&&window.CampusXBackend?.client){
+   $('walletSubmit').disabled=true;
+   try{
+    const {data,error}=await window.CampusXBackend.client.functions.invoke(gw.checkoutEdgeFunction,{body:{amount,bank,account,channel:walletChannel,email:baseReq.userEmail,userId:baseReq.userId}});
+    if(error)throw new Error(error.message||'Payment initialization failed.');
+    if(data?.authorization_url){window.location.assign(data.authorization_url);return;}
+   }catch(err){
+    $('walletSubmit').disabled=false;
+    return toast(err?.message||'Payment checkout could not be initialized.');
+   }
+  }
+  req={...baseReq,type:'Deposit',ref:'DEP-'+Date.now()};
+  state.transactions.unshift(req);
+  log('Deposit request created',`${money(amount)} · ${walletChannel} · ${bank}`);
+  toast('Deposit request queued as Pending. Real balance credits only after payment verification.');
+ }else{
+  if(!state.settings.withdraw)return toast('Withdrawals are paused.');
+  let payoutId=$('walletSubmit').dataset.payoutPosition;
+  let payoutPos=payoutId?(state.positions||[]).find(z=>z.id===payoutId):null;
+  if(payoutPos){
+   if(payoutPos.status!=='Won'||payoutPos.payoutClaimed||amount>Number(payoutPos.payout||0))return toast('Winning payout is no longer available.');
+   payoutPos.payoutClaimed=true;payoutPos.payoutMethod='Bank';payoutPos.payoutClaimedAt=now();delete $('walletSubmit').dataset.payoutPosition;
+  }else{
+   if(amount>state.balance)return toast('Insufficient available balance.');
+   state.balance-=amount;
+  }
+  req={...baseReq,type:'Withdrawal',ref:'WDR-'+Date.now()};
+  state.transactions.unshift(req);
+  log('Withdrawal requested',`${money(amount)} · ${bank}`);
+  toast('Withdrawal request submitted as Pending.');
+ }
+ save({flushUserSync:true});
+ if(req&&sharedReady&&typeof window.CampusXBackendAPI?.submitWalletRequest==='function'){
+  window.CampusXBackendAPI.submitWalletRequest(req).then(ok=>{if(ok)window.CampusXPullWorkspace?.();else updateAdminSyncBanner();}).catch(err=>{console.warn('Wallet request sync failed',err);toast('Saved locally, but could not submit to shared finance queue.');});
+ }
+ closeModal('walletModal');$('walletAmount').value='';$('walletSubmit').dataset.verified='false';$('walletSubmit').dataset.verifiedName='';
+};
 $('profileForm').onsubmit=e=>{e.preventDefault();state.profile={...state.profile,name:$('profileName').value.trim(),institution:$('profileInstitution').value.trim()};log('Profile updated');
  if(sharedReady&&window.CampusXBackendAPI?.updateProfile)window.CampusXBackendAPI.updateProfile({full_name:state.profile.name,campus:state.profile.institution}).catch(err=>console.warn('Profile sync failed',err));
  save();toast('Profile updated.')};$('profileLogout').onclick=async()=>{if(!confirm('Sign out of CampusX?'))return;
@@ -1818,7 +2030,7 @@ document.querySelectorAll('.slipitem button[data-remove]').forEach(b=>{b.innerHT
 // Accessible focus and touch improvements for every action control.
 document.querySelectorAll('button').forEach(b=>{if(!b.getAttribute('aria-label')&&b.title)b.setAttribute('aria-label',b.title)});
 let payoutPositionId=null;
-function resolveCampusMarket(marketId,outcome){let m=state.markets.find(z=>String(z.id)===String(marketId));if(!m)return toast('Market not found.');let email=String(state.profile?.email||'').toLowerCase(),creator=String(m.creatorEmail||m.createdByEmail||'').toLowerCase();if(!isAdmin()&&(!creator||creator!==email))return toast('Only an admin or this market’s creator can publish its result.');if(!m||!['Yes','No'].includes(outcome))return toast('Choose a valid final YES or NO result.');if(String(m.status).toLowerCase()==='resolved'&&!confirm('This market already has a result. Replace it and recalculate unsettled trades?'))return; m.finalOutcome=outcome;m.status='Resolved';m.resolvedAt=now();let changed=0;(state.positions||[]).forEach(pos=>{if(['Won','Lost','Sold','Voided'].includes(pos.status))return;let legs=pos.selections&&pos.selections.length?pos.selections:[{id:pos.marketId,outcome:pos.outcome}];let leg=legs.find(z=>String(z.id)===String(marketId));if(!leg)return;leg.resolvedOutcome=outcome;leg.isCorrect=String(leg.outcome).toLowerCase()===outcome.toLowerCase();if(!leg.isCorrect){pos.status='Lost';pos.settledAt=now();pos.payout=0;changed++;return;}if(legs.every(z=>z.resolvedOutcome)){let won=legs.every(z=>z.isCorrect);pos.status=won?'Won':'Lost';pos.settledAt=now();pos.payout=won?Number(pos.stake||0)*Number(pos.price||pos.combinedOdds||1):0;changed++;}});state.notifications=state.notifications||[];state.notifications.unshift({id:Date.now(),text:`Final result published: ${m.question} — ${outcome}. Your positions have been updated.`,read:false,date:now()});log('Market result published',`${m.question} · ${outcome} · ${changed} trade(s) settled`);save({marketsChanged:true});renderAdminMarketRows();render();renderNotifs?.();toast(`Result published: ${outcome}. ${changed} trade(s) settled.`);}
+function resolveCampusMarket(marketId,outcome){let m=state.markets.find(z=>String(z.id)===String(marketId));if(!m)return toast('Market not found.');let email=String(state.profile?.email||'').toLowerCase(),creator=String(m.creatorEmail||m.createdByEmail||'').toLowerCase();if(!isAdmin()&&(!creator||creator!==email))return toast('Only an admin or this market’s creator can publish its result.');if(!m||!['Yes','No'].includes(outcome))return toast('Choose a valid final YES or NO result.');if(String(m.status).toLowerCase()==='resolved'&&!confirm('This market already has a result. Replace it and recalculate unsettled trades?'))return;m.finalOutcome=outcome;m.status='Resolved';m.resolvedAt=now();const changed=syncLinkedMarketData(true);log('Market result published',`${m.question} · ${outcome} · ${changed} trade(s) settled`);save({marketsChanged:true,flushUserSync:true});renderAdminMarketRows();render();renderNotifs?.();toast(`Result published: ${outcome}. ${changed} trade(s) settled.`);}
 function openPositionPayout(id){let x=(state.positions||[]).find(z=>z.id===id);if(!x||x.status!=='Won'||x.payoutClaimed)return;payoutPositionId=id;openModal('positionPayoutModal');}
 $('positionsCards')?.addEventListener('click',e=>{const del=e.target.closest('[data-position-delete]');if(del){const id=del.dataset.positionDelete;const pos=(state.positions||[]).find(x=>String(x.id)===String(id));if(!pos||!['won','lost','sold','voided','closed','resolved'].includes(String(pos.status||'').toLowerCase()))return toast('Only closed or settled positions can be deleted.');if(!confirm('Remove this settled position from My Positions? This will not change your wallet or market history.'))return;state.positions=state.positions.filter(x=>String(x.id)!==String(id));log('Settled position removed from portfolio',pos.question||id);save();toast('Position removed from My Positions.');return;}const b=e.target.closest('[data-position-withdraw]');if(b)openPositionPayout(b.dataset.positionWithdraw);});
 $('payoutToWallet')?.addEventListener('click',()=>{let x=(state.positions||[]).find(z=>z.id===payoutPositionId);if(!x||x.status!=='Won'||x.payoutClaimed)return;state.balance+=Number(x.payout||0);x.payoutClaimed=true;x.payoutMethod='Wallet';x.payoutClaimedAt=now();log('Winning payout credited to wallet',`${x.question} · ${money(x.payout)}`);save({flushUserSync:true});closeModal('positionPayoutModal');render();toast('Winnings added to your CampusX wallet.');});
@@ -2166,7 +2378,7 @@ window.addEventListener('pageshow',()=>{let next=getData();data=next;renderAll()
  });
  const search=document.getElementById('cxPortfolioSearch');
  let searchTimer;if(search)search.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>window.renderPositionCards?.(),140);});
- window.addEventListener('storage',e=>{if(e.key&&e.key.startsWith('campusx_v3'))window.renderPositionCards?.();});
+ window.addEventListener('storage',e=>{if(e.key&&e.key.startsWith('campusx_v3')){if(typeof window.updatePositionCardsLive==='function')window.updatePositionCardsLive();else window.renderPositionCards?.();}});
 })();
 </script>
 
@@ -2184,9 +2396,9 @@ window.addEventListener('pageshow',()=>{let next=getData();data=next;renderAll()
 })();
 </script>
 
-<script src="campusx-markets.js?v=5"></script>
-<script src="campusx-config.js"></script>
+<script src="campusx-markets.js?v=6"></script>
+<script src="campusx-config.js?v=6"></script>
 <script src="vendor/supabase-umd.js"></script>
-<script type="module" src="campusx-backend.js?v=5"></script>
+<script type="module" src="campusx-backend.js?v=6"></script>
 </body></html>
 

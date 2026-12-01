@@ -2,7 +2,7 @@
 -- Run in Supabase SQL Editor after campusx-setup.sql and shared-markets-setup.sql
 
 -- 1. Wallet balance column on profiles (in kobo to avoid floating point issues)
-alter table public.profiles add column if not exists balance_kobo bigint not null default 2500000;
+alter table public.profiles add column if not exists balance_kobo bigint not null default 0;
 
 -- 2. Positions table for atomic server-side trade settlement
 create table if not exists public.positions (
