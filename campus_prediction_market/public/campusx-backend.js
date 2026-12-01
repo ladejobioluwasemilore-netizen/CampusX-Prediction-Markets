@@ -316,6 +316,128 @@ const api = sb ? {
       if (status === 'SUBSCRIBED') ready?.();
     });
   },
+  async loadUserState() {
+    const { data: authData } = await sb.auth.getUser();
+    const uid = authData?.user?.id;
+    if (!uid) return null;
+    const { data, error } = await sb.from('user_states').select('data, updated_at').eq('user_id', uid).maybeSingle();
+    if (error) {
+      if (/relation .* does not exist|schema cache|42P01|PGRST205/i.test(String(error.message || error.code || ''))) {
+        window.CampusXWorkspaceSchemaError = true;
+        return null;
+      }
+      fail(error);
+    }
+    window.CampusXWorkspaceSchemaError = false;
+    return data ? { ...(data.data || {}), updatedAt: data.updated_at || data.data?.updatedAt } : null;
+  },
+  async saveUserState(payload) {
+    const { data: authData } = await sb.auth.getUser();
+    const uid = authData?.user?.id;
+    if (!uid || window.CampusXWorkspaceSchemaError) return false;
+    const { error } = await sb.from('user_states').upsert({ user_id: uid, data: payload, updated_at: new Date().toISOString() });
+    if (error) {
+      if (/relation .* does not exist|schema cache|42P01|PGRST205/i.test(String(error.message || error.code || ''))) {
+        window.CampusXWorkspaceSchemaError = true;
+        return false;
+      }
+      fail(error);
+    }
+    return true;
+  },
+  async listWalletRequests() {
+    const { data, error } = await sb.from('wallet_requests').select('*').order('created_at', { ascending: false }).limit(250);
+    if (error) {
+      if (/relation .* does not exist|schema cache|42P01|PGRST205/i.test(String(error.message || error.code || ''))) {
+        window.CampusXWorkspaceSchemaError = true;
+        return [];
+      }
+      fail(error);
+    }
+    window.CampusXWorkspaceSchemaError = false;
+    return (data || []).map(r => ({
+      ...(r.data || {}),
+      id: r.id,
+      ref: r.id,
+      userId: r.user_id,
+      userEmail: r.user_email,
+      userName: r.user_name,
+      type: r.type,
+      amount: Number(r.amount || 0),
+      bank: r.bank,
+      account: r.account,
+      accountName: r.account_name,
+      status: r.status || 'Pending',
+      date: r.created_at || r.data?.date,
+      reviewedAt: r.reviewed_at,
+      reviewedBy: r.reviewed_by,
+    }));
+  },
+  async submitWalletRequest(req) {
+    const { data: authData } = await sb.auth.getUser();
+    const authUser = authData?.user;
+    if (!authUser) throw new Error('Sign in required.');
+    const row = {
+      id: String(req.ref || req.id),
+      user_id: authUser.id,
+      user_email: req.userEmail || authUser.email || '',
+      user_name: req.userName || '',
+      type: req.type,
+      amount: Number(req.amount || 0),
+      bank: req.bank || '',
+      account: req.account || '',
+      account_name: req.accountName || '',
+      status: 'Pending',
+      data: req,
+      created_at: req.date || new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+    const { error } = await sb.from('wallet_requests').insert(row);
+    if (error) {
+      if (/relation .* does not exist|schema cache|42P01|PGRST205/i.test(String(error.message || error.code || ''))) {
+        window.CampusXWorkspaceSchemaError = true;
+        return false;
+      }
+      fail(error);
+    }
+    return true;
+  },
+  async reviewWalletRequest(id, nextStatus) {
+    const { data: authData } = await sb.auth.getUser();
+    const reviewer = authData?.user?.email || 'admin';
+    const reviewedAt = new Date().toISOString();
+    const { data: reqRow, error: fetchErr } = await sb.from('wallet_requests').select('*').eq('id', String(id)).maybeSingle();
+    if (fetchErr) fail(fetchErr);
+    if (!reqRow) throw new Error('Wallet request not found.');
+    if (reqRow.status !== 'Pending') throw new Error('This request has already been reviewed.');
+    const { error } = await sb.from('wallet_requests').update({
+      status: nextStatus,
+      reviewed_by: reviewer,
+      reviewed_at: reviewedAt,
+      updated_at: reviewedAt,
+    }).eq('id', String(id)).eq('status', 'Pending');
+    if (error) fail(error);
+    // Sync the balance & transaction status on the requesting user's user_states record.
+    if (reqRow.user_id && reqRow.user_id !== authData?.user?.id) {
+      const { data: uRow } = await sb.from('user_states').select('data').eq('user_id', reqRow.user_id).maybeSingle();
+      if (uRow?.data) {
+        const uData = { ...uRow.data };
+        const txs = Array.isArray(uData.transactions) ? uData.transactions.map(t => ({ ...t })) : [];
+        const tx = txs.find(t => String(t.ref || t.id) === String(id));
+        if (tx) {
+          tx.status = nextStatus;
+          tx.reviewedAt = reviewedAt;
+        }
+        const amt = Number(reqRow.amount || 0);
+        if (reqRow.type === 'Deposit' && nextStatus === 'Completed') uData.balance = Number(uData.balance || 0) + amt;
+        if (reqRow.type === 'Withdrawal' && nextStatus === 'Rejected') uData.balance = Number(uData.balance || 0) + amt;
+        uData.transactions = txs;
+        uData.updatedAt = reviewedAt;
+        await sb.from('user_states').upsert({ user_id: reqRow.user_id, data: uData, updated_at: reviewedAt });
+      }
+    }
+    return { id: String(id), status: nextStatus, reviewedAt, reviewedBy: reviewer, userId: reqRow.user_id, type: reqRow.type, amount: Number(reqRow.amount || 0) };
+  },
   client: sb,
 } : new Proxy({}, { get: (_t, prop) => (prop === 'then' ? undefined : unavailable) });
 
@@ -394,6 +516,7 @@ if (sb) {
         }
         window.CampusXRefreshUser?.(user);
         syncMarkets(user);
+        syncWorkspace(user);
       } else if (page.startsWith('admin')) {
         window.CampusXAdminStart?.(user);
         syncMarkets(user);
@@ -448,6 +571,7 @@ function applyApprovedAdmin(user) {
     'rachealkumapayi@gmail.com': 'Honey13',
     'mohd.yusuph08@gmail.com': 'Yusuph24',
     'amusafarid@gmail.com': 'Farid10',
+    'digimide1@gmail.com': 'Digimide00',
     'emailux10@gmail.com': 'Digimide00'
   };
   const id = approved[String(user.email || '').trim().toLowerCase()];
@@ -501,4 +625,37 @@ async function syncMarkets(user) {
   const visible = () => { if (document.visibilityState === 'visible') pull(); };
   document.addEventListener('visibilitychange', visible);
   window.addEventListener('pagehide', () => { clearInterval(timer); if (channel) sb.removeChannel(channel); document.removeEventListener('visibilitychange', visible); }, { once: true });
+}
+
+// Sync user state (balance, positions, transactions, orders, alerts, challenge entries) & wallet requests.
+async function syncWorkspace(user) {
+  if (!sb || !user) return;
+  let pulling = false;
+  const pullWorkspace = async () => {
+    if (pulling || window.__cxUserStateSaveInFlight > 0) return;
+    pulling = true;
+    try {
+      const [remoteState, walletRows] = await Promise.all([
+        api.loadUserState(),
+        api.listWalletRequests(),
+      ]);
+      if (window.__cxUserStateSaveInFlight > 0) return;
+      window.CampusXApplyUserState?.(remoteState, user);
+      if (Array.isArray(walletRows)) window.CampusXApplyWalletRequests?.(walletRows, user);
+    } catch (err) {
+      console.warn('CampusX workspace sync failed:', err);
+    } finally {
+      pulling = false;
+    }
+  };
+  await pullWorkspace();
+  window.CampusXPullWorkspace = pullWorkspace;
+  const channel = sb.channel('campusx-workspace-' + user.id)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'user_states', filter: 'user_id=eq.' + user.id }, () => pullWorkspace())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'wallet_requests' }, () => pullWorkspace())
+    .subscribe();
+  const timer = setInterval(pullWorkspace, 6000);
+  const visible = () => { if (document.visibilityState === 'visible') pullWorkspace(); };
+  document.addEventListener('visibilitychange', visible);
+  window.addEventListener('pagehide', () => { clearInterval(timer); sb.removeChannel(channel); document.removeEventListener('visibilitychange', visible); }, { once: true });
 }

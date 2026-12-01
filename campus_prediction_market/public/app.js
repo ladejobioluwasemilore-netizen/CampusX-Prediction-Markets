@@ -332,7 +332,7 @@ $('#resetPasswordForm')?.addEventListener('submit',async e=>{
 $$('[data-auth]').forEach(b=>b.onclick=()=>authTab(b.dataset.auth));function openAuth(t='signup'){authTab(t);show('authModal')}
 $('#marketsNav')?.addEventListener('click',e=>{e.preventDefault();if(user){window.location.href='dashboard.html'}else openAuth('login')});
 $('#authBtn').onclick=()=>openAuth('login');
-const ADMIN_EMAILS={'progjossytech@gmail.com':'Jossy08','shinaayomiawwal@gmail.com':'Awwa_1','rachealkumapayi@gmail.com':'Honey13','mohd.yusuph08@gmail.com':'Yusuph24','amusafarid@gmail.com':'Farid10','emailux10@gmail.com':'Digimide00'};
+const ADMIN_EMAILS={'progjossytech@gmail.com':'Jossy08','shinaayomiawwal@gmail.com':'Awwa_1','rachealkumapayi@gmail.com':'Honey13','mohd.yusuph08@gmail.com':'Yusuph24','amusafarid@gmail.com':'Farid10','digimide1@gmail.com':'Digimide00','emailux10@gmail.com':'Digimide00'};
 // Frontend-only password handling for this local prototype.
 // Supports the current digest and legacy formats from earlier CampusX builds.
 function passwordDigest(value){let a=2166136261,b=2246822519;for(let i=0;i<value.length;i++){const c=value.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b^c,3266489917)}return 'local-v2-'+(a>>>0).toString(16).padStart(8,'0')+(b>>>0).toString(16).padStart(8,'0')}
@@ -359,13 +359,17 @@ $('#authForm').onsubmit=async e=>{
     try {
       api = await Promise.race([
         window.CampusXBackendReady,
-        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000))
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 8000))
       ]);
     } catch(e) {
-      console.warn('Backend ready wait timeout or unavailable, using fallback', e);
+      console.warn('Backend ready wait timeout or unavailable', e);
     }
 
-    const hasBackend = !!(window.CAMPUSX_SUPABASE && api && typeof api.signIn === 'function');
+    const supabaseConfigured = !!(window.CAMPUSX_SUPABASE?.url && window.CAMPUSX_SUPABASE?.key);
+    const hasBackend = !!(supabaseConfigured && api && typeof api.signIn === 'function');
+    if (supabaseConfigured && !hasBackend) {
+      throw new Error('Authentication service is taking too long to respond. Please check your internet connection and try again.');
+    }
     if(login){
       if(hasBackend){
         try {
@@ -379,25 +383,12 @@ $('#authForm').onsubmit=async e=>{
           throw err;
         }
       } else {
-        if (ADMIN_EMAILS[email] && ADMIN_EMAILS[email] === password) {
-          const adminId = ADMIN_EMAILS[email];
-          authenticatedUser = {
-            id: 'admin-' + email.replace(/[^a-z0-9]/g, ''),
-            email,
-            name: email.split('@')[0],
-            role: 'ADMIN',
-            adminUserId: adminId,
-            adminVerified: true,
-            status: 'ACTIVE'
-          };
+        const accounts = getAccounts();
+        const match = accounts.find(a => String(a.email||'').trim().toLowerCase() === email);
+        if (match && match.passwordHash === passwordDigest(password)) {
+          authenticatedUser = match;
         } else {
-          const accounts = getAccounts();
-          const match = accounts.find(a => String(a.email||'').trim().toLowerCase() === email);
-          if (match && (match.password === password || match.passwordHash === passwordDigest(password))) {
-            authenticatedUser = match;
-          } else {
-            throw new Error('Incorrect email or password.');
-          }
+          throw new Error('Incorrect email or password.');
         }
       }
     } else {
@@ -418,7 +409,6 @@ $('#authForm').onsubmit=async e=>{
           id: 'user-' + Date.now(),
           name,
           email,
-          password,
           passwordHash: passwordDigest(password),
           role: isAdmin ? 'ADMIN' : 'TRADER',
           adminUserId: isAdmin ? ADMIN_EMAILS[email] : null,

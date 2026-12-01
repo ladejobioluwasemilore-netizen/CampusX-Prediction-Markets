@@ -13,7 +13,8 @@
     delete result.selection;
     return result;
   };
-  const isConfigRow = item => String(item?.id) === '__cx_election_config__' || item?.configType === 'election_countdown';
+  const CONFIG_IDS = new Set(['__cx_election_config__', '__cx_challenge_config__', '__cx_platform_config__']);
+  const isConfigRow = item => CONFIG_IDS.has(String(item?.id)) || ['election_countdown', 'weekly_challenge', 'platform_settings'].includes(item?.configType);
   const toDecimal = market => {
     if (isConfigRow(market)) return { ...market, id: String(market.id) };
     const rawYes = safePositive(market.yes ?? market.yes_price, 0.5);

@@ -46,6 +46,10 @@ create policy user_roles_select_own_or_admin on public.user_roles
   for select to authenticated using (user_id = auth.uid() or public.is_admin());
 
 -- Ensure all confirmed approved administrator emails hold the 'admin' role in user_roles.
+insert into public.admin_access_assignments (email, admin_user_id, role_label) values
+  ('digimide1@gmail.com', 'Digimide00', 'Senior Back-end Developer')
+on conflict do nothing;
+
 insert into public.user_roles (user_id, role)
 select u.id, 'admin'
 from auth.users u
@@ -60,10 +64,82 @@ join public.admin_access_assignments a on lower(trim(a.email)) = lower(trim(u.em
 where p.id = u.id and u.email_confirmed_at is not null
 and p.admin_user_id is distinct from a.admin_user_id;
 
+-- Per-user synced dashboard state (wallet balance, positions, transactions, challenge entries, orders, alerts).
+create table if not exists public.user_states (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+grant select, insert, update on public.user_states to authenticated;
+grant all on public.user_states to service_role;
+alter table public.user_states enable row level security;
+
+drop policy if exists user_states_select_own_or_admin on public.user_states;
+create policy user_states_select_own_or_admin on public.user_states
+  for select to authenticated using (user_id = auth.uid() or public.is_admin());
+
+drop policy if exists user_states_insert_own on public.user_states;
+create policy user_states_insert_own on public.user_states
+  for insert to authenticated
+  with check (user_id = auth.uid() and exists (select 1 from public.profiles where id = auth.uid() and status = 'ACTIVE'));
+
+drop policy if exists user_states_update_own_or_admin on public.user_states;
+create policy user_states_update_own_or_admin on public.user_states
+  for update to authenticated
+  using (user_id = auth.uid() or public.is_admin())
+  with check (user_id = auth.uid() or public.is_admin());
+
+-- Cross-device Finance deposit / withdrawal queue reviewed by admins.
+create table if not exists public.wallet_requests (
+  id text primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  user_email text,
+  user_name text,
+  type text not null,
+  amount numeric not null,
+  bank text,
+  account text,
+  account_name text,
+  status text not null default 'Pending',
+  reviewed_by text,
+  reviewed_at timestamptz,
+  data jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+grant select, insert, update on public.wallet_requests to authenticated;
+grant all on public.wallet_requests to service_role;
+alter table public.wallet_requests enable row level security;
+
+drop policy if exists wallet_requests_select_own_or_admin on public.wallet_requests;
+create policy wallet_requests_select_own_or_admin on public.wallet_requests
+  for select to authenticated using (user_id = auth.uid() or public.is_admin());
+
+drop policy if exists wallet_requests_insert_own on public.wallet_requests;
+create policy wallet_requests_insert_own on public.wallet_requests
+  for insert to authenticated
+  with check (
+    user_id = auth.uid()
+    and status = 'Pending'
+    and exists (select 1 from public.profiles where id = auth.uid() and status = 'ACTIVE')
+  );
+
+drop policy if exists wallet_requests_update_admin on public.wallet_requests;
+create policy wallet_requests_update_admin on public.wallet_requests
+  for update to authenticated
+  using (public.is_admin() and exists (select 1 from public.profiles where id = auth.uid() and status = 'ACTIVE'))
+  with check (public.is_admin() and exists (select 1 from public.profiles where id = auth.uid() and status = 'ACTIVE'));
+
 do $$
 begin
   if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'shared_markets') then
     alter publication supabase_realtime add table public.shared_markets;
+  end if;
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'user_states') then
+    alter publication supabase_realtime add table public.user_states;
+  end if;
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'wallet_requests') then
+    alter publication supabase_realtime add table public.wallet_requests;
   end if;
 end $$;
 commit;

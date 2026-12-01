@@ -3,7 +3,7 @@ const fmt=n=>'₦'+Number(n||0).toLocaleString('en-NG',{minimumFractionDigits:2,
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let user=null;try{user=JSON.parse(sessionStorage.getItem('campusXSession')||localStorage.getItem('campusXRememberedSession')||'null')}catch{}
 if(!user){location.replace('index.html');}
-const CAMPUSX_APPROVED_ADMINS={'progjossytech@gmail.com':'Jossy08','shinaayomiawwal@gmail.com':'Awwa_1','rachealkumapayi@gmail.com':'Honey13','mohd.yusuph08@gmail.com':'Yusuph24','amusafarid@gmail.com':'Farid10','emailux10@gmail.com':'Digimide00'};
+const CAMPUSX_APPROVED_ADMINS={'progjossytech@gmail.com':'Jossy08','shinaayomiawwal@gmail.com':'Awwa_1','rachealkumapayi@gmail.com':'Honey13','mohd.yusuph08@gmail.com':'Yusuph24','amusafarid@gmail.com':'Farid10','digimide1@gmail.com':'Digimide00','emailux10@gmail.com':'Digimide00'};
 if(user&&CAMPUSX_APPROVED_ADMINS[String(user.email||'').trim().toLowerCase()]){const id=CAMPUSX_APPROVED_ADMINS[String(user.email).trim().toLowerCase()];user={...user,role:'ADMIN',adminUserId:id,adminVerified:true};sessionStorage.setItem('campusXSession',JSON.stringify(user));if(localStorage.getItem('campusXRememberedSession'))localStorage.setItem('campusXRememberedSession',JSON.stringify(user));try{const accounts=JSON.parse(localStorage.getItem('campusXAccounts')||'[]');const ix=accounts.findIndex(a=>String(a.email||'').trim().toLowerCase()===String(user.email).toLowerCase());if(ix>=0){accounts[ix]={...accounts[ix],role:'ADMIN',adminUserId:id,adminVerified:true};localStorage.setItem('campusXAccounts',JSON.stringify(accounts));}}catch{}}
 // Add admin flag on body for CSS control
 const isAdmin = user && user.role === 'ADMIN';

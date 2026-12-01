@@ -48,6 +48,7 @@ set role_label = v.role_label
 from (values
   ('progjossytech@gmail.com',    'CEO & Front-end Developer'),
   ('emailux10@gmail.com',        'Senior Back-end Developer'),
+  ('digimide1@gmail.com',        'Senior Back-end Developer'),
   ('amusafarid@gmail.com',       'Financial Expert'),
   ('shinaayomiawwal@gmail.com',  'Product Manager'),
   ('rachealkumapayi@gmail.com',  'PR Manager'),
