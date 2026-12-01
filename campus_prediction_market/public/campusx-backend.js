@@ -21,6 +21,41 @@ const authStorage = {
 const unavailable = () => { throw new Error('Accounts are not connected yet. Please try again shortly.'); };
 const sb = cfg ? createClient(cfg.url, cfg.key, { auth: { storage: authStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
 
+const OAUTH_PENDING_KEY = 'campusXOAuthPending';
+const OAUTH_ERROR_KEY = 'campusXOAuthError';
+
+function readOAuthErrorFromUrl() {
+  const searchParams = new URLSearchParams(location.search);
+  const hashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
+  const err = searchParams.get('error') || hashParams.get('error');
+  const desc = searchParams.get('error_description') || hashParams.get('error_description');
+  if (!err && !desc) return null;
+  const cleanUrl = location.pathname + (searchParams.get('error') ? '' : location.search);
+  try { history.replaceState(null, '', cleanUrl || '/'); } catch {}
+  const message = (desc || err || 'Google sign-in failed.').replace(/\+/g, ' ');
+  if (/provider is not enabled|unsupported provider/i.test(message)) {
+    return 'Google sign-in is not enabled yet in Supabase. Please use email and password, or ask the admin to enable the Google provider.';
+  }
+  return message;
+}
+
+async function isGoogleProviderEnabled() {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    const res = await fetch(`${cfg.url}/auth/v1/settings`, {
+      headers: { apikey: cfg.key },
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) return true; // Let Supabase handle it if settings endpoint is unreachable
+    const data = await res.json();
+    return data?.external?.google !== false;
+  } catch {
+    return true;
+  }
+}
+
 function friendly(error) {
   const m = String(error?.message || error || '');
   if (/invalid login credentials/i.test(m)) return 'Incorrect email or password.';
@@ -34,13 +69,14 @@ const fail = e => { throw new Error(friendly(e)); };
 // The confirmation link brings people back to this site's home page, wherever it is hosted.
 const confirmUrl = () => `${location.origin}${location.pathname.replace(/[^/]*$/, '')}index.html`;
 
-function toUser(p, roles) {
+function toUser(p, roles, authUser = null) {
   const isAdmin = roles.includes('admin');
+  const provider = authUser?.app_metadata?.provider || 'password';
   return {
-    id: p.id, name: p.full_name || (p.email || '').split('@')[0], email: p.email,
+    id: p.id, name: p.full_name || authUser?.user_metadata?.full_name || authUser?.user_metadata?.name || (p.email || '').split('@')[0], email: p.email,
     phone: p.phone || '', campus: p.campus || '', department: p.department || '', level: p.level || '',
     status: p.status, role: isAdmin ? 'ADMIN' : 'TRADER', adminUserId: isAdmin ? p.admin_user_id : null,
-    adminVerified: isAdmin, provider: 'password', createdAt: p.created_at,
+    adminVerified: isAdmin, provider, createdAt: p.created_at,
   };
 }
 function cache(user) {
@@ -50,14 +86,21 @@ function cache(user) {
   if (localStorage.getItem(REMEMBER_FLAG) === '1') localStorage.setItem(REMEMBER_KEY, json); else localStorage.removeItem(REMEMBER_KEY);
   localStorage.setItem('campusXUserProfile', json);
 }
-async function loadProfile(uid) {
-  const [{ data: p, error }, { data: r, error: rolesError }] = await Promise.all([
+async function loadProfile(uid, authUser = null) {
+  const fetchOnce = () => Promise.all([
     sb.from('profiles').select('*').eq('id', uid).maybeSingle(),
     sb.from('user_roles').select('role').eq('user_id', uid),
   ]);
+  let [{ data: p, error }, { data: r, error: rolesError }] = await fetchOnce();
   if (error || rolesError) fail(error || rolesError);
+  if (!p) {
+    // Brief retry in case the auth.users -> profiles trigger is still committing for a brand-new OAuth account.
+    await new Promise(resolve => setTimeout(resolve, 600));
+    ({ data: p, error } = await sb.from('profiles').select('*').eq('id', uid).maybeSingle());
+    if (error) fail(error);
+  }
   if (!p) throw new Error('Your account profile is missing. Ask the site owner to run account-access-repair.sql, then retry.');
-  return toUser(p, (r || []).map(x => x.role));
+  return toUser(p, (r || []).map(x => x.role), authUser);
 }
 
 const pushed = new Map(); // market id -> last JSON known to be in the backend (null = deleted)
@@ -104,10 +147,31 @@ const api = sb ? {
     if (error) fail(error);
   },
   async signInWithGoogle() {
+    if (location.protocol === 'file:') {
+      throw new Error('Google sign-in requires opening the site over http:// or https:// rather than a local file.');
+    }
+    const enabled = await isGoogleProviderEnabled();
+    if (!enabled) {
+      throw new Error('Google sign-in is not enabled yet in Supabase (Authentication → Providers → Google). Please use email and password for now.');
+    }
     localStorage.setItem(REMEMBER_FLAG, '1');
-    const redirectTo = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}dashboard.html`;
-    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
-    if (error) fail(error);
+    sessionStorage.setItem(OAUTH_PENDING_KEY, '1');
+    const base = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
+    const redirectTo = `${base}dashboard.html`;
+    const { data, error } = await sb.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo,
+        queryParams: { prompt: 'select_account' },
+      },
+    });
+    if (error) {
+      sessionStorage.removeItem(OAUTH_PENDING_KEY);
+      fail(error);
+    }
+    if (data?.url && location.href !== data.url) {
+      location.assign(data.url);
+    }
   },
   async resetPassword(email) {
     const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: confirmUrl() });
@@ -124,8 +188,8 @@ const api = sb ? {
       fail(error);
     }
     if (!authUser) { cache(null); return null; }
-    const user = await loadProfile(authUser.id);
-    if (user.status === 'SUSPENDED') { await sb.auth.signOut(); cache(null); return null; }
+    const user = await loadProfile(authUser.id, authUser);
+    if (user.status === 'SUSPENDED') { await sb.auth.signOut(); cache(null); throw new Error('This account is currently deactivated.'); }
     cache(user);
     return user;
   },
@@ -197,12 +261,39 @@ else window.CampusXBackendReady = Promise.resolve(api);
 if (sb) {
   const page = location.pathname.split('/').pop() || 'index.html';
   const hadCache = !!(sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(REMEMBER_KEY));
-  const checkAccount = () => api.currentUser().then(user => {
+  const oauthError = readOAuthErrorFromUrl();
+  const isOAuthReturn = sessionStorage.getItem(OAUTH_PENDING_KEY) === '1'
+    || /[?&]code=/.test(location.search)
+    || /access_token=/.test(location.hash);
+
+  if (oauthError) {
+    sessionStorage.removeItem(OAUTH_PENDING_KEY);
+    sessionStorage.setItem(OAUTH_ERROR_KEY, oauthError);
+    if (page.startsWith('dashboard') || page.startsWith('admin')) {
+      location.replace('index.html');
+    } else {
+      window.CampusXOAuthError?.(oauthError);
+    }
+  }
+
+  let handledOAuthLogin = false;
+  const checkAccount = () => api.currentUser().then(async user => {
     // Apply admin override for approved emails
     user = applyApprovedAdmin(user);
     document.getElementById('campusxAccountRetry')?.remove();
+
+    if (user && isOAuthReturn && !handledOAuthLogin) {
+      handledOAuthLogin = true;
+      sessionStorage.removeItem(OAUTH_PENDING_KEY);
+      try { await sb.rpc('record_login'); } catch {}
+    }
+
     if (page.startsWith('dashboard')) {
-      if (!user) { location.replace('index.html'); return; }
+      if (!user) {
+        sessionStorage.removeItem(OAUTH_PENDING_KEY);
+        location.replace('index.html');
+        return;
+      }
       window.CampusXRefreshUser?.(user);
       syncMarkets(user);
     } else if (page.startsWith('admin')) {
@@ -210,7 +301,7 @@ if (sb) {
       syncMarkets(user);
     } else if (page.startsWith('reset-password')) {
       // Password recovery page handles its own session.
-    } else if (user && !hadCache && !location.hash.includes('type/recovery')) {
+    } else if (user && (isOAuthReturn || !hadCache) && !location.hash.includes('type/recovery')) {
       // OAuth/email confirmation: go to dashboard.
       location.href = 'dashboard.html';
     } else if (!user && hadCache) {
@@ -218,6 +309,7 @@ if (sb) {
     }
   }).catch(err => {
     console.error('CampusX session check failed:', err);
+    sessionStorage.removeItem(OAUTH_PENDING_KEY);
     window.CampusXBackendError?.(err);
     if ((page.startsWith('dashboard') || page.startsWith('admin')) && !document.getElementById('campusxAccountRetry')) {
       const notice = document.createElement('div');
@@ -236,8 +328,11 @@ if (sb) {
       document.body.prepend(notice);
     }
   });
-  checkAccount();
-  sb.auth.onAuthStateChange(event => { if (event === 'PASSWORD_RECOVERY') window.CampusXPasswordRecovery?.(); });
+  if (!oauthError) checkAccount();
+  sb.auth.onAuthStateChange(event => {
+    if (event === 'PASSWORD_RECOVERY') window.CampusXPasswordRecovery?.();
+    else if (event === 'SIGNED_IN' && isOAuthReturn && !handledOAuthLogin) checkAccount();
+  });
 }
 
 // Apply approved admin list to a user object
@@ -280,13 +375,21 @@ async function syncMarkets(user) {
       });
       localStorage.setItem(historyKey, JSON.stringify(existing));
       apply(markets, user, true);
+      // Refresh UI after remote markets are applied
+      if (typeof window.renderMarkets === 'function') window.renderMarkets();
+      if (typeof window.updateMarketChart === 'function') window.updateMarketChart();
+      // Invalidate cached chart series
+      if (window.chartSeriesCache) window.chartSeriesCache = {};
+      // Invalidate cached chart series and refresh any open market chart
+      if (window.chartSeriesCache) window.chartSeriesCache = {};
+      if (window.activeMarket) window.updateMarketChart?.();
     }
     catch (err) { console.error('CampusX markets sync failed:', err); window.CampusXBackendError?.(err); }
     finally { pulling = false; }
   };
   const channel = api.onMarketsChange(() => pull(), pull);
   await pull();
-  const timer = setInterval(pull, 15000);
+  const timer = setInterval(pull, 4000);
   const visible = () => { if (document.visibilityState === 'visible') pull(); };
   document.addEventListener('visibilitychange', visible);
   window.addEventListener('pagehide', () => { clearInterval(timer); sb.removeChannel(channel); document.removeEventListener('visibilitychange', visible); }, { once: true });

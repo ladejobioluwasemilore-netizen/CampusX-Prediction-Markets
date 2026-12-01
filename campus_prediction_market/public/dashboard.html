@@ -831,17 +831,56 @@ window.CampusXApplyRemoteMarkets=function(rows,user,isFullSync){
   /* A full database snapshot is authoritative, including an empty list.
      This also removes deleted markets and prevents local seed markets from
      being mistaken for shared markets on the next administrator save. */
+  const prevMap=new Map((lastSharedMarkets||[]).map(m=>[String(m.id),m]));
   lastSharedMarkets=remote.map(m=>({...m}));
   const elections=state.markets.filter(m=>m.category==='Elections');
   const electionIds=new Set(remote.map(m=>String(m.id)));
+  let structuralChange=!sharedSnapshotReady||state.markets.filter(m=>m.category!=='Elections').length!==remote.length;
   const merged=remote.map(rm=>{
    const local=state.markets.find(m=>String(m.id)===String(rm.id));
-   return local?{...local,...rm}:rm;
+   const prev=prevMap.get(String(rm.id));
+   if(!local){structuralChange=true;return {...rm,trend:[Number(rm.yes)||1.8],trendNo:[Number(rm.no)||1.8]};}
+   const tempActive=rm.tempPrice&&Number(rm.tempPrice.expiresAt)>Date.now();
+   const serverPriceChanged=!prev||Number(rm.yes)!==Number(prev.yes)||Number(rm.no)!==Number(prev.no)||(!!prev.tempPrice!==!!rm.tempPrice);
+   const statusChanged=String(local.status)!==String(rm.status)||String(local.finalOutcome||'')!==String(rm.finalOutcome||'');
+   if(statusChanged||local.question!==rm.question||local.category!==rm.category)structuralChange=true;
+   const keepLocalPrice=!tempActive&&!serverPriceChanged&&local.status==='Open'&&rm.status==='Open';
+   const yes=keepLocalPrice?Number(local.yes):Number(rm.yes);
+   const no=keepLocalPrice?Number(local.no):Number(rm.no);
+   const trend=Array.isArray(local.trend)&&local.trend.length?[...local.trend]:[yes];
+   const trendNo=Array.isArray(local.trendNo)&&local.trendNo.length?[...local.trendNo]:[no];
+   if(!keepLocalPrice&&(yes!==Number(local.yes)||no!==Number(local.no))){
+    trend.push(yes);trendNo.push(no);structuralChange=true;
+   }
+   const updated={...local,...rm,yes,no,trend:trend.slice(-120),trendNo:trendNo.slice(-120)};
+   if(rm.status==='Resolved'&&rm.finalOutcome&&local.status!=='Resolved'){
+    (state.positions||[]).forEach(pos=>{
+     if(['Won','Lost','Sold','Voided'].includes(pos.status))return;
+     const legs=pos.selections&&pos.selections.length?pos.selections:[{id:pos.marketId,outcome:pos.outcome}];
+     const leg=legs.find(z=>String(z.id)===String(rm.id));
+     if(!leg)return;
+     leg.resolvedOutcome=rm.finalOutcome;
+     leg.isCorrect=String(leg.outcome).toLowerCase()===String(rm.finalOutcome).toLowerCase();
+     if(!leg.isCorrect){pos.status='Lost';pos.settledAt=now();pos.payout=0;return;}
+     if(legs.every(z=>z.resolvedOutcome)){
+      const won=legs.every(z=>z.isCorrect);
+      pos.status=won?'Won':'Lost';pos.settledAt=now();
+      pos.payout=won?Number(pos.stake||0)*Number(pos.price||pos.combinedOdds||1):0;
+     }
+    });
+   }
+   return updated;
   });
   state.markets=[...merged,...elections.filter(m=>!electionIds.has(String(m.id)))];
   sharedSnapshotReady=true;
   localStorage.setItem(key,JSON.stringify(state));
-  render();
+  if(structuralChange){
+   render();
+   if(currentMarket&&$('marketModal')?.classList.contains('show')){
+    const cm=state.markets.find(x=>String(x.id)===String(currentMarket.id));
+    if(cm){currentMarket=cm;const side=$('marketDetails').querySelector('[data-chart-outcome].active')?.dataset.chartOutcome||'Yes';const range=$('marketDetails').querySelector('[data-range].active')?.dataset.range||'1D';drawMarketProgress(cm,range,side);}
+   }
+  }
   return;
  }
  /* Incremental snapshots are merged by ID without discarding unrelated markets. */
@@ -1249,7 +1288,7 @@ setInterval(()=>{
   });
   calcSlip();
  }
-},4500);
+},4000);
 // Election countdown uses a single fixed UTC start date shared by all devices.
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modalback.show').forEach(x=>x.classList.remove('show'))});document.querySelectorAll('.modalback').forEach(x=>x.addEventListener('click',e=>{if(e.target===x)closeModal(x.id)}));

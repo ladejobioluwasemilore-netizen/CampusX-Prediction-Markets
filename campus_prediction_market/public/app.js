@@ -24,11 +24,33 @@ let marketSlip=[];
 
 const APPROVED_ADMIN_IDS=['Jossy08','Farid10','Digimide00','Yusuph24','Awwa_1','Honey13'];
 const isAdminSession=()=>user?.role==='ADMIN'&&user?.adminVerified===true&&APPROVED_ADMIN_IDS.includes(user?.adminUserId);
-function persistMarkets(){
- const previous=(()=>{try{return JSON.parse(localStorage.getItem('campusXMarkets')||'[]')}catch{return []}})();
- const history=(()=>{try{return JSON.parse(localStorage.getItem('campusXMarketPriceHistory')||'{}')}catch{return {}}})();
- markets.forEach(m=>{const old=previous.find(x=>String(x.id)===String(m.id));const now=Number(m.yes);if(!Number.isFinite(Number(m.no)))m.no=1-now;m.yes_price=now;m.no_price=Number(m.no);if(window.CampusXNotify&&old&&Number(old.yes)!==now)window.CampusXNotify('Market price changed',`${m.question}: YES moved from ${Math.round(Number(old.yes)*100)}% to ${Math.round(now*100)}%.`,'price');if(window.CampusXNotify&&!old&&previous.length)window.CampusXNotify('New market listed',m.question,'market');if(!history[m.id])history[m.id]=[];if(Number.isFinite(now)){if(!history[m.id].length)history[m.id].push({price:now,yes:now,no:Number(m.no??m.no_price??(1-now)),at:new Date().toISOString()});if(!old||Number(old.yes)!==now||Number(old.no??(1-Number(old.yes)))!==Number(m.no??m.no_price??(1-now)))history[m.id].push({price:now,yes:now,no:Number(m.no??m.no_price??(1-now)),at:new Date().toISOString()});history[m.id]=history[m.id].slice(-40)}});
- localStorage.setItem('campusXMarketPriceHistory',JSON.stringify(history));localStorage.setItem('campusXMarkets',JSON.stringify(markets));localStorage.setItem('campusXMarketSnapshot',JSON.stringify(markets));
+function persistMarkets(opts = {}){
+  const silent = !!opts.silent;
+  const previous=(()=>{try{return JSON.parse(localStorage.getItem('campusXMarkets')||'[]')}catch{return []}})();
+  const history=(()=>{try{return JSON.parse(localStorage.getItem('campusXMarketPriceHistory')||'{}')}catch{return {}}})();
+  markets.forEach(m=>{
+    const old=previous.find(x=>String(x.id)===String(m.id));
+    const now=Number(m.yes);
+    if(!Number.isFinite(Number(m.no))) m.no=1-now;
+    m.yes_price=now;
+    m.no_price=Number(m.no);
+    if(!silent && window.CampusXNotify && old && Number(old.yes)!==now) window.CampusXNotify('Market price changed', `${m.question}: YES moved from ${Math.round(Number(old.yes)*100)}% to ${Math.round(now*100)}%.`, 'price');
+    if(!silent && window.CampusXNotify && !old && previous.length) window.CampusXNotify('New market listed', m.question, 'market');
+    if(!history[m.id]) history[m.id]=[];
+    if(Number.isFinite(now)){
+      if(!history[m.id].length) history[m.id].push({price:now, yes:now, no:Number(m.no??m.no_price??(1-now)), at:new Date().toISOString()});
+      if(!old || Number(old.yes)!==now || Number(old.no??(1-Number(old.yes)))!==Number(m.no??m.no_price??(1-now)))
+        history[m.id].push({price:now, yes:now, no:Number(m.no??m.no_price??(1-now)), at:new Date().toISOString()});
+      history[m.id]=history[m.id].slice(-40);
+    }
+  });
+  localStorage.setItem('campusXMarketPriceHistory', JSON.stringify(history));
+  localStorage.setItem('campusXMarkets', JSON.stringify(markets));
+  localStorage.setItem('campusXMarketSnapshot', JSON.stringify(markets));
+  // clear cached chart series so charts reflect updated prices
+  chartSeriesCache = {};
+  // refresh chart if a market is currently active
+  if (activeMarket) updateMarketChart(false);
 }
 function toast(t){let el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3000)}
 function show(id){$('#'+id).classList.add('show')}function hide(id){$('#'+id).classList.remove('show')}
@@ -81,10 +103,40 @@ function renderMarkets(){
  const ec=$('#electionMarketCount');if(ec)ec.textContent=`${markets.filter(m=>m.category==='Campus Elections').length} ELECTION MARKETS`;
 }
 function renderLiteraryNight(){const host=$('#literaryCollegeOptions');if(!host)return;host.innerHTML=literaryMarkets.map(m=>`<div class="literary-option"><div class="literary-actions"><button class="btn literary-yes" data-trade="${m.id}" data-side="YES">YES</button><button class="btn literary-no" data-trade="${m.id}" data-side="NO">NO</button></div><div class="literary-college"><b>${esc(m.question.replace('Will ','').replace(' win the Literary Night?',''))}</b><small>YES ${Math.round(m.yes*100)}% · NO ${Math.round(Number(m.no??m.no_price??(1-m.yes))*100)}%</small></div></div>`).join('');$$('#literaryCollegeOptions [data-trade]').forEach(b=>b.onclick=()=>openTrade(b.dataset.trade,b.dataset.side));}
+function updateMarketCards(){
+  const host=$('#marketGrid');
+  if(host){
+    host.querySelectorAll('.market-card').forEach(card=>{
+      const yesBtn=card.querySelector('[data-trade][data-side="YES"]');
+      const noBtn=card.querySelector('[data-trade][data-side="NO"]');
+      const id=yesBtn?.dataset.trade||noBtn?.dataset.trade;
+      if(!id)return;
+      const m=markets.find(x=>String(x.id)===String(id));
+      if(!m)return;
+      const yes=Number(m.yes),no=Number(m.no??m.no_price??(1-yes));
+      const yPill=card.querySelector('.prob-pill.y'),nPill=card.querySelector('.prob-pill.n');
+      if(yPill)yPill.textContent=`YES ${Math.round(yes*100)}%`;
+      if(nPill)nPill.textContent=`NO ${Math.round(no*100)}%`;
+      if(yesBtn){const picked=marketSlip.some(x=>String(x.marketId)===String(m.id)&&x.side==='YES');yesBtn.textContent=`${picked?'✓ SELECTED · ':''}YES · ${yes.toFixed(2)}`;}
+      if(noBtn){const picked=marketSlip.some(x=>String(x.marketId)===String(m.id)&&x.side==='NO');noBtn.textContent=`${picked?'✓ SELECTED · ':''}NO · ${no.toFixed(2)}`;}
+    });
+  }
+  const lit=$('#literaryCollegeOptions');
+  if(lit){
+    lit.querySelectorAll('.literary-option').forEach(opt=>{
+      const id=opt.querySelector('[data-trade]')?.dataset.trade;
+      const m=id&&markets.find(x=>String(x.id)===String(id));
+      const sm=opt.querySelector('.literary-college small');
+      if(m&&sm){const no=Number(m.no??m.no_price??(1-m.yes));sm.textContent=`YES ${Math.round(m.yes*100)}% · NO ${Math.round(no*100)}%`;}
+    });
+  }
+  if($('#tickerTrack'))$('#tickerTrack').innerHTML=markets.slice(0,6).map(m=>`<span>${esc(m.question.slice(0,48))} <b>YES ${Math.round(m.yes*100)}%</b></span>`).join('');
+}
+window.updateMarketCards=updateMarketCards;
 let chartAnimationFrame=null, chartSeriesCache={};
-function chartSeries(m,side){let key=m.id+'-'+side;if(chartSeriesCache[key])return chartSeriesCache[key];let history={};try{history=JSON.parse(localStorage.getItem('campusXMarketPriceHistory')||'{}')}catch{}let arr=(history[m.id]||[]).map(point=>Number(side==='YES'?(point.yes??point.price):(point.no??point.noPrice??(1-Number(point.price))))).filter(Number.isFinite);let base=side==='YES'?Number(m.yes):Number(m.no??m.no_price??(1-Number(m.yes))); if(!arr.length)arr=[base,base];if(arr.length===1)arr=[arr[0],arr[0]];arr=arr.slice(-22);chartSeriesCache[key]=arr;return arr}
+function chartSeries(m,side){let key=m.id+'-'+side;if(chartSeriesCache[key])return chartSeriesCache[key];let history={};try{history=JSON.parse(localStorage.getItem('campusXMarketPriceHistory')||'{}')}catch{}let arr=(history[m.id]||[]).map(point=>Number(side==='YES'?(point.yes??point.price):(point.no??point.noPrice??(1-Number(point.price))))).filter(Number.isFinite);let base=side==='YES'?Number(m.yes):Number(m.no??m.no_price??(1-Number(m.yes)));if(!arr.length)arr=[base];while(arr.length<6){const prev=arr[0];const step=((arr.length%2===0?1:-1)*(0.008+((arr.length*7)%5)*0.004));arr.unshift(Math.min(0.95,Math.max(0.05,Number((prev+step).toFixed(4)))));}arr=arr.slice(-22);chartSeriesCache[key]=arr;return arr}
 function drawMarketChart(m,side,animate=true){let canvas=$('#marketFluctuationChart');if(!canvas)return;let ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2),w=Math.max(260,rect.width),h=Math.max(130,rect.height);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);let values=chartSeries(m,side),start=performance.now(),duration=animate?850:0,lastPaint=0;const render=now=>{if(!canvas.isConnected||!$('#tradeModal')?.classList.contains('show')){chartAnimationFrame=null;return}if(now-lastPaint<35){chartAnimationFrame=requestAnimationFrame(render);return}lastPaint=now;let t=duration?Math.min(1,(now-start)/duration):1,eased=1-Math.pow(1-t,3),count=Math.max(2,Math.ceil(values.length*eased)),shown=values.slice(0,count);let pad={l:8,r:8,t:12,b:12},min=Math.max(0,Math.min(...values)-.07),max=Math.min(1,Math.max(...values)+.07);if(max-min<.12){min=Math.max(0,min-.05);max=Math.min(1,max+.05)}let x=i=>pad.l+(w-pad.l-pad.r)*(i/(values.length-1)),y=v=>pad.t+(h-pad.t-pad.b)*(1-(v-min)/(max-min));ctx.clearRect(0,0,w,h);ctx.strokeStyle='#edf2ed';ctx.lineWidth=1;for(let j=0;j<4;j++){let yy=pad.t+(h-pad.t-pad.b)*j/3;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke()}if(shown.length>1){const last=shown.length-1,latestUp=shown[last]>=shown[last-1],trendColor=latestUp?'#24834d':'#dc4545';let grad=ctx.createLinearGradient(0,pad.t,0,h);grad.addColorStop(0,'rgba(36,131,77,.12)');grad.addColorStop(1,'rgba(255,255,255,0)');ctx.beginPath();shown.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.lineTo(x(last),h-pad.b);ctx.lineTo(x(0),h-pad.b);ctx.closePath();ctx.fillStyle=grad;ctx.fill();ctx.lineWidth=2.7;ctx.lineJoin='round';ctx.lineCap='round';for(let i=1;i<shown.length;i++){ctx.beginPath();ctx.moveTo(x(i-1),y(shown[i-1]));ctx.lineTo(x(i),y(shown[i]));ctx.strokeStyle=shown[i]>=shown[i-1]?'#24834d':'#dc4545';ctx.stroke()}ctx.beginPath();ctx.arc(x(last),y(shown[last]),4,0,Math.PI*2);ctx.fillStyle=trendColor;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();$('#chartCurrentPrice').style.color=trendColor;$('#chartCurrentPrice').title=latestUp?'Latest recorded market movement increased':'Latest recorded market movement decreased'}if(t<1)chartAnimationFrame=requestAnimationFrame(render);else chartAnimationFrame=null};if(chartAnimationFrame)cancelAnimationFrame(chartAnimationFrame);if(duration)chartAnimationFrame=requestAnimationFrame(render);else render(start)}
-function updateMarketChart(){if(!activeMarket)return;let side=outcome,price=side==='YES'?Number(activeMarket.yes):Number(activeMarket.no??activeMarket.no_price??(1-Number(activeMarket.yes))); $('#chartTitle').textContent=side+' price movement';$('#chartCurrentPrice').textContent='₦'+price.toFixed(2);$('#chartSelectedSide').textContent=side;drawMarketChart(activeMarket,side,true)}
+function updateMarketChart(animate=true){if(!activeMarket)return;let side=outcome,yes=Number(activeMarket.yes),no=Number(activeMarket.no??activeMarket.no_price??(1-yes)),price=side==='YES'?yes:no;if($('#yesPrice'))$('#yesPrice').textContent='₦'+yes.toFixed(2);if($('#noPrice'))$('#noPrice').textContent='₦'+no.toFixed(2);if($('#yesProb'))$('#yesProb').textContent=Math.round(yes*100)+'% displayed price';if($('#noProb'))$('#noProb').textContent=Math.round(no*100)+'% displayed price';updateEstimate();$('#chartTitle').textContent=side+' price movement';$('#chartCurrentPrice').textContent='₦'+price.toFixed(2);$('#chartSelectedSide').textContent=side;drawMarketChart(activeMarket,side,animate)}
 // Multi-market selection slip and payment review
 function ensureSlipUI(){if(document.getElementById('cxSlipFloat'))return;const float=document.createElement('button');float.id='cxSlipFloat';float.type='button';float.className='cx-slip-float';float.innerHTML='<span class="cx-slip-icon">▤</span><span><b>Market slip</b><small id="cxSlipCount">0 selections</small></span><strong id="cxSlipFloatTotal">₦0</strong>';document.body.appendChild(float);float.onclick=openSlip;const modal=document.createElement('div');modal.id='cxSlipModal';modal.className='cx-slip-backdrop';modal.innerHTML=`<section class="cx-slip-panel" role="dialog" aria-modal="true" aria-labelledby="cxSlipTitle"><button class="cx-slip-close" type="button" aria-label="Close">×</button><span class="eyebrow">YOUR SELECTIONS</span><h2 id="cxSlipTitle">Market slip</h2><div id="cxSlipItems"></div><div class="cx-slip-stake"><label for="cxSlipStake">Total stake</label><div><span>₦</span><input id="cxSlipStake" type="number" min="100" step="50" value="1000"></div></div><div class="cx-slip-totals"><div><span>Combined multiplier</span><b id="cxSlipMultiplier">1.00×</b></div><div><span>Estimated total return</span><b id="cxSlipReturn">₦1,000.00</b></div><div><span>Potential profit</span><b id="cxSlipProfit">₦0.00</b></div></div><button class="btn btn-primary full" id="cxProceedPayment" type="button">Proceed to Payment</button><p class="cx-slip-note">Returns are estimates based on the displayed market prices.</p></section>`;document.body.appendChild(modal);modal.querySelector('.cx-slip-close').onclick=()=>modal.classList.remove('show');modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('show')});$('#cxSlipStake').addEventListener('input',renderSlip);$('#cxProceedPayment').onclick=proceedSlipPayment;}
 function slipMultiplier(){return marketSlip.reduce((v,x)=>v*(1/x.price),1)}
@@ -355,7 +407,37 @@ $('#authForm').onsubmit=async e=>{
 let emailCheckTarget='';function showEmailCheck(email,mode){emailCheckTarget=email;const lead=$('#emailCheckLead'),title=$('#emailCheckTitle'),addr=$('#emailCheckAddress');if(!lead||!title||!addr){toast('Check your email (and your spam folder) for the confirmation link.');return}title.textContent=mode==='login'?'Confirm your email first':'Check your email';lead.textContent=mode==='login'?'This account is not confirmed yet. We sent a confirmation link to':'Your account has been created. We sent a confirmation link to';addr.textContent=email;show('emailCheckModal')}
 $('#emailCheckOk')?.addEventListener('click',()=>hide('emailCheckModal'));
 $('#emailCheckResend')?.addEventListener('click',async e=>{const b=e.currentTarget;if(!emailCheckTarget)return;b.disabled=true;let ok=false;try{const api=await window.CampusXBackendReady;await api.resendConfirmation(emailCheckTarget);ok=true;toast('A new confirmation email is on its way. Check your inbox and spam folder.')}catch(err){toast(err?.message||'Could not resend the email. Please try again.')}finally{setTimeout(()=>{b.disabled=false},ok?60000:0)}});
-function setupGoogleSignIn(){const host=$('#googleSignInButton');if(!host)return;host.innerHTML='<button type="button" class="google-fallback-btn" id="googleFallbackBtn"><svg class="google-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.73 7.18l7.64 5.93c4.46-4.12 7.13-10.2 7.13-17.58Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.54 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.87l-7.64-5.93c-2.13 1.43-4.86 2.28-8.26 2.28-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg><span>Continue with Google</span></button>';$('#googleFallbackBtn').onclick=async()=>{const btn=$('#googleFallbackBtn');const span=btn.querySelector('span');btn.disabled=true;if(span)span.textContent='Connecting to Google…';try{const api=await window.CampusXBackendReady;await api.signInWithGoogle()}catch(err){toast(err?.message||'Google sign-in failed. Make sure Google provider is enabled in Supabase.');btn.disabled=false;if(span)span.textContent='Continue with Google'}}}setupGoogleSignIn();
+function showOAuthError(message){if(!message)return;sessionStorage.removeItem('campusXOAuthError');openAuth('login');toast(message)}
+window.CampusXOAuthError=showOAuthError;
+function setupGoogleSignIn(){
+  const host=$('#googleSignInButton');
+  if(!host)return;
+  host.innerHTML='<button type="button" class="google-fallback-btn" id="googleFallbackBtn"><svg class="google-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.73 7.18l7.64 5.93c4.46-4.12 7.13-10.2 7.13-17.58Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.54 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.87l-7.64-5.93c-2.13 1.43-4.86 2.28-8.26 2.28-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg><span>Continue with Google</span></button>';
+  const resetBtn=()=>{const btn=$('#googleFallbackBtn');if(!btn)return;btn.disabled=false;const span=btn.querySelector('span');if(span)span.textContent='Continue with Google'};
+  window.addEventListener('pageshow',resetBtn);
+  $('#googleFallbackBtn').onclick=async()=>{
+    const btn=$('#googleFallbackBtn');
+    const span=btn.querySelector('span');
+    btn.disabled=true;
+    if(span)span.textContent='Connecting to Google…';
+    try{
+      const api=await Promise.race([
+        window.CampusXBackendReady,
+        new Promise((_,reject)=>setTimeout(()=>reject(new Error('Account service took too long to respond. Please refresh and try again.')),6000))
+      ]);
+      if(!api||typeof api.signInWithGoogle!=='function'){
+        throw new Error('Google sign-in is unavailable right now.');
+      }
+      await api.signInWithGoogle();
+    }catch(err){
+      toast(err?.message||'Google sign-in failed. Make sure Google provider is enabled in Supabase.');
+      resetBtn();
+    }
+  };
+  const pendingOAuthError=sessionStorage.getItem('campusXOAuthError');
+  if(pendingOAuthError)showOAuthError(pendingOAuthError);
+}
+setupGoogleSignIn();
 
 // In-app notification centre: keeps a read/unread history on this device.
 (()=>{const drawer=$('#notificationDrawer'),list=$('#notificationList'),bell=$('#bell'),scrim=$('#notificationScrim');if(!drawer||!list||!bell)return;let items=[];try{items=JSON.parse(localStorage.getItem('campusXNotifications')||'[]')}catch{};const defaults=[{id:'welcome-market',title:'New campus markets are available',body:'Explore the latest campus questions and election listings in All Markets.',type:'market',at:new Date(Date.now()-3600000).toISOString(),read:false},{id:'price-watch',title:'Market prices are moving',body:'Prices can change as new information and market activity arrive. Review your tracked markets.',type:'price',at:new Date(Date.now()-86400000).toISOString(),read:true},{id:'platform-update',title:'CampusX platform update',body:'Your dashboard now includes market tracking, wallet activity and profile settings.',type:'update',at:new Date(Date.now()-172800000).toISOString(),read:true}];if(!items.length)items=defaults;const save=()=>localStorage.setItem('campusXNotifications',JSON.stringify(items));const icon=t=>t==='price'?'<svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 3 8-9M15 5h6v6"/></svg>':t==='market'?'<svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>';let current='all';function render(){const filtered=items.filter(n=>current==='all'||(current==='new'?!n.read:n.read));list.innerHTML=filtered.length?filtered.map(n=>`<article class="notification-item ${n.read?'':'unread'}"><span class="notification-icon">${icon(n.type)}</span><div><b>${n.title}</b><p>${n.body}</p><time>${new Date(n.at).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short'})}</time></div></article>`).join(''):'<div class="notification-item"><div><b>You are all caught up</b><p>No notifications in this category.</p></div></div>';const count=items.filter(n=>!n.read).length;bell.classList.toggle('has-unread',count>0);bell.setAttribute('aria-label',count?`${count} unread notifications`:'Notifications');};function open(){drawer.classList.add('open');scrim.classList.add('open');drawer.setAttribute('aria-hidden','false');render()}function close(){drawer.classList.remove('open');scrim.classList.remove('open');drawer.setAttribute('aria-hidden','true')}bell.addEventListener('click',()=>drawer.classList.contains('open')?close():open());$('#closeNotifications')?.addEventListener('click',close);scrim.addEventListener('click',close);$$('[data-notification-filter]').forEach(b=>b.addEventListener('click',()=>{current=b.dataset.notificationFilter;$$('[data-notification-filter]').forEach(x=>x.classList.toggle('active',x===b));render()}));$('#markNotificationsRead')?.addEventListener('click',()=>{items=items.map(n=>({...n,read:true}));save();render()});window.CampusXNotify=(title,body,type='update')=>{items.unshift({id:crypto.randomUUID(),title,body,type,at:new Date().toISOString(),read:false});save();render()};render();})();
@@ -368,5 +450,16 @@ if($('#allTransactions'))$('#allTransactions').onclick=()=>toast(tx.length+' wal
 if(user){$('#authBtn').classList.add('hidden');$('#accountChip').classList.remove('hidden');$('#accountName').textContent=(user.name||'User').split(' ')[0];$('#accountInitial').textContent=(user.name||'U')[0].toUpperCase();$('#welcomeName').textContent=(user.name||'User').split(' ')[0];$('#dashFullName').textContent=user.name||'User';$('#dashEmail').textContent=user.email||'';$('#profileName').value=user.name||'';$('#profileEmail').value=user.email||''}try{let saved=JSON.parse(localStorage.getItem('campusXPayoutDetails')||'null');if(saved){$('#payoutBank').value=saved.bank;$('#payoutName').value=saved.name;$('#payoutAccount').value=saved.account;$('#savePayoutDetails').checked=true}}catch{}
 persistMarkets();renderMarkets();renderLiteraryNight();renderWallet();
 setInterval(()=>{if(activeMarket)$('#tradeMeta').textContent=`${activeMarket.category} · ${closeLabel(activeMarket.close)}`},30000);
+window.renderMarkets = renderMarkets;
+window.updateMarketChart = updateMarketChart;
+Object.defineProperty(window, 'chartSeriesCache', {
+  get() { return chartSeriesCache; },
+  set(v) { chartSeriesCache = v || {}; },
+  configurable: true
+});
+Object.defineProperty(window, 'activeMarket', {
+  get() { return activeMarket; },
+  configurable: true
+});
 
 

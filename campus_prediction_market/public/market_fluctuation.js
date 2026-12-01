@@ -120,6 +120,13 @@
     });
     // Persist silently & update cards + open chart in-place without rebuilding the grid
     persistMarkets({ silent: true });
+    // Push updated market data to Supabase so all clients stay in sync
+    if (window.marketSync && typeof window.marketSync.upsertMarket === 'function') {
+      // Fire‑and‑forget each market – errors are logged but do not stop the loop
+      window.markets.forEach(m => {
+        window.marketSync.upsertMarket(m).catch(err => console.error('Sync error:', err));
+      });
+    }
     if (typeof window.updateMarketCards === 'function') window.updateMarketCards();
     else if (typeof window.renderMarkets === 'function') window.renderMarkets();
   };
@@ -135,6 +142,7 @@
     if (window.fluctuationTimer) clearInterval(window.fluctuationTimer);
     fluctuateMarkets();
     window.fluctuationTimer = setInterval(fluctuateMarkets, 2500);
+    console.log('Fluctuation loop started');
   };
   window.startFluctuation = startFluctuation;
 

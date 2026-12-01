@@ -86,6 +86,7 @@ begin
     lower(new.email),
     coalesce(
       nullif(new.raw_user_meta_data ->> 'full_name', ''),
+      nullif(new.raw_user_meta_data ->> 'name', ''),
       split_part(coalesce(new.email, ''), '@', 1)
     )
   )
