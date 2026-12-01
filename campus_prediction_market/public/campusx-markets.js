@@ -13,7 +13,9 @@
     delete result.selection;
     return result;
   };
+  const isConfigRow = item => String(item?.id) === '__cx_election_config__' || item?.configType === 'election_countdown';
   const toDecimal = market => {
+    if (isConfigRow(market)) return { ...market, id: String(market.id) };
     const rawYes = safePositive(market.yes ?? market.yes_price, 0.5);
     const rawNo = safePositive(market.no ?? market.no_price, 0.5);
     const share = market.priceFormat === 'share' || (!market.priceFormat && rawYes < 1);

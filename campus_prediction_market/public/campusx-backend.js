@@ -20,6 +20,15 @@ const authStorage = {
 
 const unavailable = () => { throw new Error('Accounts are not connected yet. Please try again shortly.'); };
 const sb = cfg ? createClient(cfg.url, cfg.key, { auth: { storage: authStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
+let isRecoveryFlow = /[?&#](?:type=recovery|recovery=1)\b/i.test(location.search + location.hash);
+if (sb) {
+  sb.auth.onAuthStateChange((event) => {
+    if (event === 'PASSWORD_RECOVERY') {
+      isRecoveryFlow = true;
+      window.CampusXPasswordRecovery?.();
+    }
+  });
+}
 
 const OAUTH_PENDING_KEY = 'campusXOAuthPending';
 const OAUTH_ERROR_KEY = 'campusXOAuthError';
@@ -194,7 +203,8 @@ const api = sb ? {
     }
   },
   async resetPassword(email) {
-    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: confirmUrl() });
+    const url = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}reset-password.html`;
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: url });
     if (error) fail(error);
   },
   async updatePassword(password) {
@@ -389,7 +399,10 @@ if (sb) {
         syncMarkets(user);
       } else if (page.startsWith('reset-password')) {
         // Password recovery page handles its own session.
-      } else if (user && (isOAuthReturn || !hadCache) && !location.hash.includes('type/recovery')) {
+      } else if (isRecoveryFlow) {
+        // Stay on index and open the "Set a new password" prompt.
+        window.CampusXPasswordRecovery?.();
+      } else if (user && (isOAuthReturn || !hadCache)) {
         // OAuth/email confirmation: go to dashboard.
         location.href = 'dashboard.html';
       } else if (!user && hadCache) {
@@ -419,8 +432,10 @@ if (sb) {
   };
   if (!oauthError) checkAccount();
   sb.auth.onAuthStateChange(event => {
-    if (event === 'PASSWORD_RECOVERY') window.CampusXPasswordRecovery?.();
-    else if (event === 'SIGNED_IN' && isOAuthReturn && !handledOAuthLogin) checkAccount();
+    if (event === 'PASSWORD_RECOVERY') {
+      isRecoveryFlow = true;
+      window.CampusXPasswordRecovery?.();
+    } else if (event === 'SIGNED_IN' && isOAuthReturn && !handledOAuthLogin && !isRecoveryFlow) checkAccount();
   });
 }
 

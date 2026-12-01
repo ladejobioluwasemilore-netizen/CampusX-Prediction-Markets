@@ -180,57 +180,141 @@ function authTab(t){
     pass.placeholder=login?'Enter your password':'At least 6 characters';
   }
 }
-function bindPasswordToggle(btnId,inputId){const btn=$(btnId),inp=$(inputId);if(!btn||!inp)return;btn.addEventListener('click',()=>{const showPass=inp.type==='password';inp.type=showPass?'text':'password';btn.setAttribute('aria-pressed',String(showPass));btn.setAttribute('aria-label',showPass?'Hide password':'Show password');btn.innerHTML=showPass?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a21.77 21.77 0 0 1 5.06-5.94M9.9 4.24A10.94 10.94 0 0 1 12 4c6.5 0 10 7 10 7a21.8 21.8 0 0 1-3.16 4.19M14.12 14.12a3 3 0 1 1-4.24-4.24M3 3l18 18"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';})}
-bindPasswordToggle('togglePasswordBtn','authPasswordInput');bindPasswordToggle('toggleNewPasswordBtn','resetNewPassword');
-$('#forgotPasswordBtn')?.addEventListener('click',()=>{const email=$('#authForm [name=email]')?.value?.trim()||'';if($('#forgotEmailInput')&&email)$('#forgotEmailInput').value=email;hide('authModal');show('forgotPasswordModal')});
+function bindPasswordToggle(btnId,inputId){
+  const btn=document.getElementById(String(btnId||'').replace(/^#/,''));
+  const inp=document.getElementById(String(inputId||'').replace(/^#/,''));
+  if(!btn||!inp||btn.dataset.toggleBound)return;
+  btn.dataset.toggleBound='1';
+  btn.addEventListener('click',()=>{
+    const showPass=inp.type==='password';
+    inp.type=showPass?'text':'password';
+    btn.setAttribute('aria-pressed',String(showPass));
+    btn.setAttribute('aria-label',showPass?'Hide password':'Show password');
+    btn.innerHTML=showPass
+      ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a21.77 21.77 0 0 1 5.06-5.94M9.9 4.24A10.94 10.94 0 0 1 12 4c6.5 0 10 7 10 7a21.8 21.8 0 0 1-3.16 4.19M14.12 14.12a3 3 0 1 1-4.24-4.24M3 3l18 18"/></svg>'
+      :'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  });
+}
+bindPasswordToggle('togglePasswordBtn','authPasswordInput');
+bindPasswordToggle('toggleNewPasswordBtn','resetNewPassword');
+bindPasswordToggle('toggleConfirmPasswordBtn','resetConfirmPassword');
+let forgotResetTarget='';
+function showForgotStep(step='request'){
+  const req=$('#forgotStepRequest'), sent=$('#forgotStepSent'), err=$('#forgotErrorMsg');
+  if(req)req.classList.toggle('hidden',step!=='request');
+  if(sent)sent.classList.toggle('hidden',step!=='sent');
+  if(err){err.textContent='';err.classList.add('hidden');}
+}
+$('#forgotPasswordBtn')?.addEventListener('click',()=>{
+  const email=$('#authForm [name=email]')?.value?.trim()||'';
+  if($('#forgotEmailInput')&&email)$('#forgotEmailInput').value=email;
+  showForgotStep('request');
+  hide('authModal');
+  show('forgotPasswordModal');
+});
 $('#forgotBackToLogin')?.addEventListener('click',()=>{hide('forgotPasswordModal');openAuth('login')});
+$('#forgotSentBackToLogin')?.addEventListener('click',()=>{hide('forgotPasswordModal');openAuth('login')});
+async function sendPasswordResetEmail(email){
+  const api=await window.CampusXBackendReady;
+  if(api?.resetPassword) await api.resetPassword(email);
+  else if(api?.requestPasswordReset) await api.requestPasswordReset(email);
+}
 $('#forgotPasswordForm')?.addEventListener('submit',async e=>{
   e.preventDefault();
   const email=String($('#forgotEmailInput')?.value||'').trim().toLowerCase();
+  const errEl=$('#forgotErrorMsg');
+  if(errEl){errEl.textContent='';errEl.classList.add('hidden');}
   if(!email)return toast('Enter your email address.');
   const btn=$('#forgotSubmit');
   const label=btn?.textContent||'Send reset link';
   if(btn){btn.disabled=true;btn.textContent='Sending…'}
   try{
-    const api=await window.CampusXBackendReady;
-    if(api?.resetPassword) await api.resetPassword(email);
-    hide('forgotPasswordModal');
-    toast('Password reset link sent. Check your inbox and spam folder.');
+    await sendPasswordResetEmail(email);
+    forgotResetTarget=email;
+    if($('#forgotSentAddress'))$('#forgotSentAddress').textContent=email;
+    showForgotStep('sent');
+    toast('Reset link sent! Open the link in your email to set your new password.');
   }catch(err){
-    hide('forgotPasswordModal');
-    toast('If an account exists for ' + email + ', a reset link has been dispatched.');
+    if(errEl){errEl.textContent=err?.message||'Could not send reset link. Please check your email and try again.';errEl.classList.remove('hidden');}
+    toast(err?.message||'Could not send reset link.');
   }finally{
     if(btn){btn.disabled=false;btn.textContent=label}
   }
 });
-window.CampusXPasswordRecovery=()=>{hide('authModal');hide('forgotPasswordModal');show('resetPasswordModal')};
+$('#forgotResendBtn')?.addEventListener('click',async e=>{
+  const btn=e.currentTarget;
+  if(!forgotResetTarget)return;
+  btn.disabled=true;
+  const orig=btn.textContent;
+  btn.textContent='Sending…';
+  try{
+    await sendPasswordResetEmail(forgotResetTarget);
+    toast('Reset email sent again. Open the link to set your new password.');
+    setTimeout(()=>{btn.disabled=false;btn.textContent=orig;},30000);
+  }catch(err){
+    toast(err?.message||'Could not resend reset link.');
+    btn.disabled=false;
+    btn.textContent=orig;
+  }
+});
+window.CampusXPasswordRecovery=()=>{
+  const errEl=$('#resetErrorMsg');
+  if(errEl){errEl.textContent='';errEl.classList.add('hidden');}
+  hide('authModal');hide('forgotPasswordModal');show('resetPasswordModal');
+};
+$('#resetRequestNewLink')?.addEventListener('click',()=>{
+  hide('resetPasswordModal');
+  showForgotStep('request');
+  show('forgotPasswordModal');
+});
 $('#resetPasswordForm')?.addEventListener('submit',async e=>{
   e.preventDefault();
   const pw=String($('#resetNewPassword')?.value||'');
-  if(pw.length<6)return toast('Use a password with at least 6 characters.');
+  const confirmPw=String($('#resetConfirmPassword')?.value||'');
+  const errEl=$('#resetErrorMsg');
+  const showResetErr=msg=>{
+    if(errEl){errEl.textContent=msg;errEl.classList.remove('hidden');}
+    toast(msg);
+  };
+  if(errEl){errEl.textContent='';errEl.classList.add('hidden');}
+  if(pw.length<6)return showResetErr('Use a password with at least 6 characters.');
+  if(pw!==confirmPw)return showResetErr('The passwords do not match.');
   const btn=$('#resetSubmit');
   const label=btn?.textContent||'Update password';
   if(btn){btn.disabled=true;btn.textContent='Updating…'}
   try{
     const api=await window.CampusXBackendReady;
-    if(api?.updatePassword) await api.updatePassword(pw);
-    const email=$('#forgotEmailInput')?.value?.trim()?.toLowerCase() || '';
-    if(email){
-      const accounts=getAccounts();
-      const idx=accounts.findIndex(a=>String(a.email||'').toLowerCase()===email);
-      if(idx>=0){
-        accounts[idx].password=pw;
-        accounts[idx].passwordHash=passwordDigest(pw);
-        saveAccounts(accounts);
+    const hasBackend=!!(window.CAMPUSX_SUPABASE&&api?.client);
+    if(hasBackend){
+      let { data }=await api.client.auth.getSession();
+      if(!data?.session){
+        const code=new URLSearchParams(location.search).get('code');
+        if(code&&typeof api.client.auth.exchangeCodeForSession==='function'){
+          try{({ data }=await api.client.auth.exchangeCodeForSession(code));}catch{}
+        }
+      }
+      if(!data?.session) throw new Error('Your password reset link is invalid or has expired. Request a new one first.');
+      if(api.updatePassword) await api.updatePassword(pw);
+      else if(api.setNewPassword) await api.setNewPassword(pw);
+      await api.signOut?.();
+    }else{
+      const email=$('#forgotEmailInput')?.value?.trim()?.toLowerCase()||forgotResetTarget||'';
+      if(email){
+        const accounts=getAccounts();
+        const idx=accounts.findIndex(a=>String(a.email||'').toLowerCase()===email);
+        if(idx>=0){
+          accounts[idx].password=pw;
+          accounts[idx].passwordHash=passwordDigest(pw);
+          saveAccounts(accounts);
+        }
       }
     }
+    e.target.reset();
     hide('resetPasswordModal');
-    toast('Password updated! Redirecting to your dashboard…');
-    setTimeout(()=>location.href='dashboard.html', 800);
+    toast('Password updated! Please sign in with your new password.');
+    openAuth('login');
   }catch(err){
-    hide('resetPasswordModal');
-    toast('Password updated on this device. Redirecting…');
-    setTimeout(()=>location.href='dashboard.html', 800);
+    showResetErr(err?.message||'Could not update your password. Request a new reset link and try again.');
   }finally{
     if(btn){btn.disabled=false;btn.textContent=label}
   }
