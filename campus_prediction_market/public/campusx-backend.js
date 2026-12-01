@@ -482,10 +482,14 @@ async function syncMarkets(user) {
       });
       localStorage.setItem(historyKey, JSON.stringify(existing));
       apply(markets, user, true);
-      // Refresh UI after remote markets are applied
-      if (typeof window.renderMarkets === 'function') window.renderMarkets();
+      // Refresh UI in-place after remote markets are applied without rebuilding existing cards
       if (window.chartSeriesCache) window.chartSeriesCache = {};
-      if (window.activeMarket) window.updateMarketChart?.();
+      if (typeof window.updateMarketCards === 'function' && document.querySelector('#marketGrid .market-card')) {
+        window.updateMarketCards();
+      } else if (typeof window.renderMarkets === 'function') {
+        window.renderMarkets();
+      }
+      if (window.activeMarket) window.updateMarketChart?.(false);
     }
     catch (err) { console.error('CampusX markets sync failed:', err); window.CampusXBackendError?.(err); }
     finally { pulling = false; }

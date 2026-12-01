@@ -248,7 +248,7 @@ body.light .brandmark{background:linear-gradient(145deg,#07583b,#0c9560);box-sha
 .welcome h1,.sectionhead h2,.market h3,.panel h3{font-family:'Manrope',sans-serif;letter-spacing:-.7px}.welcome h1{font-size:clamp(27px,3vw,36px);font-weight:800}.statval,.balance{font-variant-numeric:tabular-nums;letter-spacing:-1.3px}.market,.stat,.panel,.walletcard,.modal,.topbar,.side{transition:background .35s,border-color .35s,box-shadow .35s,transform .35s}
 /* motion: staggered entrance from alternating directions */
 @keyframes cxRise{from{opacity:0;transform:translate3d(0,22px,0) scale(.985)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}@keyframes cxLeft{from{opacity:0;transform:translate3d(-32px,0,0)}to{opacity:1;transform:none}}@keyframes cxRight{from{opacity:0;transform:translate3d(32px,0,0)}to{opacity:1;transform:none}}@keyframes cxText{0%{opacity:0;transform:translateY(15px);filter:blur(5px)}100%{opacity:1;transform:none;filter:blur(0)}}@keyframes cxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-.welcome{animation:cxLeft .65s cubic-bezier(.2,.8,.2,1) both}.welcome h1{animation:cxText .8s .12s both}.stats .stat{animation:cxRise .65s cubic-bezier(.2,.8,.2,1) both}.stats .stat:nth-child(2){animation-delay:.07s}.stats .stat:nth-child(3){animation-delay:.14s}.stats .stat:nth-child(4){animation-delay:.21s}.marketgrid .market{animation:cxRise .65s cubic-bezier(.2,.8,.2,1) both}.marketgrid .market:nth-child(2n){animation-name:cxRight}.sidepanel .panel{animation:cxRight .7s both}.primary,.iconbtn,.tab,.outcome,.nav button{transition:transform .22s,box-shadow .22s,background .22s}.primary:active,.iconbtn:active,.outcome:active{transform:scale(.97)}
+.welcome{animation:cxLeft .65s cubic-bezier(.2,.8,.2,1) both}.welcome h1{animation:cxText .8s .12s both}.stats .stat{animation:cxRise .65s cubic-bezier(.2,.8,.2,1) both}.stats .stat:nth-child(2){animation-delay:.07s}.stats .stat:nth-child(3){animation-delay:.14s}.stats .stat:nth-child(4){animation-delay:.21s}.marketgrid .market{animation:cxRise .65s cubic-bezier(.2,.8,.2,1) both}.marketgrid .market:nth-child(2n){animation-name:cxRight}.cx-markets-settled .marketgrid .market{animation:none}.cx-modal-chart-live .chart-line-path,.cx-modal-chart-live .chart-area-path,.cx-modal-chart-live .chart-dot{animation:none!important;stroke-dashoffset:0!important;opacity:1!important}.outcome strong,.chart-current,.position-metric strong{font-variant-numeric:tabular-nums}.sidepanel .panel{animation:cxRight .7s both}.primary,.iconbtn,.tab,.outcome,.nav button{transition:transform .22s,box-shadow .22s,background .22s}.primary:active,.iconbtn:active,.outcome:active{transform:scale(.97)}
 .icon-action{display:inline-grid;place-items:center;width:31px;height:31px;border-radius:9px;border:1px solid rgba(100,130,112,.2);background:rgba(255,255,255,.58);color:#64786d;vertical-align:middle;transition:.2s}.icon-action svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.icon-action:hover{transform:translateY(-2px);background:white;box-shadow:0 6px 15px #163e2818}.delete-action{color:#d34f5b}.void-action{color:#b17b24}
 .market-chart-card{margin:17px 0 15px;padding:15px 15px 11px;border:1px solid rgba(125,158,137,.18);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,247,240,.52));box-shadow:inset 0 1px white,0 10px 26px rgba(42,92,60,.055)}.chart-topline{display:flex;justify-content:space-between;align-items:center}.chart-topline small{display:block;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1.3px}.chart-current{font-size:25px;letter-spacing:-1px;color:#08794d}.chart-current em{font-style:normal;font-size:10px;letter-spacing:.5px;color:#7b9083}.chart-live{font-size:9px;font-weight:800;color:#138456;display:flex;align-items:center;gap:6px}.chart-live i{width:7px;height:7px;border-radius:50%;background:#16b978;box-shadow:0 0 0 4px #16b97820;animation:cxFloat 1.8s infinite}.chart-range{display:flex;gap:5px;margin:12px 0 3px}.chart-range button{border:0;background:transparent;color:#7a8d81;padding:5px 9px;border-radius:7px;font-size:9px;font-weight:800}.chart-range button.active{background:#08794d12;color:#08794d}.premium-chart{height:150px;margin:0}.premium-chart svg{overflow:visible}.chart-line-path{fill:none;stroke:#0b9a61;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 3px 4px #0b9a6130);stroke-dasharray:1200;stroke-dashoffset:1200;animation:cxDraw 1.7s .1s ease forwards}.chart-area-path{fill:url(#cxChartFill);opacity:0;animation:cxFade .8s .8s forwards}.chart-dot{fill:#fff;stroke:#0b9a61;stroke-width:3;filter:drop-shadow(0 2px 5px #0b9a6140);animation:cxFade .4s 1.2s both}.chart-axis{display:flex;justify-content:space-between;color:#91a196;font-size:9px}@keyframes cxDraw{to{stroke-dashoffset:0}}@keyframes cxFade{to{opacity:1}}
 @media(max-width:800px){body.light .side{background:rgba(247,252,248,.9)}.market-chart-card{padding:12px}.premium-chart{height:125px}.marketgrid{grid-template-columns:1fr}.welcome h1{font-size:27px}}
@@ -883,6 +883,7 @@ window.CampusXApplyRemoteMarkets=function(rows,user,isFullSync){
   const elections=state.markets.filter(m=>m.category==='Elections');
   const remoteIds=new Set(remote.map(m=>String(m.id)));
   let structuralChange=!sharedSnapshotReady||state.markets.filter(m=>m.category!=='Elections').length!==remote.length;
+  const priceUpdatedMarkets=[];
   const merged=remote.map(rm=>{
    const local=state.markets.find(m=>String(m.id)===String(rm.id));
    const prev=prevMap.get(String(rm.id));
@@ -897,11 +898,14 @@ window.CampusXApplyRemoteMarkets=function(rows,user,isFullSync){
    const no=keepLocalPrice?Number(local.no):Number(rm.no);
    const trend=Array.isArray(local.trend)&&local.trend.length?[...local.trend]:[yes];
    const trendNo=Array.isArray(local.trendNo)&&local.trendNo.length?[...local.trendNo]:[no];
-   if(!keepLocalPrice&&(yes!==Number(local.yes)||no!==Number(local.no))){
-    trend.push(yes);trendNo.push(no);structuralChange=true;
+   const priceChanged=!keepLocalPrice&&(yes!==Number(local.yes)||no!==Number(local.no));
+   if(priceChanged){
+    trend.push(yes);trendNo.push(no);
    }
    const updated={...local,...rm,yes,no,trend:trend.slice(-120),trendNo:trendNo.slice(-120)};
+   if(priceChanged)priceUpdatedMarkets.push(updated);
    if(String(rm.status).toLowerCase()==='resolved'&&rm.finalOutcome&&String(local.status).toLowerCase()!=='resolved'){
+    structuralChange=true;
     (state.positions||[]).forEach(pos=>{
      if(['Won','Lost','Sold','Voided'].includes(pos.status))return;
      const legs=pos.selections&&pos.selections.length?pos.selections:[{id:pos.marketId,outcome:pos.outcome}];
@@ -926,7 +930,14 @@ window.CampusXApplyRemoteMarkets=function(rows,user,isFullSync){
    render();
    if(currentMarket&&$('marketModal')?.classList.contains('show')){
     const cm=state.markets.find(x=>String(x.id)===String(currentMarket.id));
-    if(cm){currentMarket=cm;const side=$('marketDetails').querySelector('[data-chart-outcome].active')?.dataset.chartOutcome||'Yes';const range=$('marketDetails').querySelector('[data-range].active')?.dataset.range||'1D';drawMarketProgress(cm,range,side);}
+    if(cm){currentMarket=cm;const side=$('marketDetails').querySelector('[data-chart-outcome].active')?.dataset.chartOutcome||'Yes';const range=$('marketDetails').querySelector('[data-range].active')?.dataset.range||'1D';drawMarketProgress(cm,range,side,true);}
+   }
+  }else if(priceUpdatedMarkets.length){
+   priceUpdatedMarkets.forEach(m=>updateMarketPriceElements(m));
+   if(typeof updatePositionCardsLive==='function')updatePositionCardsLive();
+   if(currentMarket&&$('marketModal')?.classList.contains('show')){
+    const cm=state.markets.find(x=>String(x.id)===String(currentMarket.id));
+    if(cm){currentMarket=cm;const side=$('marketDetails').querySelector('[data-chart-outcome].active')?.dataset.chartOutcome||'Yes';const range=$('marketDetails').querySelector('[data-range].active')?.dataset.range||'1D';drawMarketProgress(cm,range,side,true);}
    }
   }
   return;
@@ -934,10 +945,27 @@ window.CampusXApplyRemoteMarkets=function(rows,user,isFullSync){
  /* Incremental snapshots are merged by ID without discarding unrelated markets. */
  lastSharedMarkets=remote.map(m=>({...m}));
  const merged=new Map(state.markets.map(m=>[String(m.id),m]));
- remote.forEach(rm=>merged.set(String(rm.id),{...(merged.get(String(rm.id))||{}),...rm}));
+ let incStructural=false;const incPriceUpdated=[];
+ remote.forEach(rm=>{
+  const prev=merged.get(String(rm.id));
+  if(!prev||prev.question!==rm.question||prev.category!==rm.category||String(prev.status)!==String(rm.status)||String(prev.finalOutcome||'')!==String(rm.finalOutcome||'')){
+   incStructural=true;
+  }
+  const next={...(prev||{}),...rm};
+  if(prev&&(Number(prev.yes)!==Number(next.yes)||Number(prev.no)!==Number(next.no)))incPriceUpdated.push(next);
+  merged.set(String(rm.id),next);
+ });
  state.markets=Array.from(merged.values());
  localStorage.setItem(key,JSON.stringify(state));
- render();
+ if(incStructural){render();}
+ else if(incPriceUpdated.length){
+  incPriceUpdated.forEach(m=>updateMarketPriceElements(m));
+  if(typeof updatePositionCardsLive==='function')updatePositionCardsLive();
+  if(currentMarket&&$('marketModal')?.classList.contains('show')){
+   const cm=state.markets.find(x=>String(x.id)===String(currentMarket.id));
+   if(cm){currentMarket=cm;const side=$('marketDetails').querySelector('[data-chart-outcome].active')?.dataset.chartOutcome||'Yes';const range=$('marketDetails').querySelector('[data-range].active')?.dataset.range||'1D';drawMarketProgress(cm,range,side,true);}
+  }
+ }
 };
 window.CampusXRefreshUser=function(user){
  if(!user)return;
@@ -971,7 +999,7 @@ function fmtDate(d){return new Date(d).toLocaleString('en-NG',{dateStyle:'medium
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function spark(m){let vals=m.trend||[40,44,43,49,47,52,55,53],max=Math.max(...vals),min=Math.min(...vals);let pts=vals.map((v,i)=>(i/(vals.length-1)*100)+','+(22-(v-min)/(max-min||1)*19)).join(' ');let falling=Number(vals[vals.length-1])<Number(vals[vals.length-2]??vals[0]);return `<svg class="spark" viewBox="0 0 100 24"><polyline data-market-spark="${m.id}" style="stroke:${falling?'#ef5555':'#20a66b'}" points="${pts}"/></svg>`}
 function marketCard(m){let yes=Number(m.yes).toFixed(2),no=Number(m.no).toFixed(2),closed=m.status!=='Open';return `<article class="market"><div class="marketmeta"><span class="tag">${esc(m.category)}</span><span class="status ${closed?'negative':''}">● ${esc(m.status)}</span></div><h3>${esc(m.question)}</h3><div class="outcomes"><button class="outcome" data-pick="${m.id}" data-outcome="Yes" ${closed?'disabled':''}><small>YES ODDS</small><strong data-market-price="${m.id}" data-market-side="Yes">${yes}×</strong></button><button class="outcome" data-pick="${m.id}" data-outcome="No" ${closed?'disabled':''}><small>NO ODDS</small><strong data-market-price="${m.id}" data-market-side="No">${no}×</strong></button></div><div class="marketfoot"><span>${money(m.volume)} volume</span>${spark(m)}<button class="ghost" style="padding:5px 8px;font-size:9px" data-details="${m.id}">Details</button></div></article>`}
-function renderMarkets(){let normal=state.markets.filter(m=>m.category!=='Elections');let list=normal.filter(m=>(category==='All'||m.category===category));let q=($('marketSearch')?.value||'').toLowerCase();list=list.filter(m=>m.question.toLowerCase().includes(q));const overviewList=normal.filter(m=>category==='All'||m.category===category).slice(0,4);const ec=getElectionConfig();$('overviewMarkets').innerHTML=category==='Elections'?`<div class="election-banner" style="grid-column:1/-1"><div class="eyebrow" style="color:#d0ff92">CAMPUSX ELECTION MARKETS</div><h2>${esc(ec.heading)}</h2><p>${esc(formatElectionNote(ec))}</p><div id="overviewElectionTimer" class="challenge-countdown">${countdownMarkup(ec.end)}</div></div>`:(overviewList.length?overviewList.map(marketCard).join(''):'<div class="empty" style="grid-column:1/-1">No markets in this category yet.</div>');$('allMarkets').innerHTML=category==='Elections'?'<div class="empty" style="grid-column:1/-1">Election markets are not listed yet. The election share-buying countdown is shown above.</div>':(list.length?list.map(marketCard).join(''):'<div class="empty">No markets match your search.</div>');$('electionCountdown').style.display=category==='Elections'?'block':'none';$('marketCount').textContent=(category==='Elections'?'Election markets coming later':list.length+' markets');$('statMarkets').textContent=normal.length;$('openCount').textContent=normal.filter(m=>m.status==='Open').length} 
+function renderMarkets(){let normal=state.markets.filter(m=>m.category!=='Elections');let list=normal.filter(m=>(category==='All'||m.category===category));let q=($('marketSearch')?.value||'').toLowerCase();list=list.filter(m=>m.question.toLowerCase().includes(q));const overviewList=normal.filter(m=>category==='All'||m.category===category).slice(0,4);const ec=getElectionConfig();$('overviewMarkets').innerHTML=category==='Elections'?`<div class="election-banner" style="grid-column:1/-1"><div class="eyebrow" style="color:#d0ff92">CAMPUSX ELECTION MARKETS</div><h2>${esc(ec.heading)}</h2><p>${esc(formatElectionNote(ec))}</p><div id="overviewElectionTimer" class="challenge-countdown">${countdownMarkup(ec.end)}</div></div>`:(overviewList.length?overviewList.map(marketCard).join(''):'<div class="empty" style="grid-column:1/-1">No markets in this category yet.</div>');$('allMarkets').innerHTML=category==='Elections'?'<div class="empty" style="grid-column:1/-1">Election markets are not listed yet. The election share-buying countdown is shown above.</div>':(list.length?list.map(marketCard).join(''):'<div class="empty">No markets match your search.</div>');$('electionCountdown').style.display=category==='Elections'?'block':'none';$('marketCount').textContent=(category==='Elections'?'Election markets coming later':list.length+' markets');$('statMarkets').textContent=normal.length;$('openCount').textContent=normal.filter(m=>m.status==='Open').length;if(!document.body.classList.contains('cx-markets-settled'))setTimeout(()=>document.body.classList.add('cx-markets-settled'),750);} 
 function findPositionMarket(leg,position){
  const id=String(leg?.id??'');
  const norm=v=>String(v??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -1022,8 +1050,7 @@ function syncCampusXAccess(){
  }
 }
 
-function renderPositionCards(){
- const host=$('positionsCards');if(!host)return;
+function computePortfolioMetrics(){
  const all=Array.isArray(state.positions)?state.positions:[];
  const closedStatuses=['won','lost','sold','voided','closed','resolved'];
  const isClosed=x=>closedStatuses.includes(String(x.status||'').toLowerCase());
@@ -1037,14 +1064,75 @@ function renderPositionCards(){
    return product*(live??(Number.isFinite(fallback)&&fallback>0?fallback:1));
   },1);
  };
- const open=all.filter(x=>!isClosed(x));
- const settled=all.filter(isClosed);
+ const open=all.filter(x=>!isClosed(x)),settled=all.filter(isClosed);
  const invested=open.reduce((a,x)=>a+Number(x.stake||0),0);
  const value=open.reduce((a,x)=>{const entry=Number(x.entryPrice||x.price||x.combinedOdds||1)||1;return a+Number(x.stake||0)*(currentFor(x)/entry)},0);
  const pnl=value-invested;
- const won=settled.filter(x=>String(x.status).toLowerCase()==='won').length;
- const decided=settled.length;
- const winRate=decided?Math.round(won/decided*100):0;
+ const won=settled.filter(x=>String(x.status).toLowerCase()==='won').length,decided=settled.length,winRate=decided?Math.round(won/decided*100):0;
+ const filter=window.cxPortfolioFilter||'All',query=String($('cxPortfolioSearch')?.value||'').trim().toLowerCase();
+ let visible=all.filter(x=>filter==='Open'?!isClosed(x):filter==='Settled'?isClosed(x):true);
+ if(query)visible=visible.filter(x=>`${x.question||''} ${x.outcome||''} ${x.status||''} ${(x.selections||[]).map(z=>(z.question||'')+' '+(z.outcome||'')).join(' ')}`.toLowerCase().includes(query));
+ return {all,isClosed,priceFor,currentFor,open,settled,invested,value,pnl,won,decided,winRate,visible};
+}
+function updatePositionCardsLive(){
+ if(!$('page-portfolio')?.classList.contains('active'))return;
+ const host=$('positionsCards');if(!host)return;
+ const mData=computePortfolioMetrics();
+ const kpiHost=$('cxPortfolioKpis');
+ const kpiRows=[
+  [money(mData.invested),'Capital currently in open positions',''],
+  [money(mData.value),'Repriced from the latest market odds',''],
+  [(mData.pnl>=0?'+':'')+money(mData.pnl),mData.pnl>=0?'Above entry value':'Below entry value',mData.pnl>=0?'positive':'negative'],
+  [mData.winRate+'%',`${mData.won} wins across ${mData.decided} settled positions`,'']
+ ];
+ if(kpiHost&&kpiHost.children.length===4){
+  kpiRows.forEach(([val,sub,cls],i)=>{
+   const box=kpiHost.children[i];if(!box)return;
+   const st=box.querySelector('strong'),em=box.querySelector('em');
+   if(st){st.textContent=val;st.className=cls||'';}
+   if(em)em.textContent=sub;
+  });
+ }else{return renderPositionCards();}
+ const expectedIds=mData.visible.slice().reverse().map(x=>String(x.id));
+ const cards=[...host.querySelectorAll('.position-card[data-pos-id]')];
+ if(!expectedIds.length||cards.length!==expectedIds.length||cards.some((el,i)=>el.dataset.posId!==expectedIds[i])){
+  return renderPositionCards();
+ }
+ mData.visible.slice().reverse().forEach((x,idx)=>{
+  const card=cards[idx];
+  const closed=mData.isClosed(x);if(closed)return;
+  const legs=Array.isArray(x.selections)?x.selections:[];
+  const current=mData.currentFor(x),entry=Number(x.entryPrice||x.price||x.combinedOdds||1)||1,stake=Number(x.stake||0);
+  let series=positionSeries(x).map(Number).filter(v=>Number.isFinite(v)&&v>0);
+  if(!series.length)series=[entry];
+  if(series.length===1)series.push(current);else series[series.length-1]=current;
+  const lo=Math.min(...series),hi=Math.max(...series),span=hi-lo||Math.max(.1,Math.abs(hi)*.01);
+  const pts=series.map((v,i)=>`${(5+i*290/Math.max(1,series.length-1)).toFixed(1)},${(82-(v-lo)/span*66).toFixed(1)}`).join(' ');
+  const last=pts.split(' ').at(-1).split(',');
+  const delta=((current-entry)/Math.max(entry,.0001))*100;
+  const currentPotential=stake*(current/entry),currentProfit=currentPotential-stake;
+  const col=delta>=0?'#20a56b':'#d95d5d';
+  const curEl=card.querySelector('[data-pos-current]');if(curEl)curEl.textContent=current.toFixed(2)+'×';
+  const dEl=card.querySelector('[data-pos-delta]');if(dEl){dEl.textContent=`${delta>=0?'+':''}${delta.toFixed(2)}%`;dEl.className=delta>=0?'positive':'negative';}
+  const poly=card.querySelector('[data-pos-polyline]');if(poly){poly.setAttribute('points',pts);poly.setAttribute('stroke',col);}
+  const dot=card.querySelector('[data-pos-dot]');if(dot){dot.setAttribute('cx',last[0]);dot.setAttribute('cy',last[1]);dot.setAttribute('fill',col);}
+  const subEl=card.querySelector('[data-pos-sub]');if(subEl)subEl.textContent=`Entry price ${entry.toFixed(2)}× · Latest market price ${current.toFixed(2)}× · Live market tracking`;
+  const cpEl=card.querySelector('[data-pos-card-price]');if(cpEl)cpEl.textContent=current.toFixed(2)+'×';
+  const valEl=card.querySelector('[data-pos-value]');if(valEl)valEl.textContent=money(currentPotential);
+  const retEl=card.querySelector('[data-pos-return]');if(retEl)retEl.textContent=money(currentPotential);
+  const pnlEl=card.querySelector('[data-pos-pnl]');if(pnlEl){pnlEl.textContent=(currentProfit>=0?'+':'')+money(currentProfit);pnlEl.className=currentProfit>=0?'positive':'negative';}
+  const legEls=card.querySelectorAll('[data-leg-live]');
+  legs.forEach((leg,li)=>{
+   if(!legEls[li])return;
+   const market=findPositionMarket(leg,x);
+   const live=mData.priceFor(market,leg.outcome)??Number(leg.liveOdds??leg.odds??leg.entryOdds??1);
+   legEls[li].textContent=Number(live||1).toFixed(2)+'×';
+  });
+ });
+}
+function renderPositionCards(){
+ const host=$('positionsCards');if(!host)return;
+ const {all,isClosed,priceFor,currentFor,invested,value,pnl,won,decided,winRate,visible}=computePortfolioMetrics();
  const kpis=$('cxPortfolioKpis');
  if(kpis)kpis.innerHTML=[
   ['Open exposure',money(invested),'Capital currently in open positions'],
@@ -1052,10 +1140,6 @@ function renderPositionCards(){
   ['Unrealized P/L',(pnl>=0?'+':'')+money(pnl),pnl>=0?'Above entry value':'Below entry value',pnl>=0?'positive':'negative'],
   ['Historical win rate',winRate+'%',`${won} wins across ${decided} settled positions`]
  ].map(([label,val,sub,cls])=>`<div class="cx-portfolio-kpi"><small>${label}</small><strong class="${cls||''}">${val}</strong><em>${sub}</em></div>`).join('');
- const filter=window.cxPortfolioFilter||'All';
- const query=String($('cxPortfolioSearch')?.value||'').trim().toLowerCase();
- let visible=all.filter(x=>filter==='Open'?!isClosed(x):filter==='Settled'?isClosed(x):true);
- if(query)visible=visible.filter(x=>`${x.question||''} ${x.outcome||''} ${x.status||''} ${(x.selections||[]).map(z=>(z.question||'')+' '+(z.outcome||'')).join(' ')}`.toLowerCase().includes(query));
  const count=$('cxPortfolioCount');if(count)count.textContent=`${visible.length} position${visible.length===1?'':'s'}`;
  const updated=$('portfolioUpdatedAt');if(updated)updated.textContent='Updated '+new Date().toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit'});
  if(!visible.length){host.innerHTML=`<div class="cx-portfolio-empty">${all.length?'No positions match this filter.':'Your portfolio is ready. Your positions will appear here after you make a prediction.'}</div>`;return;}
@@ -1080,13 +1164,13 @@ function renderPositionCards(){
    const live=priceFor(market,leg.outcome)??Number(leg.liveOdds??leg.odds??leg.entryOdds??1);
    const resolved=leg.resolvedOutcome?String(leg.resolvedOutcome).toLowerCase():'';
    const correct=resolved?resolved===String(leg.outcome||'').toLowerCase():null;
-   return `<div class="position-leg"><div><b>${esc(leg.question||market?.question||'Market selection')}</b><br><span>${esc(leg.outcome||'—')} ${resolved?'· '+(correct?'Correct':'Incorrect'):'· Awaiting result'}</span></div><div style="text-align:right"><b>${Number(live||1).toFixed(2)}×</b><br><span>Entry ${Number(leg.entryOdds??leg.odds??live??1).toFixed(2)}×</span></div></div>`;
+   return `<div class="position-leg"><div><b>${esc(leg.question||market?.question||'Market selection')}</b><br><span>${esc(leg.outcome||'—')} ${resolved?'· '+(correct?'Correct':'Incorrect'):'· Awaiting result'}</span></div><div style="text-align:right"><b data-leg-live>${Number(live||1).toFixed(2)}×</b><br><span>Entry ${Number(leg.entryOdds??leg.odds??live??1).toFixed(2)}×</span></div></div>`;
   }).join(''):`<div class="position-leg"><span>Single-market position</span><b>${esc(x.outcome||'Prediction')}</b></div>`;
   const risk=legs.length>1&&!closed?`<div class="cx-position-risk"><b>Combined position risk:</b> every selection must be correct. If even one selection is incorrect, the entire combined position is voided and the full stake is lost.</div>`:'';
   const settlement=closed?`<div class="position-leg"><span>Settlement</span><b>${statusLower==='won'?'Winning position':statusLower==='sold'?'Position sold':statusLower==='voided'?'Voided · full stake lost':'Position lost'}</b></div>`:'';
   const payoutButton=statusLower==='won'&&!x.payoutClaimed?`<button class="primary position-payout" type="button" data-position-withdraw="${esc(x.id)}">Withdraw ${money(Number(x.payout||entryPotential))}</button>`:'';
   const deleteButton=closed?`<button class="position-delete-icon" type="button" data-position-delete="${esc(x.id)}" title="Delete this settled position" aria-label="Delete ${esc(statusLower)} position"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>`:'';
-  return `<article class="position-card"><div class="position-card-head"><div><h3>${esc(x.question||legs.map(z=>z.question).filter(Boolean).join(' + ')||'CampusX position')}</h3><div class="position-outcome">${esc(x.outcome||`${legs.length||1} selection${legs.length===1?'':'s'}`)} · ${fmtDate(x.date)}</div></div><div class="position-card-actions"><span class="position-status ${cls}">${esc(status)}</span>${deleteButton}</div></div><div class="position-chart-wrap"><div class="position-chart-top"><div><small>Current combined price</small><br><strong>${current.toFixed(2)}×</strong></div><div style="text-align:right"><small>Movement from entry</small><br><strong class="${delta>=0?'positive':'negative'}">${delta>=0?'+':''}${delta.toFixed(2)}%</strong></div></div><svg viewBox="0 0 300 96" role="img" aria-label="Position chart updating from current market prices" preserveAspectRatio="none"><path d="M5 88H295" stroke="var(--line)" stroke-width="1" fill="none"/><polyline points="${pts}" fill="none" stroke="${delta>=0?'#20a56b':'#d95d5d'}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${last[0]}" cy="${last[1]}" r="3.5" fill="${delta>=0?'#20a56b':'#d95d5d'}"/></svg><small style="color:var(--muted)">Entry price ${entry.toFixed(2)}× · Latest market price ${current.toFixed(2)}× · Live market tracking</small></div><div class="position-metrics"><div class="position-metric"><small>Stake amount</small><strong>${money(stake)}</strong></div><div class="position-metric"><small>Entry price</small><strong>${entry.toFixed(2)}×</strong></div><div class="position-metric"><small>Current price</small><strong>${current.toFixed(2)}×</strong></div><div class="position-metric"><small>${closed?'Final payout':'Position value now'}</small><strong>${money(closed?Number(x.payout??x.sellValue??0):currentPotential)}</strong></div><div class="position-metric position-potential-return"><small>${closed?'FINAL RETURN':'POTENTIAL RETURN'}</small><strong>${money(closed?Number(x.payout??x.sellValue??0):currentPotential)}</strong><em>${closed?(statusLower==='won'?'Winning payout':'Settled position'):'Estimated payout if all selections win · includes your stake'}</em></div><div class="position-metric"><small>${closed?'Final status':'Estimated P/L'}</small><strong class="${currentProfit>=0?'positive':'negative'}">${closed?esc(status):(currentProfit>=0?'+':'')+money(currentProfit)}</strong></div></div><details class="position-legs"><summary>View individual selection prices (${legs.length||1})</summary>${legsHtml}${settlement}</details>${risk}${payoutButton}</article>`;
+  return `<article class="position-card" data-pos-id="${esc(x.id)}"><div class="position-card-head"><div><h3>${esc(x.question||legs.map(z=>z.question).filter(Boolean).join(' + ')||'CampusX position')}</h3><div class="position-outcome">${esc(x.outcome||`${legs.length||1} selection${legs.length===1?'':'s'}`)} · ${fmtDate(x.date)}</div></div><div class="position-card-actions"><span class="position-status ${cls}">${esc(status)}</span>${deleteButton}</div></div><div class="position-chart-wrap"><div class="position-chart-top"><div><small>Current combined price</small><br><strong data-pos-current>${current.toFixed(2)}×</strong></div><div style="text-align:right"><small>Movement from entry</small><br><strong data-pos-delta class="${delta>=0?'positive':'negative'}">${delta>=0?'+':''}${delta.toFixed(2)}%</strong></div></div><svg viewBox="0 0 300 96" role="img" aria-label="Position chart updating from current market prices" preserveAspectRatio="none"><path d="M5 88H295" stroke="var(--line)" stroke-width="1" fill="none"/><polyline data-pos-polyline points="${pts}" fill="none" stroke="${delta>=0?'#20a56b':'#d95d5d'}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle data-pos-dot cx="${last[0]}" cy="${last[1]}" r="3.5" fill="${delta>=0?'#20a56b':'#d95d5d'}"/></svg><small data-pos-sub style="color:var(--muted)">Entry price ${entry.toFixed(2)}× · Latest market price ${current.toFixed(2)}× · Live market tracking</small></div><div class="position-metrics"><div class="position-metric"><small>Stake amount</small><strong>${money(stake)}</strong></div><div class="position-metric"><small>Entry price</small><strong>${entry.toFixed(2)}×</strong></div><div class="position-metric"><small>Current price</small><strong data-pos-card-price>${current.toFixed(2)}×</strong></div><div class="position-metric"><small>${closed?'Final payout':'Position value now'}</small><strong data-pos-value>${money(closed?Number(x.payout??x.sellValue??0):currentPotential)}</strong></div><div class="position-metric position-potential-return"><small>${closed?'FINAL RETURN':'POTENTIAL RETURN'}</small><strong data-pos-return>${money(closed?Number(x.payout??x.sellValue??0):currentPotential)}</strong><em>${closed?(statusLower==='won'?'Winning payout':'Settled position'):'Estimated payout if all selections win · includes your stake'}</em></div><div class="position-metric"><small>${closed?'Final status':'Estimated P/L'}</small><strong data-pos-pnl class="${currentProfit>=0?'positive':'negative'}">${closed?esc(status):(currentProfit>=0?'+':'')+money(currentProfit)}</strong></div></div><details class="position-legs"><summary>View individual selection prices (${legs.length||1})</summary>${legsHtml}${settlement}</details>${risk}${payoutButton}</article>`;
  }).join('');
 }
 function getAllActivities(){
@@ -1186,7 +1270,7 @@ function countdownMarkup(end){let ms=Math.max(0,end-Date.now()),days=Math.floor(
 function renderElectionCountdown(){let el=$('electionCountdown');if(!el)return;const cfg=getElectionConfig();el.innerHTML=`<div class="election-banner"><div class="eyebrow" style="color:#d0ff92">CAMPUSX ELECTION MARKETS</div><h2>${esc(cfg.heading)}</h2><p>${esc(formatElectionNote(cfg))}</p><div id="electionTimer" class="challenge-countdown">${countdownMarkup(cfg.end)}</div></div>`}
 function renderChallenge(){let c=state.challenge||{markets:[],entries:[]},markets=c.markets||[],fee=Number(c.entryFee??5000),prize=Number(c.prize??1000000);let root=$('challengeMarkets');if(!root)return;$('challengeMarketCount').textContent=markets.length+' / 10 markets';$('challengeRoundLabel').textContent='Weekly round · '+(markets.length===10?'Open for predictions':'Awaiting '+(10-markets.length)+' more markets');$('challengeEntryFeeStat').textContent=money(fee);$('challengeEntryFeeFooter').textContent=money(fee);$('challengePrizeDisplay').textContent=money(prize);root.innerHTML=markets.length?markets.map((m,i)=>`<article class="challenge-market"><div class="marketmeta"><span class="tag">CHALLENGE ${String(i+1).padStart(2,'0')}</span><span class="status ${m.status==='Open'?'':'negative'}">● ${esc(m.status)}</span></div><h4>${esc(m.question)}</h4><div class="outcomes"><button class="outcome ${m.selection==='Yes'?'selected':''}" data-challenge-pick="${m.id}" data-outcome="Yes" ${m.status!=='Open'?'disabled':''}><small>YES · ODDS</small><strong>${Number(m.yes).toFixed(2)}×</strong></button><button class="outcome ${m.selection==='No'?'selected':''}" data-challenge-pick="${m.id}" data-outcome="No" ${m.status!=='Open'?'disabled':''}><small>NO · ODDS</small><strong>${Number(m.no).toFixed(2)}×</strong></button></div></article>`).join(''):'<div class="challenge-empty" style="grid-column:1/-1">Admins have not published this week’s ten challenge markets yet.</div>';let picks=markets.filter(m=>m.selection&&m.status==='Open').length;$('joinChallenge').disabled=markets.length!==10||picks!==10||markets.some(m=>m.status!=='Open');$('joinChallenge').textContent=picks+'/10 selected · Submit '+money(fee)+' entry';let entries=c.entries||[];$('challengeEntries').innerHTML=entries.length?entries.map(e=>`<div class="activityrow"><span><b>${esc(e.round||'Weekly challenge')}</b><small>${fmtDate(e.date)} · ${e.picks.length}/10 predictions submitted · ${money(e.stake||fee)}</small></span><strong>${esc(e.status||'Submitted')}<small>${esc(e.payment?.source||e.payment?.bank||'')}</small></strong></div>`).join(''):'<div class="empty">No challenge entries yet.</div>';let wp=$('challengeWinnerPanel');if(wp){wp.style.display=c.winner?'block':'none';$('challengeWinnerDisplay').innerHTML=c.winner?`<b>${esc(c.winner.name)}</b>${c.winner.entry?`<small style="display:block;margin-top:4px">${esc(c.winner.entry)}</small>`:''}<small style="display:block;margin-top:6px">Official winner · ${esc(c.winner.round||c.round||'Weekly challenge')} · Prize: ${money(c.winner.prize||prize)}</small>`:''}let mp=$('challengeManagerPanel');if(mp){mp.style.display=canManageChallenge()?'block':'none';if(canManageChallenge()){$('managerChallengeFee').value=fee;$('managerChallengePrize').value=prize;$('challengeWinnerName').value=c.winner?.name||'';$('challengeWinnerEntry').value=c.winner?.entry||''}}}function renderAdminChallenge(){let c=state.challenge||{markets:[],entries:[]},markets=c.markets||[];if(!$('adminChallengeMarkets'))return;$('adminChallengeFee').value=Number(c.entryFee??5000);$('adminChallengePrize').value=Number(c.prize??1000000);$('adminChallengeWinnerName').value=c.winner?.name||'';$('adminChallengeWinnerEntry').value=c.winner?.entry||'';$('adminChallengeCount').textContent=markets.length+' of 10 markets added';$('adminChallengeMarkets').innerHTML=markets.length?markets.map((m,i)=>`<div class="challenge-admin-row"><div><b>${i+1}. ${esc(m.question)}</b><small class="muted" style="display:block">${esc(m.status)}</small></div><input type="number" min="1.01" step="0.01" data-cprice="${m.id}" data-side="yes" value="${Number(m.yes).toFixed(2)}" aria-label="YES odds"><input type="number" min="1.01" step="0.01" data-cprice="${m.id}" data-side="no" value="${Number(m.no).toFixed(2)}" aria-label="NO odds"><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="ghost" data-csave="${m.id}">Save odds</button><button class="ghost" data-ctoggle="${m.id}">${m.status==='Open'?'Void':'Resume'}</button><button class="ghost" data-cedit="${m.id}">Edit</button></div></div>`).join(''):'<div class="empty">No challenge markets added yet.</div>';}
 
-function navigate(page){if(['admin','phase4','phase5'].includes(page)&&!isAdmin()){toast('This area is available to authorised administrators only.');return}document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$('page-'+page)?.classList.add('active');document.querySelectorAll('#nav button,#adminNav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('crumb').textContent=page[0].toUpperCase()+page.slice(1);$('sidebar').classList.remove('open');$('menuBtn').setAttribute('aria-expanded','false');if(page==='markets')renderMarkets();if(page==='trading')renderPhase3();if(page==='admin'&&isAdmin()){renderAdmin();renderAdminGovernance();}if(page==='phase4'&&isAdmin())renderPhase4();if(page==='phase5')window.renderPhase5?.()}
+function navigate(page){if(['admin','phase4','phase5'].includes(page)&&!isAdmin()){toast('This area is available to authorised administrators only.');return}document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$('page-'+page)?.classList.add('active');document.querySelectorAll('#nav button,#adminNav button,[data-page="profile"]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('crumb').textContent=page[0].toUpperCase()+page.slice(1);$('sidebar').classList.remove('open');$('menuBtn').setAttribute('aria-expanded','false');if(page==='markets')renderMarkets();if(page==='portfolio')renderPositionCards();if(page==='trading')renderPhase3();if(page==='admin'&&isAdmin()){renderAdmin();renderAdminGovernance();}if(page==='phase4'&&isAdmin())renderPhase4();if(page==='phase5')window.renderPhase5?.()}
 function openModal(id){const el=$(id);if(!el)return;el.hidden=false;el.classList.add('show');el.style.setProperty('display','flex','important');el.setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}function closeModal(id){const el=$(id);if(!el)return;el.classList.remove('show');el.style.removeProperty('display');el.setAttribute('aria-hidden','true');document.body.style.overflow=''}
 function addPick(id,outcome){let m=state.markets.find(x=>String(x.id)===String(id));if(!m||String(m.status).toLowerCase()!=='open'){toast('This market is not accepting predictions.');return}if(!state.settings.trading){toast('Trading is currently paused.');return}slip=slip.filter(x=>String(x.id)!==String(id));slip.push({id:m.id,outcome,odds:Number(outcome==='Yes'?m.yes:m.no),question:m.question});renderSlip();toast('Added to your prediction slip.')}
 function syncLinkedMarketData(){
@@ -1257,7 +1341,9 @@ if($('usersList')){
 if($('adminMarketTotal'))$('adminMarketTotal').textContent=state.markets.length;if($('adminOpenTotal'))$('adminOpenTotal').textContent=state.markets.filter(m=>String(m.status).toLowerCase()==='open').length;if($('adminPausedTotal'))$('adminPausedTotal').textContent=state.markets.filter(m=>String(m.status).toLowerCase()!=='open').length;if($('adminWalletTotal'))$('adminWalletTotal').textContent=state.transactions.filter(t=>t.status==='Pending').length;if($('healthTrading'))$('healthTrading').textContent=state.settings.trading?'Enabled':'Paused';if($('healthDeposit'))$('healthDeposit').textContent=state.settings.deposit?'Enabled':'Paused';if($('healthWithdraw'))$('healthWithdraw').textContent=state.settings.withdraw?'Enabled':'Paused';if($('announcementStatus'))$('announcementStatus').textContent=state.announcement||'No new announcement published.';syncElectionAdminInputs();renderAdminChallenge();if($('admin-finance'))renderAdminFinance()}
 document.addEventListener('click',e=>{const stat=e.target.closest('[data-stat-goto]');if(stat)navigate(stat.dataset.statGoto)});
 $('nav').addEventListener('click',e=>{let b=e.target.closest('[data-page]');if(b)navigate(b.dataset.page)});$('adminNav').addEventListener('click',e=>{let b=e.target.closest('[data-page]');if(b)navigate(b.dataset.page)});document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>navigate(b.dataset.goto));$('menuBtn').onclick=()=>{let opened=$('sidebar').classList.toggle('open');$('menuBtn').setAttribute('aria-expanded',String(opened));$('menuBtn').setAttribute('aria-label',opened?'Close navigation menu':'Open navigation menu')};document.addEventListener('click',e=>{if(window.innerWidth<=800&&$('sidebar').classList.contains('open')&&!$('sidebar').contains(e.target)&&!$('menuBtn').contains(e.target)){$('sidebar').classList.remove('open');$('menuBtn').setAttribute('aria-expanded','false');$('menuBtn').setAttribute('aria-label','Open navigation menu')}});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sidebar').classList.contains('open')){$('sidebar').classList.remove('open');$('menuBtn').setAttribute('aria-expanded','false');$('menuBtn').focus()}});document.querySelector('[data-page="profile"]').onclick=()=>navigate('profile');
-function drawMarketProgress(m,range='1D',side='Yes'){
+function drawMarketProgress(m,range='1D',side='Yes',liveUpdate=false){
+ const card=$('marketDetails')?.querySelector('.market-chart-card');
+ if(card)card.classList.toggle('cx-modal-chart-live',!!liveUpdate);
  const values=(side==='No'?(m.trendNo||[m.no]):(m.trend||[m.yes])).map(Number).filter(Number.isFinite).slice(-120);
  const series=values.length?values:[Number(side==='No'?m.no:m.yes)];
  const lo=Math.min(...series),hi=Math.max(...series),span=hi-lo||Math.max(Math.abs(hi)*.01,.01);
@@ -1279,7 +1365,7 @@ function drawMarketProgress(m,range='1D',side='Yes'){
  const dot=svg.querySelector('.chart-dot'),last=pts[pts.length-1];
  if(dot){dot.setAttribute('cx',last[0]);dot.setAttribute('cy',last[1]);dot.style.fill=chartColor;}
 }
-document.addEventListener('click',e=>{let p=e.target.closest('[data-pick]');if(p)addPick(p.dataset.pick,p.dataset.outcome);let d=e.target.closest('[data-details]');if(d){let m=state.markets.find(x=>String(x.id)===String(d.dataset.details));if(m){currentMarket=m;$('marketDetails').innerHTML=`<span class="tag">${esc(m.category)}</span><h2>${esc(m.question)}</h2><p class="muted">Market volume: ${money(m.volume)} · Status: ${esc(m.status)}</p><div class="market-chart-card"><div class="chart-topline"><div><small>PRICE HISTORY</small><strong class="chart-current">${Number(m.yes).toFixed(2)}× <em>YES ODDS</em></strong></div><span class="chart-live"><i></i> LIVE MARKET</span></div><div class="chart-outcome-switch"><span>View price history</span><button class="active" data-chart-outcome="Yes" type="button">YES</button><button data-chart-outcome="No" type="button">NO</button></div><div class="chart-range"><button class="active" data-range="1D">1D</button><button data-range="1W">1W</button><button data-range="1M">1M</button><button data-range="ALL">ALL</button></div><div class="chartbox premium-chart"><svg viewBox="0 0 640 190" preserveAspectRatio="none" role="img" aria-label="Selected market price progress"><defs><linearGradient id="cxChartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#16a36a" stop-opacity=".28"/><stop offset="100%" stop-color="#16a36a" stop-opacity="0"/></linearGradient></defs><path class="chart-area-path" d=""/><path class="chart-line-path" d=""/><circle class="chart-dot" cx="0" cy="0" r="5"/></svg></div><div class="chart-axis"><span>Market opened</span><span>Latest</span></div></div><div class="outcomes"><button class="outcome" data-pick="${m.id}" data-outcome="Yes" ${m.status!=='Open'?'disabled':''}><small>YES ODDS</small><strong>${Number(m.yes).toFixed(2)}×</strong></button><button class="outcome" data-pick="${m.id}" data-outcome="No" ${m.status!=='Open'?'disabled':''}><small>NO ODDS</small><strong>${Number(m.no).toFixed(2)}×</strong></button></div>`;openModal('marketModal');drawMarketProgress(m)}}let range=e.target.closest('[data-range]');if(range&&currentMarket){range.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===range));let side=$('marketDetails').querySelector('[data-chart-outcome].active')?.dataset.chartOutcome||'Yes';drawMarketProgress(currentMarket,range.dataset.range,side)}let chartSide=e.target.closest('[data-chart-outcome]');if(chartSide&&currentMarket){$('marketDetails').querySelectorAll('[data-chart-outcome]').forEach(b=>b.classList.toggle('active',b===chartSide));let r=$('marketDetails').querySelector('[data-range].active')?.dataset.range||'1D';drawMarketProgress(currentMarket,r,chartSide.dataset.chartOutcome)}let r=e.target.closest('[data-remove]');if(r){slip.splice(Number(r.dataset.remove),1);renderSlip()}let c=e.target.closest('[data-close]');if(c)closeModal(c.dataset.close);let wm=e.target.closest('[data-wallet-mode]');if(wm)wallet(wm.dataset.walletMode)});
+document.addEventListener('click',e=>{let p=e.target.closest('[data-pick]');if(p)addPick(p.dataset.pick,p.dataset.outcome);let d=e.target.closest('[data-details]');if(d){let m=state.markets.find(x=>String(x.id)===String(d.dataset.details));if(m){currentMarket=m;$('marketDetails').innerHTML=`<span class="tag">${esc(m.category)}</span><h2>${esc(m.question)}</h2><p class="muted">Market volume: ${money(m.volume)} · Status: ${esc(m.status)}</p><div class="market-chart-card"><div class="chart-topline"><div><small>PRICE HISTORY</small><strong class="chart-current">${Number(m.yes).toFixed(2)}× <em>YES ODDS</em></strong></div><span class="chart-live"><i></i> LIVE MARKET</span></div><div class="chart-outcome-switch"><span>View price history</span><button class="active" data-chart-outcome="Yes" type="button">YES</button><button data-chart-outcome="No" type="button">NO</button></div><div class="chart-range"><button class="active" data-range="1D">1D</button><button data-range="1W">1W</button><button data-range="1M">1M</button><button data-range="ALL">ALL</button></div><div class="chartbox premium-chart"><svg viewBox="0 0 640 190" preserveAspectRatio="none" role="img" aria-label="Selected market price progress"><defs><linearGradient id="cxChartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#16a36a" stop-opacity=".28"/><stop offset="100%" stop-color="#16a36a" stop-opacity="0"/></linearGradient></defs><path class="chart-area-path" d=""/><path class="chart-line-path" d=""/><circle class="chart-dot" cx="0" cy="0" r="5"/></svg></div><div class="chart-axis"><span>Market opened</span><span>Latest</span></div></div><div class="outcomes"><button class="outcome" data-pick="${m.id}" data-outcome="Yes" ${m.status!=='Open'?'disabled':''}><small>YES ODDS</small><strong>${Number(m.yes).toFixed(2)}×</strong></button><button class="outcome" data-pick="${m.id}" data-outcome="No" ${m.status!=='Open'?'disabled':''}><small>NO ODDS</small><strong>${Number(m.no).toFixed(2)}×</strong></button></div>`;openModal('marketModal');drawMarketProgress(m,'1D','Yes',false)}}let range=e.target.closest('[data-range]');if(range&&currentMarket){range.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===range));let side=$('marketDetails').querySelector('[data-chart-outcome].active')?.dataset.chartOutcome||'Yes';drawMarketProgress(currentMarket,range.dataset.range,side,true)}let chartSide=e.target.closest('[data-chart-outcome]');if(chartSide&&currentMarket){$('marketDetails').querySelectorAll('[data-chart-outcome]').forEach(b=>b.classList.toggle('active',b===chartSide));let r=$('marketDetails').querySelector('[data-range].active')?.dataset.range||'1D';drawMarketProgress(currentMarket,r,chartSide.dataset.chartOutcome,true)}let r=e.target.closest('[data-remove]');if(r){slip.splice(Number(r.dataset.remove),1);renderSlip()}let c=e.target.closest('[data-close]');if(c)closeModal(c.dataset.close);let wm=e.target.closest('[data-wallet-mode]');if(wm)wallet(wm.dataset.walletMode)});
 if($('adminMarketSearch'))$('adminMarketSearch').addEventListener('input',renderAdminMarketRows);if($('clearAdminMarketSearch'))$('clearAdminMarketSearch').onclick=()=>{if($('adminMarketSearch'))$('adminMarketSearch').value='';renderAdminMarketRows();$('adminMarketSearch').focus()};
 $('overviewTabs').onclick=$('marketTabs').onclick=e=>{let b=e.target.closest('[data-cat]');if(!b)return;category=b.dataset.cat;let root=b.closest('.tabs');root.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-cat]').forEach(x=>{if(x.dataset.cat===category)x.classList.add('active');else x.classList.remove('active')});renderMarkets()};$('marketSearch').oninput=renderMarkets;
 $('floatingSlip').onclick=()=>{renderSlip();openModal('slipModal')};$('stakeInput').oninput=calcSlip;$('confirmSlip').onclick=()=>{let stake=Number($('stakeInput').value)||0;if(!slip.length)return toast('Add at least one selection.');syncLinkedMarketData();if(slip.some(x=>{let m=state.markets.find(m=>String(m.id)===String(x.id));return !m||String(m.status).toLowerCase()!=='open'}))return toast('A selected market is paused, closed, voided or deleted. Remove it before confirming.');if(stake<100)return toast('Minimum stake is ₦100.');if(stake>state.balance)return toast('Insufficient wallet balance.');let combinedOdds=slip.reduce((a,x)=>a*Number(x.odds),1),potential=stake*combinedOdds;state.balance-=stake;state.positions.push({id:'p'+Date.now(),question:slip.map(x=>x.question).join(' + '),outcome:slip.map(x=>x.outcome).join(' + '),selections:slip.map(x=>({...x,entryOdds:Number(x.odds),liveOdds:Number(x.odds)})),stake,price:combinedOdds,entryPrice:combinedOdds,combinedOdds,potential,status:'Open',date:now()});log('Prediction placed',`${slip.length} selection(s), stake ${money(stake)}`);state.notifications.unshift({id:Date.now(),text:'Your prediction has been placed successfully.',read:false,date:now()});slip=[];renderSlip();save();closeModal('slipModal');toast('Prediction placed.');};
@@ -1341,8 +1427,9 @@ $('resetElectionCountdown')?.addEventListener('click',()=>{
 $('today').textContent=new Date().toLocaleDateString('en-NG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});renderElectionCountdown();setInterval(()=>{if(document.hidden)return;const end=getElectionConfig().end;let t=$('electionTimer'),ot=$('overviewElectionTimer');if(t)t.innerHTML=countdownMarkup(end);if(ot)ot.innerHTML=countdownMarkup(end)},1000);
 // Smooth market ticker: update only affected DOM elements and persist without a full-page render.
 function updateMarketPriceElements(m){
+ const vals=m.trend||[m.yes],falling=vals.length>1&&Number(vals[vals.length-1])<Number(vals[vals.length-2]);
  document.querySelectorAll(`[data-market-price="${m.id}"]`).forEach(el=>{el.textContent=Number(el.dataset.marketSide==='No'?m.no:m.yes).toFixed(2)+'×';});
- document.querySelectorAll(`[data-market-spark="${m.id}"]`).forEach(el=>{el.setAttribute('points',sparkPoints(m));});
+ document.querySelectorAll(`[data-market-spark="${m.id}"]`).forEach(el=>{el.setAttribute('points',sparkPoints(m));el.style.stroke=falling?'#ef5555':'#20a66b';});
  const yesInput=document.querySelector(`[data-price="${m.id}"][data-side="yes"]`),noInput=document.querySelector(`[data-price="${m.id}"][data-side="no"]`);
  if(yesInput&&document.activeElement!==yesInput&&!m._manualPriceEditing)yesInput.value=Number(m.yes).toFixed(2);
  if(noInput&&document.activeElement!==noInput&&!m._manualPriceEditing)noInput.value=Number(m.no).toFixed(2);
@@ -1393,20 +1480,13 @@ setInterval(()=>{
  if(changed){
   // Persist market data only. Calling save() here triggers render() and causes page flicker.
   try{localStorage.setItem(key,JSON.stringify(state));}catch(err){console.warn('CampusX market history could not be persisted',err);}
-  if(slip.length){
-   slip.forEach(x=>{const market=state.markets.find(m=>String(m.id)===String(x.id));if(market)x.odds=String(x.outcome||'Yes').toLowerCase()==='no'?market.no:market.yes;});
-   const slipItems=$('slipItems');if(slipItems)slip.forEach((x,i)=>{const row=slipItems.children[i];const odds=row?.querySelector('.muted');if(odds)odds.textContent=`${x.outcome} · ${Number(x.odds).toFixed(2)}× ${x.status&&x.status!=='Open'?' · '+x.status:''}`;});
-  }
   if(currentMarket&&$('marketModal')?.classList.contains('show')){
    const m=state.markets.find(x=>String(x.id)===String(currentMarket.id));
-   if(m){currentMarket=m;const side=$('marketDetails').querySelector('[data-chart-outcome].active')?.dataset.chartOutcome||'Yes';const range=$('marketDetails').querySelector('[data-range].active')?.dataset.range||'1D';drawMarketProgress(m,range,side);}
+   if(m){currentMarket=m;const side=$('marketDetails').querySelector('[data-chart-outcome].active')?.dataset.chartOutcome||'Yes';const range=$('marketDetails').querySelector('[data-range].active')?.dataset.range||'1D';drawMarketProgress(m,range,side,true);}
   }
  }
- // Refresh every open position against the same latest market snapshot, on every tick.
- // This also updates cards when a market price rounds to the same displayed value.
- // Keep position cards and their chart/return figures in sync even when another page is active.
- renderPositionCards();
- // Recalculate the slip's combined odds, potential return and potential profit on every tick.
+ // Update portfolio cards and open charts in-place without rebuilding page DOM on every tick.
+ updatePositionCardsLive();
  if(slip.length){
   slip.forEach((x,i)=>{
    const market=state.markets.find(m=>String(m.id)===String(x.id));
@@ -1422,6 +1502,7 @@ setInterval(()=>{
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modalback.show').forEach(x=>x.classList.remove('show'))});document.querySelectorAll('.modalback').forEach(x=>x.addEventListener('click',e=>{if(e.target===x)closeModal(x.id)}));
 if(localStorage.getItem('campusx_theme')!=='dark')document.body.classList.add('light');syncThemeControls();render();
+const initialHashPage=location.hash.replace(/^#/,'').trim();if(initialHashPage&&$('page-'+initialHashPage))navigate(initialHashPage);
 
 // Weekly challenge administration and entry submission.
 $('adminChallengeSettingsForm').onsubmit=e=>{e.preventDefault();if(!isAdmin())return toast('Admin access required.');let fee=Number($('adminChallengeFee').value),prize=Number($('adminChallengePrize').value);if(!Number.isFinite(fee)||fee<0||!Number.isFinite(prize)||prize<0)return toast('Enter valid non-negative amounts.');state.challenge.entryFee=fee;state.challenge.prize=prize;log('Weekly challenge fee and prize updated',money(fee)+' entry · '+money(prize)+' prize');save();renderAdminChallenge();renderChallenge();toast('Weekly challenge fee and prize updated.')};
@@ -1774,8 +1855,8 @@ $('cxLocalAlertForm').addEventListener('submit',e=>{e.preventDefault();let marke
 ['cxCompareA','cxCompareB'].forEach(id=>$(id).addEventListener('change',renderCompare));$('cxGlobalSearch').addEventListener('input',e=>renderSearch(e.target.value));$('cxExportReport').addEventListener('click',exportReport);$('cxRunHealth').addEventListener('click',runHealth);$('cxTourStart').addEventListener('click',showTour);$('cxMarkNotifications').addEventListener('click',()=>{(state.notifications||[]).forEach(n=>n.read=true);try{localStorage.setItem(cx.key,JSON.stringify(state))}catch(e){}$('notifBadge')?.classList.remove('show');renderNotificationCentre();toastMsg('Notifications marked as read.');});$('cxBrowserNotifs').addEventListener('change',async e=>{if(!e.target.checked){data.browserNotifs=false;persist();return}if(!('Notification'in window)){e.target.checked=false;toastMsg('Browser notifications are not supported here.');return}let perm=Notification.permission;if(perm!=='granted')perm=await Notification.requestPermission();data.browserNotifs=perm==='granted';persist();e.target.checked=data.browserNotifs;toastMsg(data.browserNotifs?'Browser notifications enabled while CampusX is open.':'Notification permission was not granted.');});
 $('cxWidgetSettings').addEventListener('change',e=>{let k=e.target.dataset.cxWidgetToggle;if(!k)return;data.widgets[k]=e.target.checked;persist();applyWidgets()});$('cxResetWidgets').addEventListener('click',()=>{data.widgets=defaults().widgets;persist();renderWidgetSettings();toastMsg('Dashboard layout reset.');});
 $('cxSaveProfileExtras').addEventListener('click',()=>{data.profile.bio=$('cxProfileBioInput').value.trim();data.profile.visibility=$('cxProfileVisibility').value;persist();$('cxProfileBio').textContent=data.profile.bio||'Add a short profile description';toastMsg('Profile preferences saved on this device.');});$('cxAvatarUpload').addEventListener('change',e=>{let f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith('image/')){toastMsg('Choose an image file.');return}if(f.size>1200000){toastMsg('Choose an image under 1.2 MB.');e.target.value='';return}let r=new FileReader();r.onload=()=>{data.profile.avatar=String(r.result);persist();renderAll()};r.readAsDataURL(f)});
-// Enhance existing market cards whenever the original app paints them, without replacing its market renderer.
-const marketHost=$('allMarkets'),overviewHost=$('overviewMarkets');if(typeof MutationObserver!=='undefined'){let ob=new MutationObserver(()=>decorateMarketCards());[marketHost,overviewHost].filter(Boolean).forEach(x=>ob.observe(x,{childList:true,subtree:true}));}
+// Enhance existing market cards when the grid children change, without reacting to countdown ticks.
+const marketHost=$('allMarkets'),overviewHost=$('overviewMarkets');if(typeof MutationObserver!=='undefined'){let ob=new MutationObserver(()=>decorateMarketCards());[marketHost,overviewHost].filter(Boolean).forEach(x=>ob.observe(x,{childList:true}));}
 // Keep derived panels current when existing state is saved; do not call save() from this feature layer.
 // Refresh derived panels from the shared in-memory state; no backend calls or writes are made.
 // Global search keyboard shortcut; search stays inside this page and does not send data externally.
@@ -1824,9 +1905,9 @@ window.addEventListener('pageshow',()=>{let next=getData();data=next;renderAll()
 })();
 </script>
 
-<script src="campusx-markets.js"></script>
+<script src="campusx-markets.js?v=4"></script>
 <script src="campusx-config.js"></script>
 <script src="vendor/supabase-umd.js"></script>
-<script type="module" src="campusx-backend.js"></script>
+<script type="module" src="campusx-backend.js?v=4"></script>
 </body></html>
 

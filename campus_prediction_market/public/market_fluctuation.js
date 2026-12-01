@@ -39,10 +39,11 @@
     });
     if (changed) {
       saveOverrides(adminOverrides);
-      // Ensure UI reflects the overridden values
-      if (typeof window.renderMarkets === 'function') window.renderMarkets();
-      if (typeof window.updateMarketChart === 'function') window.updateMarketChart();
+      // Ensure UI reflects the overridden values without rebuilding existing grid DOM
       if (window.chartSeriesCache) window.chartSeriesCache = {};
+      if (typeof window.updateMarketCards === 'function' && document.querySelector('#marketGrid .market-card')) window.updateMarketCards();
+      else if (typeof window.renderMarkets === 'function') window.renderMarkets();
+      if (typeof window.updateMarketChart === 'function') window.updateMarketChart(false);
     }
   };
 

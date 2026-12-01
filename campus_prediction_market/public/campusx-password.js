@@ -13,8 +13,16 @@
     input.parentNode.insertBefore(wrap, input);
     wrap.appendChild(input);
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'cx-eye'; b.innerHTML = eyeOpen; b.setAttribute('aria-label', 'Show password');
-    b.onclick = () => { const show = input.type === 'password'; input.type = show ? 'text' : 'password'; b.innerHTML = show ? eyeOff : eyeOpen; b.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); };
+    b.type = 'button'; b.className = 'cx-eye'; b.innerHTML = eyeOpen; b.setAttribute('aria-label', 'Show password'); b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', e => {
+      e.preventDefault(); e.stopPropagation();
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      input.setAttribute('type', show ? 'text' : 'password');
+      b.innerHTML = show ? eyeOff : eyeOpen;
+      b.setAttribute('aria-pressed', String(show));
+      b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
     wrap.appendChild(b);
   };
   const form = document.getElementById('authForm');
