@@ -271,38 +271,18 @@ $('#authForm').onsubmit=async e=>{
       console.warn('Backend ready wait timeout or unavailable, using fallback', e);
     }
 
+    const hasBackend = !!(window.CAMPUSX_SUPABASE && api && typeof api.signIn === 'function');
     if(login){
-      if(api && typeof api.signIn === 'function'){
+      if(hasBackend){
         try {
           authenticatedUser = await api.signIn({email,password,remember});
         } catch(err) {
-          console.warn('Supabase signIn failed, checking local credentials:', err);
-          // If approved admin credentials match, grant instant access
-          if (ADMIN_EMAILS[email] && ADMIN_EMAILS[email] === password) {
-            const adminId = ADMIN_EMAILS[email];
-            authenticatedUser = {
-              id: 'admin-' + email.replace(/[^a-z0-9]/g, ''),
-              email,
-              name: email.split('@')[0],
-              role: 'ADMIN',
-              adminUserId: adminId,
-              adminVerified: true,
-              status: 'ACTIVE'
-            };
-          } else {
-            const accounts = getAccounts();
-            const match = accounts.find(a => String(a.email||'').trim().toLowerCase() === email);
-            if (match && (match.password === password || match.passwordHash === passwordDigest(password))) {
-              authenticatedUser = match;
-            } else {
-              if (/confirm your email/i.test(err?.message||'')) {
-                hide('authModal');
-                showEmailCheck(email,'login');
-                return;
-              }
-              throw err;
-            }
+          if (/confirm your email/i.test(err?.message||'')) {
+            hide('authModal');
+            showEmailCheck(email,'login');
+            return;
           }
+          throw err;
         }
       } else {
         if (ADMIN_EMAILS[email] && ADMIN_EMAILS[email] === password) {
@@ -327,36 +307,14 @@ $('#authForm').onsubmit=async e=>{
         }
       }
     } else {
-      if(api && typeof api.signUp === 'function'){
-        try {
-          const r = await api.signUp({name,email,password,remember});
-          if(r.needsConfirmation){
-            hide('authModal');
-            showEmailCheck(email,'signup');
-            return;
-          }
-          authenticatedUser = r.user;
-        } catch(err) {
-          console.warn('Supabase signUp failed, saving account locally:', err);
-          const accounts = getAccounts();
-          const existing = accounts.find(a => String(a.email||'').trim().toLowerCase() === email);
-          if (existing) throw new Error('An account with this email already exists. Switch to Sign in.');
-          const isAdmin = !!ADMIN_EMAILS[email];
-          authenticatedUser = {
-            id: 'user-' + Date.now(),
-            name,
-            email,
-            password,
-            passwordHash: passwordDigest(password),
-            role: isAdmin ? 'ADMIN' : 'TRADER',
-            adminUserId: isAdmin ? ADMIN_EMAILS[email] : null,
-            adminVerified: isAdmin,
-            status: 'ACTIVE',
-            createdAt: new Date().toISOString()
-          };
-          accounts.push(authenticatedUser);
-          saveAccounts(accounts);
+      if(hasBackend && typeof api.signUp === 'function'){
+        const r = await api.signUp({name,email,password,remember});
+        if(r.needsConfirmation){
+          hide('authModal');
+          showEmailCheck(email,'signup');
+          return;
         }
+        authenticatedUser = r.user;
       } else {
         const accounts = getAccounts();
         const existing = accounts.find(a => String(a.email||'').trim().toLowerCase() === email);

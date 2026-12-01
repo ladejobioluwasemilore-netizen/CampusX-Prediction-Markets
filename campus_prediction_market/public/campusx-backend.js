@@ -93,14 +93,34 @@ async function loadProfile(uid, authUser = null) {
   ]);
   let [{ data: p, error }, { data: r, error: rolesError }] = await fetchOnce();
   if (error || rolesError) fail(error || rolesError);
-  if (!p) {
+  for (let attempt = 0; attempt < 2 && !p; attempt++) {
     // Brief retry in case the auth.users -> profiles trigger is still committing for a brand-new OAuth account.
     await new Promise(resolve => setTimeout(resolve, 600));
-    ({ data: p, error } = await sb.from('profiles').select('*').eq('id', uid).maybeSingle());
-    if (error) fail(error);
+    ([{ data: p, error }, { data: r, error: rolesError }] = await fetchOnce());
+    if (error || rolesError) fail(error || rolesError);
   }
-  if (!p) throw new Error('Your account profile is missing. Ask the site owner to run account-access-repair.sql, then retry.');
+  if (!p) throw new Error('Your account profile is missing. Ask the site owner to run shared-markets-setup.sql or account-access-repair.sql, then retry.');
   return toUser(p, (r || []).map(x => x.role), authUser);
+}
+
+let resolvedMarketsMeta = null;
+async function resolveMarketsTable() {
+  if (resolvedMarketsMeta?.mode === 'json') return resolvedMarketsMeta;
+  const checkShared = await sb.from('shared_markets').select('id, data, deleted, updated_at').limit(1);
+  if (!checkShared.error) {
+    window.CampusXMarketsSchemaError = null;
+    resolvedMarketsMeta = { table: 'shared_markets', mode: 'json' };
+    return resolvedMarketsMeta;
+  }
+  const checkLegacyJson = await sb.from('markets').select('id, data, deleted, updated_at').limit(1);
+  if (!checkLegacyJson.error) {
+    window.CampusXMarketsSchemaError = null;
+    resolvedMarketsMeta = { table: 'markets', mode: 'json' };
+    return resolvedMarketsMeta;
+  }
+  window.CampusXMarketsSchemaError = 'Run the updated shared-markets-setup.sql in Supabase SQL Editor to enable cross-device market publishing and management.';
+  resolvedMarketsMeta = { table: 'markets', mode: 'relational' };
+  return resolvedMarketsMeta;
 }
 
 const pushed = new Map(); // market id -> last JSON known to be in the backend (null = deleted)
@@ -223,30 +243,66 @@ const api = sb ? {
   },
   // ---- Shared markets: one list in the backend that every account reads. ----
   async listMarkets() {
+    const meta = await resolveMarketsTable();
     const rows = [];
+    if (meta.mode === 'relational') {
+      const { data, error } = await sb.from('markets').select('id, question, category, description, yes_price, status, closes_at, resolution_criteria, result_source, outcome, created_at').order('created_at', { ascending: false });
+      if (error) fail(error);
+      return (data || []).map(r => {
+        const y = Number(r.yes_price) || 0.5;
+        return {
+          id: String(r.id),
+          deleted: false,
+          updated_at: r.created_at || new Date().toISOString(),
+          data: {
+            id: String(r.id),
+            question: r.question,
+            category: r.category,
+            desc: r.description || '',
+            yes: y,
+            no: Number((1 - y).toFixed(4)),
+            priceFormat: 'share',
+            status: r.status || 'OPEN',
+            close: r.closes_at,
+            criteria: r.resolution_criteria,
+            source: r.result_source,
+            finalOutcome: r.outcome || null,
+          },
+        };
+      });
+    }
     for (let offset = 0; ; offset += 1000) {
-      const { data, error } = await sb.from('markets').select('id, data, deleted, updated_at').order('id').range(offset, offset + 999);
+      const { data, error } = await sb.from(meta.table).select('id, data, deleted, updated_at').order('id').range(offset, offset + 999);
       if (error) fail(error);
       rows.push(...(data || []));
       if (!data || data.length < 1000) return rows;
     }
   },
   async saveMarket(market) {
+    const meta = await resolveMarketsTable();
+    if (meta.mode === 'relational') {
+      throw new Error('Cross-device market sync needs shared-markets-setup.sql run once in Supabase SQL Editor.');
+    }
     const data = window.CampusXMarkets.toDecimal(market);
-    const { error } = await sb.from('markets').upsert({ id: data.id, data, deleted: false, updated_at: new Date().toISOString() });
+    const { error } = await sb.from(meta.table).upsert({ id: data.id, data, deleted: false, updated_at: new Date().toISOString() });
     if (error) fail(error);
   },
   // Compare this editor's before/after state, never delete records absent from a stale browser.
   async pushMarkets(list, previous = []) {
+    const meta = await resolveMarketsTable();
+    if (meta.mode === 'relational') {
+      throw new Error('Cross-device market sync needs shared-markets-setup.sql run once in Supabase SQL Editor.');
+    }
     const rows = window.CampusXMarkets.changes(list, previous);
     if (!rows.length) return 0;
-    const { error } = await sb.from('markets').upsert(rows.map(r => ({ ...r, updated_at: new Date().toISOString() })));
+    const { error } = await sb.from(meta.table).upsert(rows.map(r => ({ ...r, updated_at: new Date().toISOString() })));
     if (error) fail(error);
     rows.forEach(r => pushed.set(r.id, r.deleted ? null : JSON.stringify(r.data)));
     return rows.length;
   },
   onMarketsChange(cb, ready) {
-    return sb.channel('campusx-markets').on('postgres_changes', { event: '*', schema: 'public', table: 'markets' }, payload => cb(payload.new)).subscribe(status => {
+    const table = resolvedMarketsMeta?.table || 'shared_markets';
+    return sb.channel('campusx-markets-' + table).on('postgres_changes', { event: '*', schema: 'public', table }, payload => cb(payload.new)).subscribe(status => {
       if (status === 'SUBSCRIBED') ready?.();
     });
   },
@@ -277,57 +333,90 @@ if (sb) {
   }
 
   let handledOAuthLogin = false;
-  const checkAccount = () => api.currentUser().then(async user => {
-    // Apply admin override for approved emails
-    user = applyApprovedAdmin(user);
-    document.getElementById('campusxAccountRetry')?.remove();
-
-    if (user && isOAuthReturn && !handledOAuthLogin) {
-      handledOAuthLogin = true;
-      sessionStorage.removeItem(OAUTH_PENDING_KEY);
-      try { await sb.rpc('record_login'); } catch {}
+  const waitForOAuthSession = async () => {
+    const { data: first } = await sb.auth.getSession();
+    if (first?.session) return first.session;
+    const code = new URLSearchParams(location.search).get('code');
+    if (code && typeof sb.auth.exchangeCodeForSession === 'function') {
+      try {
+        const { data } = await sb.auth.exchangeCodeForSession(code);
+        if (data?.session) return data.session;
+      } catch {}
     }
+    return new Promise(resolve => {
+      const timer = setTimeout(() => { sub?.unsubscribe?.(); resolve(null); }, 2500);
+      const { data: { subscription: sub } } = sb.auth.onAuthStateChange((_ev, session) => {
+        if (session) {
+          clearTimeout(timer);
+          sub?.unsubscribe?.();
+          resolve(session);
+        }
+      });
+    });
+  };
 
-    if (page.startsWith('dashboard')) {
-      if (!user) {
-        sessionStorage.removeItem(OAUTH_PENDING_KEY);
-        location.replace('index.html');
-        return;
+  const checkAccount = async () => {
+    try {
+      if (isOAuthReturn) {
+        await waitForOAuthSession();
       }
-      window.CampusXRefreshUser?.(user);
-      syncMarkets(user);
-    } else if (page.startsWith('admin')) {
-      window.CampusXAdminStart?.(user);
-      syncMarkets(user);
-    } else if (page.startsWith('reset-password')) {
-      // Password recovery page handles its own session.
-    } else if (user && (isOAuthReturn || !hadCache) && !location.hash.includes('type/recovery')) {
-      // OAuth/email confirmation: go to dashboard.
-      location.href = 'dashboard.html';
-    } else if (!user && hadCache) {
-      window.CampusXSignedOut?.();
+      let user = await api.currentUser();
+      // Apply admin override for approved emails
+      user = applyApprovedAdmin(user);
+      document.getElementById('campusxAccountRetry')?.remove();
+
+      if (user && isOAuthReturn && !handledOAuthLogin) {
+        handledOAuthLogin = true;
+        sessionStorage.removeItem(OAUTH_PENDING_KEY);
+        try { await sb.rpc('record_login'); } catch {}
+        // Re-fetch user after record_login in case admin role was just granted on first confirmed login
+        try { user = applyApprovedAdmin(await api.currentUser()); } catch {}
+        if (/[?&]code=/.test(location.search) || /access_token=/.test(location.hash)) {
+          try { history.replaceState(null, '', location.pathname); } catch {}
+        }
+      }
+
+      if (page.startsWith('dashboard')) {
+        if (!user) {
+          sessionStorage.removeItem(OAUTH_PENDING_KEY);
+          location.replace('index.html');
+          return;
+        }
+        window.CampusXRefreshUser?.(user);
+        syncMarkets(user);
+      } else if (page.startsWith('admin')) {
+        window.CampusXAdminStart?.(user);
+        syncMarkets(user);
+      } else if (page.startsWith('reset-password')) {
+        // Password recovery page handles its own session.
+      } else if (user && (isOAuthReturn || !hadCache) && !location.hash.includes('type/recovery')) {
+        // OAuth/email confirmation: go to dashboard.
+        location.href = 'dashboard.html';
+      } else if (!user && hadCache) {
+        window.CampusXSignedOut?.();
+      }
+    } catch (err) {
+      console.error('CampusX session check failed:', err);
+      sessionStorage.removeItem(OAUTH_PENDING_KEY);
+      window.CampusXBackendError?.(err);
+      if ((page.startsWith('dashboard') || page.startsWith('admin')) && !document.getElementById('campusxAccountRetry')) {
+        const notice = document.createElement('div');
+        notice.id = 'campusxAccountRetry';
+        notice.setAttribute('role', 'alert');
+        const text = document.createElement('p');
+        text.textContent = 'Could not verify your account: ' + (err?.message || 'Please check your connection.');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Retry account check';
+        button.onclick = async () => { button.disabled = true; await checkAccount(); button.disabled = false; };
+        const link = document.createElement('a');
+        link.href = 'index.html';
+        link.textContent = 'Back to sign in';
+        notice.append(text, button, link);
+        document.body.prepend(notice);
+      }
     }
-  }).catch(err => {
-    console.error('CampusX session check failed:', err);
-    sessionStorage.removeItem(OAUTH_PENDING_KEY);
-    window.CampusXBackendError?.(err);
-    if ((page.startsWith('dashboard') || page.startsWith('admin')) && !document.getElementById('campusxAccountRetry')) {
-      const notice = document.createElement('div');
-      notice.id = 'campusxAccountRetry';
-      notice.setAttribute('role', 'alert');
-      const text = document.createElement('p');
-      text.textContent = 'Could not verify your account: ' + (err?.message || 'Please check your connection.');
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = 'Retry account check';
-      button.onclick = async () => { button.disabled = true; await checkAccount(); button.disabled = false; };
-      const link = document.createElement('a');
-      link.href = 'index.html';
-      link.textContent = 'Back to sign in';
-      notice.append(text, button, link);
-      document.body.prepend(notice);
-    }
-  });
+  };
   if (!oauthError) checkAccount();
   sb.auth.onAuthStateChange(event => {
     if (event === 'PASSWORD_RECOVERY') window.CampusXPasswordRecovery?.();
@@ -358,17 +447,20 @@ async function syncMarkets(user) {
   const apply = window.CampusXApplyRemoteMarkets;
   if (!sb || !apply || !user) return;
   let pulling = false;
+  let channel = null;
   const pull = async () => {
-    if (pulling) return;
+    if (pulling || window.__cxMarketSaveInFlight > 0) return;
     pulling = true;
     try {
       const markets = await api.listMarkets();
+      if (window.__cxMarketSaveInFlight > 0) return;
       // Record price history for each market
       const historyKey = 'campusXMarketPriceHistory';
       const existing = (()=>{try{return JSON.parse(localStorage.getItem(historyKey)||'{}')}catch{return {}}})();
       markets.forEach(m=>{
-        const id = String(m.id||m.question);
-        const entry = {price: Number(m.yes??m.yes_price??.5), timestamp: Date.now()};
+        const row = m.data || m;
+        const id = String(m.id || row.question);
+        const entry = {price: Number(row.yes ?? row.yes_price ?? .5), timestamp: Date.now()};
         if (!existing[id]) existing[id]=[];
         existing[id].push(entry);
         if (existing[id].length>100) existing[id]=existing[id].slice(-100);
@@ -377,20 +469,17 @@ async function syncMarkets(user) {
       apply(markets, user, true);
       // Refresh UI after remote markets are applied
       if (typeof window.renderMarkets === 'function') window.renderMarkets();
-      if (typeof window.updateMarketChart === 'function') window.updateMarketChart();
-      // Invalidate cached chart series
-      if (window.chartSeriesCache) window.chartSeriesCache = {};
-      // Invalidate cached chart series and refresh any open market chart
       if (window.chartSeriesCache) window.chartSeriesCache = {};
       if (window.activeMarket) window.updateMarketChart?.();
     }
     catch (err) { console.error('CampusX markets sync failed:', err); window.CampusXBackendError?.(err); }
     finally { pulling = false; }
   };
-  const channel = api.onMarketsChange(() => pull(), pull);
   await pull();
+  window.CampusXPullMarkets = pull;
+  channel = api.onMarketsChange(() => pull(), pull);
   const timer = setInterval(pull, 4000);
   const visible = () => { if (document.visibilityState === 'visible') pull(); };
   document.addEventListener('visibilitychange', visible);
-  window.addEventListener('pagehide', () => { clearInterval(timer); sb.removeChannel(channel); document.removeEventListener('visibilitychange', visible); }, { once: true });
+  window.addEventListener('pagehide', () => { clearInterval(timer); if (channel) sb.removeChannel(channel); document.removeEventListener('visibilitychange', visible); }, { once: true });
 }

@@ -2,28 +2,32 @@
 -- Requires campusx-setup.sql (profiles, user_roles and is_admin) already installed.
 begin;
 
-create table if not exists public.markets (
+-- Dedicated JSON-backed shared markets table (avoids colliding with relational public.markets).
+create table if not exists public.shared_markets (
   id text primary key,
   data jsonb not null default '{}'::jsonb,
   deleted boolean not null default false,
   updated_at timestamptz not null default now()
 );
-grant select, insert, update on public.markets to authenticated;
-grant all on public.markets to service_role;
-alter table public.markets enable row level security;
+grant select, insert, update on public.shared_markets to authenticated;
+grant all on public.shared_markets to service_role;
+alter table public.shared_markets enable row level security;
 
-drop policy if exists campusx_markets_read on public.markets;
-create policy campusx_markets_read on public.markets for select to authenticated
+drop policy if exists campusx_shared_markets_read on public.shared_markets;
+create policy campusx_shared_markets_read on public.shared_markets for select to authenticated
 using (exists (select 1 from public.profiles where id = auth.uid() and status = 'ACTIVE'));
-drop policy if exists campusx_markets_insert on public.markets;
-create policy campusx_markets_insert on public.markets for insert to authenticated
+
+drop policy if exists campusx_shared_markets_insert on public.shared_markets;
+create policy campusx_shared_markets_insert on public.shared_markets for insert to authenticated
 with check (public.is_admin() and exists (select 1 from public.profiles where id = auth.uid() and status = 'ACTIVE'));
-drop policy if exists campusx_markets_update on public.markets;
-create policy campusx_markets_update on public.markets for update to authenticated
+
+drop policy if exists campusx_shared_markets_update on public.shared_markets;
+create policy campusx_shared_markets_update on public.shared_markets for update to authenticated
 using (public.is_admin() and exists (select 1 from public.profiles where id = auth.uid() and status = 'ACTIVE'))
 with check (public.is_admin() and exists (select 1 from public.profiles where id = auth.uid() and status = 'ACTIVE'));
 
--- Older account setup versions omitted these Data API grants.
+-- Ensure profiles, user_roles and admin_access_assignments grants & policies are intact.
+grant usage on schema public to authenticated;
 grant select on public.profiles, public.user_roles to authenticated;
 revoke update on public.profiles from authenticated;
 grant all on public.profiles, public.user_roles, public.admin_access_assignments to service_role;
@@ -33,10 +37,33 @@ alter table public.profiles add column if not exists department text;
 alter table public.profiles add column if not exists level text;
 grant update (full_name, phone, campus, department, level) on public.profiles to authenticated;
 
+drop policy if exists profiles_select_own_or_admin on public.profiles;
+create policy profiles_select_own_or_admin on public.profiles
+  for select to authenticated using (id = auth.uid() or public.is_admin());
+
+drop policy if exists user_roles_select_own_or_admin on public.user_roles;
+create policy user_roles_select_own_or_admin on public.user_roles
+  for select to authenticated using (user_id = auth.uid() or public.is_admin());
+
+-- Ensure all confirmed approved administrator emails hold the 'admin' role in user_roles.
+insert into public.user_roles (user_id, role)
+select u.id, 'admin'
+from auth.users u
+join public.admin_access_assignments a on lower(trim(a.email)) = lower(trim(u.email))
+where u.email_confirmed_at is not null
+on conflict do nothing;
+
+update public.profiles p
+set admin_user_id = a.admin_user_id
+from auth.users u
+join public.admin_access_assignments a on lower(trim(a.email)) = lower(trim(u.email))
+where p.id = u.id and u.email_confirmed_at is not null
+and p.admin_user_id is distinct from a.admin_user_id;
+
 do $$
 begin
-  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'markets') then
-    alter publication supabase_realtime add table public.markets;
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'shared_markets') then
+    alter publication supabase_realtime add table public.shared_markets;
   end if;
 end $$;
 commit;
