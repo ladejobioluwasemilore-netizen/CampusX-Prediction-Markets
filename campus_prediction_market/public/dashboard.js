@@ -70,27 +70,6 @@ function renderMarkets(){
   // Update live charts after market list changes
   if (typeof updateLiveCharts === 'function') updateLiveCharts();
 }
- const host=$('#allMarketGrid');if(!host)return;
- const q=($('#marketSearch')?.value||'').toLowerCase().trim();
- const list=marketList.filter(m=>{
-  const category=String(m.category||'').toLowerCase();
-  const election=category.includes('election');
-  const matchesCategory=activeMarketCategory==='All'||(activeMarketCategory==='Elections'?election:category===activeMarketCategory.toLowerCase());
-  return matchesCategory&&`${m.question} ${m.category} ${m.scope||''} ${m.position||''}`.toLowerCase().includes(q);
- });
- host.innerHTML=list.map(marketCard).join('')||`<div class="tracked-empty"><b>No ${activeMarketCategory==='All'?'':esc(activeMarketCategory.toLowerCase())+' '}markets yet</b>There are no markets in this category right now. Check another category or come back later.</div>`;
- if($('#marketResultLabel'))$('#marketResultLabel').textContent=activeMarketCategory==='All'?'Showing all categories':`Showing ${activeMarketCategory} markets`;
- if($('#marketResultCount'))$('#marketResultCount').textContent=`${list.length} MARKET${list.length===1?'':'S'}`;
- // Keep the overview preview populated independently from the full Markets page.
- // Exactly three cards are shown initially; the remaining catalogue is rendered only
- // in the expandable region and remains expanded across market re-renders.
- const preview=$('#overviewMarketGrid'),more=$('#overviewMoreMarkets'),expand=$('#toggleOverviewMarkets');
- const opened=expand?.getAttribute('aria-expanded')==='true';
- if(preview){preview.innerHTML=marketList.slice(0,3).map(marketCard).join('');preview.style.display='grid';}
- if(more){more.innerHTML=opened?marketList.slice(3).map(marketCard).join(''):'';more.hidden=!opened;more.style.display=opened?'grid':'none';}
- if(expand){expand.textContent=opened?'Show fewer markets ↑':`View all markets ↓ (${Math.max(0,marketList.length-3)} more)`;expand.disabled=marketList.length<=3;}
- $$('[data-slip-pick]').forEach(b=>b.onclick=()=>toggleSlipSelection(b.dataset.id,b.dataset.slipPick));
-}
 function getOutcomePrice(m,side){const yes=Math.min(.99,Math.max(.01,Number(m.yes??m.yes_price??.5))),no=Math.min(.99,Math.max(.01,Number(m.no??m.no_price??(1-yes))));return side==='YES'?yes:no}
 function toggleSlipSelection(id,side){const m=marketList.find(x=>String(x.id)===String(id));if(!m)return;if(m.status&&m.status!=='OPEN')return toast('Only open markets can be added to a slip.');const existing=slipSelections.findIndex(x=>String(x.marketId)===String(id));if(existing>=0){if(slipSelections[existing].side===side)slipSelections.splice(existing,1);else slipSelections[existing]={marketId:m.id,question:m.question,side,price:getOutcomePrice(m,side)};}else slipSelections.push({marketId:m.id,question:m.question,side,price:getOutcomePrice(m,side)});renderMarkets();renderSlip();}
 
@@ -316,5 +295,5 @@ function renderAdminActivity(){
 }
 
 fillUser();renderMarkets();setOverviewMarketsExpanded(false);if($('#overviewMarketGrid')&&marketList.length>=3){$('#overviewMarketGrid').innerHTML=marketList.slice(0,3).map(marketCard).join('');}renderSlip();renderMyMarkets();
-;applySelectedMarketsCollapse();const adminId=CAMPUSX_APPROVED_ADMINS[String(user?.email||'').trim().toLowerCase()];const isApprovedAdmin=!!adminId;if(isApprovedAdmin){user.role='ADMIN';user.adminUserId=adminId;user.adminVerified=true;sessionStorage.setItem('campusXSession',JSON.stringify(user));if(localStorage.getItem('campusXRememberedSession'))localStorage.setItem('campusXRememberedSession',JSON.stringify(user));const adminNav=$('#adminToolsNav');if(adminNav){adminNav.classList.remove('hidden');adminNav.style.display='inline-flex';adminNav.setAttribute('aria-hidden','false');}$('#adminToolsName').textContent=user.name||'Administrator';$('#adminToolsEmail').textContent=user.email||'';$('#adminToolsId').textContent='Admin ID: '+adminId+' · Verified administrator';$('#adminToolsInitial').textContent=(user.name||'A').charAt(0).toUpperCase();}renderAdminActivity();}renderBalance();renderElectionView('SUG');initElectionCountdown();updateLiveCharts();setInterval(updateLiveCharts,1050);
+;applySelectedMarketsCollapse();const adminId=CAMPUSX_APPROVED_ADMINS[String(user?.email||'').trim().toLowerCase()];const isApprovedAdmin=!!adminId;if(isApprovedAdmin){user.role='ADMIN';user.adminUserId=adminId;user.adminVerified=true;sessionStorage.setItem('campusXSession',JSON.stringify(user));if(localStorage.getItem('campusXRememberedSession'))localStorage.setItem('campusXRememberedSession',JSON.stringify(user));const adminNav=$('#adminToolsNav');if(adminNav){adminNav.classList.remove('hidden');adminNav.style.display='inline-flex';adminNav.setAttribute('aria-hidden','false');}$('#adminToolsName').textContent=user.name||'Administrator';$('#adminToolsEmail').textContent=user.email||'';$('#adminToolsId').textContent='Admin ID: '+adminId+' · Verified administrator';$('#adminToolsInitial').textContent=(user.name||'A').charAt(0).toUpperCase();}renderAdminActivity();renderBalance();renderElectionView('SUG');initElectionCountdown();updateLiveCharts();setInterval(updateLiveCharts,1050);
 const welcome=$('#welcomeScreen');if(welcome){sessionStorage.setItem('campusXWelcomeShown','1');setTimeout(()=>welcome.classList.add('hide'),650);setTimeout(()=>welcome.remove(),1100)}
