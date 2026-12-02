@@ -1,0 +1,105 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { pool } from '../db/pool.js';
+import { requireAuth } from '../middleware/auth.js';
+
+export const communityRouter = Router();
+
+communityRouter.get('/notifications', requireAuth, async (req, res) => {
+  const q = await pool.query(
+    `SELECT id, title, message, type, is_read, related_market_id, created_at
+     FROM public.notifications WHERE user_id = $1 ORDER BY created_at DESC LIMIT 50`,
+    [req.user!.id]
+  );
+  res.json({ notifications: q.rows });
+});
+
+communityRouter.patch('/notifications/:id/read', requireAuth, async (req, res) => {
+  await pool.query(
+    `UPDATE public.notifications SET is_read = true WHERE id = $1 AND user_id = $2`,
+    [req.params.id, req.user!.id]
+  );
+  res.json({ ok: true });
+});
+
+communityRouter.post('/notifications/read-all', requireAuth, async (req, res) => {
+  await pool.query(`UPDATE public.notifications SET is_read = true WHERE user_id = $1`, [req.user!.id]);
+  res.json({ ok: true });
+});
+
+communityRouter.get('/watchlist', requireAuth, async (req, res) => {
+  const q = await pool.query(
+    `SELECT w.market_id, m.title, m.category_slug, m.status, m.closes_at
+     FROM public.watchlists w
+     JOIN public.markets m ON m.id = w.market_id
+     WHERE w.user_id = $1 ORDER BY w.created_at DESC`,
+    [req.user!.id]
+  );
+  res.json({ watchlist: q.rows });
+});
+
+communityRouter.post('/watchlist/:marketId', requireAuth, async (req, res) => {
+  await pool.query(
+    `INSERT INTO public.watchlists (user_id, market_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+    [req.user!.id, req.params.marketId]
+  );
+  res.status(201).json({ ok: true });
+});
+
+communityRouter.delete('/watchlist/:marketId', requireAuth, async (req, res) => {
+  await pool.query(`DELETE FROM public.watchlists WHERE user_id = $1 AND market_id = $2`, [
+    req.user!.id,
+    req.params.marketId,
+  ]);
+  res.json({ ok: true });
+});
+
+communityRouter.get('/suggestions', requireAuth, async (req, res) => {
+  const q = await pool.query(
+    `SELECT id, title, description, category_slug, suggested_outcomes, event_date, status, admin_notes, created_at
+     FROM public.market_suggestions WHERE user_id = $1 ORDER BY created_at DESC`,
+    [req.user!.id]
+  );
+  res.json({ suggestions: q.rows });
+});
+
+communityRouter.post('/suggestions', requireAuth, async (req, res) => {
+  const schema = z.object({
+    title: z.string().trim().min(8).max(180),
+    description: z.string().trim().min(15).max(1500),
+    categorySlug: z.string().min(2).max(60),
+    suggestedOutcomes: z.array(z.string().min(1).max(60)).min(2).max(12).optional(),
+    eventDate: z.string().datetime().optional(),
+    additionalInfo: z.string().max(1000).optional(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid suggestion details', details: parsed.error.flatten() });
+    return;
+  }
+  const d = parsed.data;
+  const q = await pool.query(
+    `INSERT INTO public.market_suggestions
+      (user_id, title, description, category_slug, suggested_outcomes, event_date, additional_info, contact_email)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+     RETURNING id, status, created_at`,
+    [
+      req.user!.id,
+      d.title,
+      d.description,
+      d.categorySlug,
+      JSON.stringify(d.suggestedOutcomes ?? ['YES', 'NO']),
+      d.eventDate ?? null,
+      d.additionalInfo ?? null,
+      req.user!.email,
+    ]
+  );
+  res.status(201).json({ ok: true, suggestion: q.rows[0] });
+});
+
+communityRouter.get('/announcements', async (_req, res) => {
+  const q = await pool.query(
+    `SELECT id, title, body, priority, created_at FROM public.announcements WHERE is_published = true ORDER BY created_at DESC LIMIT 20`
+  );
+  res.json({ announcements: q.rows });
+});

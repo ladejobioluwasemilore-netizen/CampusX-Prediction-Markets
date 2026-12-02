@@ -1,3 +1,5 @@
+// CampusX 2.0 API base URL (empty string = same-origin Node/Express server; set full URL if frontend is hosted separately on Vercel)
+window.CAMPUSX_API_URL = window.CAMPUSX_API_URL || "";
 // CampusX Supabase settings (browser-public values only — never a service-role key).
 window.CAMPUSX_SUPABASE = {
   url: "https://curwpzacuhdxdptgucxz.supabase.co",

@@ -1,17 +1,346 @@
-(()=>{
-const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let user=null,users=[],markets=[];
-const panels=[...document.querySelectorAll('.admin-panel,.admin-profile-card,.admin-stats')];
-panels.forEach(p=>p.classList.add('hidden'));
-const ADMIN_ROLES={Jossy08:'CEO & Front-end Developer',Digimide00:'Senior Back-end Developer',Farid10:'Financial Expert',Awwa_1:'Product Manager',Honey13:'PR Manager',Yusuph24:'Sport Market Analyst'};
-const error=err=>{$('#adminError').innerHTML='<div class="admin-error">'+esc(err?.message||'Could not connect to your account.')+'</div>'};
-window.CampusXBackendError=error;
-async function refreshUsers(){try{const api=await window.CampusXBackendReady;users=await api.adminListUsers();renderUsers()}catch(err){error(err)}}
-function renderUsers(){const q=($('#userSearch')?.value||'').toLowerCase(),status=$('#statusFilter')?.value||'ALL';const filtered=users.filter(u=>(status==='ALL'||u.status===status)&&`${u.name} ${u.email} ${u.id}`.toLowerCase().includes(q));$('#statTotal').textContent=users.length;$('#statActive').textContent=users.filter(u=>u.status==='ACTIVE').length;$('#statSuspended').textContent=users.filter(u=>u.status==='SUSPENDED').length;$('#statAdmins').textContent=users.filter(u=>u.role==='ADMIN').length;$('#adminUserList').innerHTML=filtered.length?filtered.map(u=>`<article class="admin-user"><div class="admin-user-head"><div><h3>${esc(u.name)} <span class="admin-status ${u.status==='SUSPENDED'?'suspended':''}">${esc(u.status)}</span></h3><p>${esc(u.email)}</p><small>User ID: ${esc(u.id)} · Admin ID: ${esc(u.adminUserId||'—')} · Role: ${esc(u.role)} · Registered: ${u.createdAt?new Date(u.createdAt).toLocaleString('en-NG'):'—'}</small></div></div><div class="admin-user-buttons">${u.role!=='ADMIN'?`<button class="danger" data-status="${u.status==='ACTIVE'?'SUSPENDED':'ACTIVE'}" data-id="${esc(u.id)}">${u.status==='ACTIVE'?'Deactivate':'Reactivate'} account</button><button class="danger" data-delete="${esc(u.id)}">Delete account</button>`:''}</div></article>`).join(''):'<div class="admin-empty">No matching accounts found.</div>';$('#adminUserList').querySelectorAll('[data-status]').forEach(b=>b.onclick=async()=>{try{const api=await window.CampusXBackendReady;await api.adminSetStatus(b.dataset.id,b.dataset.status);await refreshUsers()}catch(err){error(err)}});$('#adminUserList').querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{const item=users.find(x=>x.id===b.dataset.delete);if(!item||item.role==='ADMIN'||!confirm(`Permanently delete ${item.name} (${item.email})? They can register again later.`))return;try{const api=await window.CampusXBackendReady;await api.adminDeleteUser(item.id);await refreshUsers()}catch(err){error(err)}})}
-async function persist(m){if(user?.role!=='ADMIN')throw new Error('Administrator access is required.');const api=await window.CampusXBackendReady;await api.saveMarket(m);const ix=markets.findIndex(x=>String(x.id)===String(m.id));if(ix>=0)markets[ix]=m;else markets.unshift(m);$('#adminError').innerHTML='';}
-function renderMarketAdmin(){const host=$('#adminMarketList'),q=(host.dataset.query||'').toLowerCase();host.innerHTML=`<input class="cx-price-search" id="cxMarketSearch" placeholder="Search markets by question or category…" value="${esc(q)}"><div id="cxMarketCards">${markets.filter(m=>`${m.question} ${m.category||''}`.toLowerCase().includes(q)).map(m=>`<form class="cx-market-admin-card admin-price-form" data-id="${esc(m.id)}"><div class="cx-market-admin-top"><div><h3>${esc(m.question)}</h3><small>${esc(m.category||'Campus life')} · Current YES ${Math.round(m.yes*100)}% / NO ${Math.round(m.no*100)}%</small></div><span class="cx-market-admin-status">${esc(m.status||'OPEN')}</span></div><div class="cx-market-odds-edit"><label class="yes">YES PRICE<input aria-label="YES price" name="yesPrice" type="number" min="0.01" max="0.99" step="0.01" value="${m.yes.toFixed(2)}" required></label><label class="no">NO PRICE<input aria-label="NO price" name="noPrice" type="number" min="0.01" max="0.99" step="0.01" value="${m.no.toFixed(2)}" required></label></div><div class="cx-market-admin-actions"><small>Independent outcome prices · ₦ per share</small><button type="submit">Save odds changes</button></div></form>`).join('')||'<div class="admin-empty">No markets match your search.</div>'}</div>`;$('#cxMarketSearch').oninput=e=>{host.dataset.query=e.target.value;renderMarketAdmin();const input=$('#cxMarketSearch');input?.focus();input?.setSelectionRange(input.value.length,input.value.length)};host.querySelectorAll('.admin-price-form').forEach(form=>form.onsubmit=async e=>{e.preventDefault();const yes=Number(form.elements.yesPrice.value),no=Number(form.elements.noPrice.value);if(!Number.isFinite(yes)||!Number.isFinite(no)||yes<=0||yes>=1||no<=0||no>=1)return error(new Error('Enter separate YES and NO prices between 0.01 and 0.99.'));if(window.CampusXMarkets?.hasArbitrage(yes,no,'share'))return error(new Error('YES + NO prices must total at least ₦1.00 to prevent arbitrage.'));const m=markets.find(x=>String(x.id)===form.dataset.id);if(!m)return;const button=form.querySelector('button');button.disabled=true;button.textContent='Saving…';try{await persist({...m,yes,no,yes_price:yes,no_price:no});renderMarketAdmin()}catch(err){error(err);button.disabled=false;button.textContent='Save odds changes'}})}
-$('#adminCreateMarket')?.addEventListener('submit',async e=>{e.preventDefault();const form=e.target,f=new FormData(form),closeDate=new Date(f.get('closesAt')),feedback=$('#marketCreateFeedback');if(!Number.isFinite(closeDate.getTime())||closeDate<=new Date()){feedback.textContent='Choose a future closing date and time.';return}const yes=Number(f.get('yesPrice')),no=Number(f.get('noPrice'));if(!Number.isFinite(yes)||!Number.isFinite(no)||yes<=0||yes>=1||no<=0||no>=1)return;if(window.CampusXMarkets?.hasArbitrage(yes,no,'share')){feedback.textContent='YES + NO prices must total at least ₦1.00 to prevent arbitrage.';return}const m={id:crypto.randomUUID(),priceFormat:'share',question:String(f.get('question')).trim(),category:String(f.get('category')).trim(),desc:String(f.get('description')||''),description:String(f.get('description')||''),yes,no,close:closeDate.toISOString(),closesAt:closeDate.toISOString(),criteria:String(f.get('criteria')).trim(),source:String(f.get('source')).trim(),status:'OPEN',createdAt:new Date().toISOString()};const button=form.querySelector('button[type=submit]');button.disabled=true;feedback.textContent='Publishing…';try{await persist(m);feedback.textContent='Market published to all accounts.';form.reset();renderMarketAdmin()}catch(err){feedback.textContent=err?.message||'Could not publish market.'}finally{button.disabled=false}});
-$('#userSearch')?.addEventListener('input',renderUsers);$('#statusFilter')?.addEventListener('change',renderUsers);$('#adminLogout')?.addEventListener('click',async()=>{try{const api=await window.CampusXBackendReady;await api.signOut();location.href='index.html'}catch(err){error(err)}});
-window.CampusXApplyRemoteMarkets=(rows,u,full)=>{if(u?.role!=='ADMIN')return;if(full)markets=[];rows.forEach(r=>{const i=markets.findIndex(m=>String(m.id)===String(r.id));if(r.deleted){if(i>=0)markets.splice(i,1)}else if(r.data?.question){const m=window.CampusXMarkets.toShare({...r.data,id:r.id});if(i>=0)markets[i]=m;else markets.push(m)}});const editing=document.activeElement?.closest('.admin-price-form');if(!editing)renderMarketAdmin()};
-window.CampusXAdminStart=u=>{if(!u||u.role!=='ADMIN'){error(new Error('Administrator access is required. Sign in with an approved administrator account.'));panels.forEach(p=>p.classList.add('hidden'));return}user=u;panels.forEach(p=>p.classList.remove('hidden'));$('#adminError').innerHTML='';$('#adminProfileName').textContent=u.name;$('#adminProfileEmail').textContent=u.email;$('#adminProfileAvatar').textContent=(u.name||'A').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();$('#adminProfileId').textContent='Admin ID: '+(u.adminUserId||'—');$('#adminProfileRole').textContent=ADMIN_ROLES[u.adminUserId]||'Administrator';refreshUsers()};
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) =>
+    String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  let user = null;
+  let users = [];
+  let markets = [];
+  let roles = [];
+
+  const panels = [...document.querySelectorAll('.admin-panel,.admin-profile-card,.admin-stats')];
+  panels.forEach((p) => p.classList.add('hidden'));
+
+  const error = (err) => {
+    $('#adminError').innerHTML = `<div class="admin-error">${esc(err?.message || 'Could not connect to CampusX 2.0 API.')}</div>`;
+  };
+  window.CampusXBackendError = error;
+
+  async function refreshAll() {
+    try {
+      const [uRes, mRes] = await Promise.all([
+        window.CampusXApi.adminListUsers().catch(() => ({ users: [] })),
+        window.CampusXApi.listMarkets(),
+      ]);
+      users = uRes.users || [];
+      markets = mRes.markets || [];
+      renderUsers();
+      renderMarketAdmin();
+      if (user?.isSuperAdmin || user?.permissions?.includes('MANAGE_ADMINS')) {
+        await refreshRoles();
+      }
+      $('#adminError').innerHTML = '';
+    } catch (err) {
+      error(err);
+    }
+  }
+
+  async function refreshRoles() {
+    try {
+      const res = await window.CampusXApi.adminListRoles();
+      roles = res.adminRoles || [];
+      renderSuperAdminPanel();
+    } catch {}
+  }
+
+  function renderSuperAdminPanel() {
+    let host = $('#superAdminRolePanel');
+    if (!host) {
+      host = document.createElement('section');
+      host.id = 'superAdminRolePanel';
+      host.className = 'admin-panel';
+      const anchor = $('#admin-tools-account-management');
+      anchor?.parentNode?.insertBefore(host, anchor);
+    }
+    host.innerHTML = `
+      <div class="cx-admin-section-head">
+        <div>
+          <span class="cx-admin-kicker">SUPER ADMIN RBAC</span>
+          <h2>Administrator Role Assignment</h2>
+          <p>Assign or revoke least-privilege administrator roles by verified account email.</p>
+        </div>
+      </div>
+      <form id="assignAdminRoleForm" class="cx-market-form" style="margin-bottom:18px">
+        <label class="cx-field"><span>Verified User Email</span><input name="email" type="email" required placeholder="user@example.com"></label>
+        <label class="cx-field"><span>Role</span>
+          <select name="roleCode" required>
+            <option value="CEO">CEO</option>
+            <option value="BACKEND_DEV">Senior Back-end Developer</option>
+            <option value="FINANCIAL_EXPERT">Financial Expert</option>
+            <option value="PRODUCT_MANAGER">Product Manager</option>
+            <option value="PR_MANAGER">PR Manager</option>
+            <option value="SPORTS_ANALYST">Sports Market Analyst</option>
+            ${user?.isSuperAdmin ? '<option value="SUPER_ADMIN">Super Administrator</option>' : ''}
+          </select>
+        </label>
+        <label class="cx-field cx-field-wide"><span>Role Title</span><input name="roleTitle" required placeholder="e.g. Financial Expert"></label>
+        <div class="cx-form-foot cx-field-wide"><small>Every assignment is recorded in immutable audit_logs.</small><button class="btn btn-primary" type="submit">Assign Admin Role</button></div>
+      </form>
+      <div id="adminRolesTable">
+        ${roles
+          .map(
+            (r) => `<article class="admin-user"><div class="admin-user-head"><div>
+              <h3>${esc(r.full_name)} <span class="admin-status ${r.status === 'REVOKED' ? 'suspended' : ''}">${esc(r.status)}</span></h3>
+              <p>${esc(r.email)} · ${esc(r.role_code)} (${esc(r.role_title)})</p>
+              <small>Permissions: ${esc((r.permissions || []).join(', '))}</small>
+            </div></div>
+            ${r.status === 'ACTIVE' ? `<div class="admin-user-buttons"><button class="danger" data-revoke-uid="${esc(r.user_id)}" data-revoke-role="${esc(r.role_code)}">Revoke role</button></div>` : ''}
+            </article>`
+          )
+          .join('') || '<div class="admin-empty">No admin roles assigned yet.</div>'}
+      </div>
+    `;
+
+    $('#assignAdminRoleForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      try {
+        await window.CampusXApi.adminAssignRole({
+          email: String(f.get('email')).trim(),
+          roleCode: String(f.get('roleCode')),
+          roleTitle: String(f.get('roleTitle')).trim(),
+        });
+        await refreshRoles();
+      } catch (err) {
+        error(err);
+      }
+    });
+
+    host.querySelectorAll('[data-revoke-uid]').forEach((btn) => {
+      btn.onclick = async () => {
+        try {
+          await window.CampusXApi.adminRevokeRole({
+            userId: btn.dataset.revokeUid,
+            roleCode: btn.dataset.revokeRole,
+          });
+          await refreshRoles();
+        } catch (err) {
+          error(err);
+        }
+      };
+    });
+  }
+
+  function renderUsers() {
+    const q = ($('#userSearch')?.value || '').toLowerCase();
+    const status = $('#statusFilter')?.value || 'ALL';
+    const filtered = users.filter(
+      (u) =>
+        (status === 'ALL' || u.status === status) &&
+        `${u.full_name || ''} ${u.email || ''} ${u.id}`.toLowerCase().includes(q)
+    );
+    $('#statTotal').textContent = users.length;
+    $('#statActive').textContent = users.filter((u) => u.status === 'ACTIVE').length;
+    $('#statSuspended').textContent = users.filter((u) => u.status === 'SUSPENDED').length;
+    $('#statAdmins').textContent = users.filter((u) => (u.admin_roles || []).length > 0).length;
+
+    $('#adminUserList').innerHTML = filtered.length
+      ? filtered
+          .map(
+            (u) => `<article class="admin-user"><div class="admin-user-head"><div>
+              <h3>${esc(u.full_name)} <span class="admin-status ${u.status === 'SUSPENDED' ? 'suspended' : ''}">${esc(u.status)}</span></h3>
+              <p>${esc(u.email)}</p>
+              <small>ID: ${esc(u.id)} · Roles: ${esc((u.admin_roles || []).join(', ') || 'TRADER')} · Balance: ₦${(Number(u.available_kobo || 0) / 100).toFixed(2)}</small>
+            </div></div>
+            <div class="admin-user-buttons">
+              <button class="danger" data-status="${u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'}" data-id="${esc(u.id)}">
+                ${u.status === 'ACTIVE' ? 'Suspend' : 'Reactivate'} account
+              </button>
+            </div></article>`
+          )
+          .join('')
+      : '<div class="admin-empty">No matching accounts found.</div>';
+
+    $('#adminUserList')
+      .querySelectorAll('[data-status]')
+      .forEach(
+        (b) =>
+          (b.onclick = async () => {
+            try {
+              await window.CampusXApi.adminUpdateUserStatus(b.dataset.id, b.dataset.status, 'Admin action');
+              await refreshAll();
+            } catch (err) {
+              error(err);
+            }
+          })
+      );
+  }
+
+  function renderMarketAdmin() {
+    const host = $('#adminMarketList');
+    const q = (host.dataset.query || '').toLowerCase();
+    const filtered = markets.filter((m) => `${m.title} ${m.category_slug || ''}`.toLowerCase().includes(q));
+    host.innerHTML = `<input class="cx-price-search" id="cxMarketSearch" placeholder="Search markets by question or category…" value="${esc(q)}"><div id="cxMarketCards">${
+      filtered
+        .map((m) => {
+          const outcomes = m.outcomes || [];
+          const yes = outcomes.find((o) => o.code === 'YES') || outcomes[0];
+          const no = outcomes.find((o) => o.code === 'NO') || outcomes[1];
+          return `<article class="cx-market-admin-card" data-id="${esc(m.id)}">
+            <div class="cx-market-admin-top">
+              <div>
+                <h3>${esc(m.title)}</h3>
+                <small>${esc(m.category_slug)} · LMSR b=${esc(m.liquidity_b)} · YES ${yes ? Math.round(yes.probability * 100) : 50}% / NO ${no ? Math.round(no.probability * 100) : 50}%</small>
+              </div>
+              <span class="cx-market-admin-status">${esc(m.status)}</span>
+            </div>
+            <div class="admin-user-buttons" style="margin-top:12px">
+              ${m.status === 'OPEN' ? `<button type="button" data-mstatus="SUSPENDED" data-mid="${esc(m.id)}">Pause Trading</button>` : ''}
+              ${m.status === 'SUSPENDED' ? `<button type="button" data-mstatus="OPEN" data-mid="${esc(m.id)}">Resume Trading</button>` : ''}
+              ${yes ? `<button type="button" data-propose="${esc(m.id)}" data-oid="${esc(yes.id)}">Propose YES Win</button>` : ''}
+              ${no ? `<button type="button" data-propose="${esc(m.id)}" data-oid="${esc(no.id)}">Propose NO Win</button>` : ''}
+              <button type="button" class="danger" data-void="${esc(m.id)}">Propose Void/Refund</button>
+              <button type="button" data-settle="${esc(m.id)}">Approve &amp; Settle (Checker)</button>
+            </div>
+          </article>`;
+        })
+        .join('') || '<div class="admin-empty">No markets match your search.</div>'
+    }</div>`;
+
+    $('#cxMarketSearch').oninput = (e) => {
+      host.dataset.query = e.target.value;
+      renderMarketAdmin();
+      const input = $('#cxMarketSearch');
+      input?.focus();
+    };
+
+    host.querySelectorAll('[data-mstatus]').forEach((b) => {
+      b.onclick = async () => {
+        try {
+          await window.CampusXApi.adminUpdateMarketStatus(b.dataset.mid, b.dataset.mstatus, 'Admin control');
+          await refreshAll();
+        } catch (err) {
+          error(err);
+        }
+      };
+    });
+
+    host.querySelectorAll('[data-propose]').forEach((b) => {
+      b.onclick = async () => {
+        const notes = prompt('Enter official resolution evidence notes (min 10 chars):');
+        if (!notes || notes.length < 10) return;
+        try {
+          await window.CampusXApi.adminProposeResolution(b.dataset.propose, {
+            action: 'RESOLVE',
+            winningOutcomeId: b.dataset.oid,
+            evidenceNotes: notes,
+          });
+          await refreshAll();
+        } catch (err) {
+          error(err);
+        }
+      };
+    });
+
+    host.querySelectorAll('[data-void]').forEach((b) => {
+      b.onclick = async () => {
+        const notes = prompt('Enter reason for voiding and refunding this market:');
+        if (!notes || notes.length < 10) return;
+        try {
+          await window.CampusXApi.adminProposeResolution(b.dataset.void, {
+            action: 'CANCEL_VOID',
+            evidenceNotes: notes,
+          });
+          await refreshAll();
+        } catch (err) {
+          error(err);
+        }
+      };
+    });
+
+    host.querySelectorAll('[data-settle]').forEach((b) => {
+      b.onclick = async () => {
+        try {
+          const res = await window.CampusXApi.adminApproveSettlement(b.dataset.settle);
+          alert(`Settled ${res.settlement.settledPositions} positions.`);
+          await refreshAll();
+        } catch (err) {
+          error(err);
+        }
+      };
+    });
+  }
+
+  $('#adminCreateMarket')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const f = new FormData(form);
+    const closeDate = new Date(f.get('closesAt'));
+    const feedback = $('#marketCreateFeedback');
+    if (!Number.isFinite(closeDate.getTime()) || closeDate <= new Date()) {
+      feedback.textContent = 'Choose a future closing date and time.';
+      return;
+    }
+    const yes = Number(f.get('yesPrice'));
+    const no = Number(f.get('noPrice'));
+    if (Math.abs(yes + no - 1) > 0.01) {
+      feedback.textContent = 'LMSR opening probabilities (YES + NO) must sum to 1.00.';
+      return;
+    }
+
+    const button = form.querySelector('button[type=submit]');
+    button.disabled = true;
+    feedback.textContent = 'Publishing LMSR market…';
+    try {
+      await window.CampusXApi.adminCreateMarket({
+        title: String(f.get('question')).trim(),
+        categorySlug: String(f.get('category')).trim().toLowerCase().replace(/\s+/g, '-'),
+        description: String(f.get('description') || ''),
+        marketType: 'BINARY',
+        liquidityB: 150,
+        feeBps: 200,
+        closesAt: closeDate.toISOString(),
+        resolutionCriteria: String(f.get('criteria')).trim(),
+        resolutionSource: String(f.get('source')).trim(),
+        outcomes: [
+          { code: 'YES', label: 'YES', initialProbability: yes },
+          { code: 'NO', label: 'NO', initialProbability: no },
+        ],
+      });
+      feedback.textContent = 'LMSR market published to Supabase.';
+      form.reset();
+      await refreshAll();
+    } catch (err) {
+      feedback.textContent = err?.message || 'Could not publish market.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $('#userSearch')?.addEventListener('input', renderUsers);
+  $('#statusFilter')?.addEventListener('change', renderUsers);
+  $('#adminLogout')?.addEventListener('click', async () => {
+    try {
+      const api = await window.CampusXBackendReady;
+      await api.signOut();
+      location.href = 'index.html';
+    } catch (err) {
+      error(err);
+    }
+  });
+
+  async function initAdminFromApi() {
+    try {
+      const { user: me } = await window.CampusXApi.getMe();
+      if (!me?.isAdmin) {
+        error(new Error('Administrator access is required.'));
+        panels.forEach((p) => p.classList.add('hidden'));
+        return;
+      }
+      user = me;
+      panels.forEach((p) => p.classList.remove('hidden'));
+      $('#adminProfileName').textContent = me.full_name || me.email;
+      $('#adminProfileEmail').textContent = me.email;
+      $('#adminProfileAvatar').textContent = (me.full_name || 'A').trim().slice(0, 2).toUpperCase();
+      $('#adminProfileId').textContent = `Roles: ${(me.roles || []).join(', ')}`;
+      $('#adminProfileRole').textContent = me.isSuperAdmin ? 'Super Administrator' : (me.roles?.[0] || 'Administrator');
+      await refreshAll();
+    } catch (err) {
+      error(err);
+    }
+  }
+
+  window.CampusXAdminStart = () => initAdminFromApi();
+  if (document.readyState !== 'loading') initAdminFromApi();
+  else document.addEventListener('DOMContentLoaded', initAdminFromApi, { once: true });
 })();

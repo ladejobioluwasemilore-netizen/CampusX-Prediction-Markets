@@ -16,7 +16,8 @@ const seedMarkets=[
 ...literaryMarkets,...mrFunaabMarkets
 ];
 
-let markets=(()=>{try{const saved=JSON.parse(localStorage.getItem('campusXMarkets')||'null');if(Array.isArray(saved)&&saved.length)return saved}catch{}return [...seedMarkets]})();
+let markets=[...seedMarkets];
+if(window.CampusXApi){window.CampusXApi.listMarkets().then(res=>{if(Array.isArray(res?.markets)&&res.markets.length){markets=res.markets.map(m=>{const yesO=(m.outcomes||[]).find(o=>o.code==='YES')||m.outcomes?.[0];const noO=(m.outcomes||[]).find(o=>o.code==='NO')||m.outcomes?.[1];return{id:m.id,category:m.category_slug,question:m.title,desc:m.description,yes:Number(yesO?.price??0.5),no:Number(noO?.price??0.5),close:m.closes_at,criteria:m.resolution_criteria,source:m.resolution_source,status:m.status,outcomes:m.outcomes};});window.__campusxLiveMarkets=res.markets;ensureMarketsExist();renderMarkets();updateMarketCards();}}).catch(()=>{});}
 let marketSlip=[];
 let activeMarket=null;
 let outcome='YES';
@@ -143,7 +144,7 @@ function ensureSlipUI(){
 function renderSlip(){ensureSlipUI();const count=marketSlip.length;if($('#cxSlipCount'))$('#cxSlipCount').textContent=`${count} selection${count===1?'':'s'}`;const float=$('#cxSlipFloat');if(float)float.classList.toggle('visible',count>0);const items=$('#cxSlipItems');if(items)items.innerHTML=marketSlip.map((x,i)=>`<article class="cx-slip-item"><b>${esc(x.question)}</b><small>${esc(x.side)} · ₦${Number(x.price).toFixed(2)}</small><button type="button" data-slip-remove="${i}">Remove</button></article>`).join('')||'<p class="cx-slip-empty">No markets selected yet.</p>';$$('[data-slip-remove]').forEach(b=>b.onclick=()=>{marketSlip.splice(Number(b.dataset.slipRemove),1);updateMarketCards();renderSlip()});}
 function openSlip(){ensureSlipUI();renderSlip();show('cxSlipModal')}
 
-if($('#confirmTrade'))$('#confirmTrade').onclick=()=>{if(!activeMarket)return;const price=outcome==='YES'?Number(activeMarket.yes):Number(activeMarket.no??(1-Number(activeMarket.yes)));const idx=marketSlip.findIndex(x=>String(x.marketId)===String(activeMarket.id));const item={marketId:activeMarket.id,question:activeMarket.question,category:activeMarket.category,side:outcome,price};if(idx>=0)marketSlip[idx]=item;else marketSlip.push(item);hide('tradeModal');updateMarketCards();renderSlip();toast('Market added to your selection slip.')};
+if($('#confirmTrade'))$('#confirmTrade').onclick=async()=>{if(!activeMarket)return;const amount=Math.max(100,Number($('#tradeAmount')?.value)||1000);if(window.CampusXLiveBridge&&window.__campusxLiveMarkets?.some(x=>String(x.id)===String(activeMarket.id))){try{await window.CampusXLiveBridge.executeSlipViaApi([{marketId:activeMarket.id,question:activeMarket.question,side:outcome,price:outcome==='YES'?Number(activeMarket.yes):Number(activeMarket.no)}],amount);hide('tradeModal');toast('Trade executed on CampusX 2.0 server.');return}catch(err){toast(err?.message||'Please sign in to place a trade.');return}}const price=outcome==='YES'?Number(activeMarket.yes):Number(activeMarket.no??(1-Number(activeMarket.yes)));const idx=marketSlip.findIndex(x=>String(x.marketId)===String(activeMarket.id));const item={marketId:activeMarket.id,question:activeMarket.question,category:activeMarket.category,side:outcome,price};if(idx>=0)marketSlip[idx]=item;else marketSlip.push(item);hide('tradeModal');updateMarketCards();renderSlip();toast('Market added to your selection slip.')};
 
 $$('[data-cat]').forEach(b=>b.onclick=()=>{filter=b.dataset.cat;$$('[data-cat]').forEach(x=>x.classList.toggle('selected',x===b));renderMarkets()});
 if($('#marketSearch'))$('#marketSearch').oninput=()=>renderMarkets();
