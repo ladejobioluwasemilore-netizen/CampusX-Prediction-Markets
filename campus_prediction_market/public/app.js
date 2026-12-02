@@ -151,3 +151,30 @@ if($('#marketSearch'))$('#marketSearch').oninput=()=>renderMarkets();
 
 renderMarkets();renderLiteraryNight();updateMarketCards();renderSlip();
 window.openDetails=openDetails;window.openTrade=openTrade;window.renderMarkets=renderMarkets;
+
+// Restored landing page navigation, auth modal, and Supabase session hooks
+function authTab(t='login'){
+  $$('[data-auth]').forEach(b=>b.classList.toggle('selected',b.dataset.auth===t));
+  if($('#loginForm'))$('#loginForm').classList.toggle('hidden',t!=='login');
+  if($('#signupForm'))$('#signupForm').classList.toggle('hidden',t!=='signup');
+}
+function openAuth(t='signup'){authTab(t);show('authModal')}
+$$('[data-auth]').forEach(b=>b.onclick=()=>authTab(b.dataset.auth));
+if($('#authBtn'))$('#authBtn').onclick=()=>openAuth('login');
+if($('#heroHow'))$('#heroHow').onclick=()=>document.querySelector('#how')?.scrollIntoView({behavior:'smooth'});
+if($('#heroEnter'))$('#heroEnter').onclick=()=>{if(user)location.href='dashboard.html';else openAuth('signup')};
+if($('#mobileToggle'))$('#mobileToggle').onclick=()=>$('#nav')?.classList.toggle('open');
+$$('#nav a').forEach(a=>a.onclick=()=>$('#nav')?.classList.remove('open'));
+if($('#accountChip'))$('#accountChip').onclick=()=>{location.href=user?.role==='ADMIN'?'admin.html':'dashboard.html'};
+
+function applySignedInUI(u){
+  user=u;
+  $('#authBtn')?.classList.add('hidden');
+  $('#accountChip')?.classList.remove('hidden');
+  if($('#accountName'))$('#accountName').textContent=(u?.name||u?.email||'User').split(' ')[0];
+  if($('#accountInitial'))$('#accountInitial').textContent=(u?.name||u?.email||'U')[0].toUpperCase();
+}
+window.CampusXSignedIn=u=>{applySignedInUI(u);hide('authModal');};
+window.CampusXSignedOut=()=>{user=null;$('#authBtn')?.classList.remove('hidden');$('#accountChip')?.classList.add('hidden');};
+if($('#logoutBtn'))$('#logoutBtn').onclick=async e=>{e.stopPropagation();try{const api=await window.CampusXBackendReady;await api.signOut();}catch{}window.CampusXSignedOut();toast('Signed out.');};
+window.CampusXApi?.getMe?.().then(r=>{if(r?.user)applySignedInUI({id:r.user.id,name:r.user.full_name,email:r.user.email,role:r.user.isAdmin?'ADMIN':'TRADER'});}).catch(()=>{});
