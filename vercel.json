@@ -1,5 +1,8 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
-  "outputDirectory": "campus_prediction_market/public"
+  "rewrites": [
+    { "source": "/", "destination": "/campus_prediction_market/public/index.html" },
+    { "source": "/((?!campus_prediction_market/public/).*)", "destination": "/campus_prediction_market/public/$1" }
+  ]
 }
