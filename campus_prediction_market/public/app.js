@@ -152,11 +152,18 @@ if($('#marketSearch'))$('#marketSearch').oninput=()=>renderMarkets();
 renderMarkets();renderLiteraryNight();updateMarketCards();renderSlip();
 window.openDetails=openDetails;window.openTrade=openTrade;window.renderMarkets=renderMarkets;
 
-// Restored landing page navigation, auth modal, and Supabase session hooks
+// Restored landing page navigation, auth modal, Google OAuth, and Supabase session hooks
 function authTab(t='login'){
+  const login=t==='login';
   $$('[data-auth]').forEach(b=>b.classList.toggle('selected',b.dataset.auth===t));
-  if($('#loginForm'))$('#loginForm').classList.toggle('hidden',t!=='login');
-  if($('#signupForm'))$('#signupForm').classList.toggle('hidden',t!=='signup');
+  if($('#signupFields'))$('#signupFields').classList.toggle('hidden',login);
+  const nameInput=$('#authForm [name=name]');if(nameInput)nameInput.required=!login;
+  if($('#authTitle'))$('#authTitle').textContent=login?'Sign in to CampusX':'Create your account';
+  if($('#authText'))$('#authText').textContent=login?'Sign in to continue to your CampusX dashboard.':'Join CampusX and explore campus markets.';
+  if($('#authSubmit'))$('#authSubmit').textContent=login?'Sign in':'Create account';
+  if($('#forgotPasswordBtn'))$('#forgotPasswordBtn').classList.toggle('hidden',!login);
+  const pass=$('#authForm [name=password]');
+  if(pass){pass.autocomplete=login?'current-password':'new-password';pass.minLength=login?1:6;pass.placeholder=login?'Enter your password':'At least 6 characters';}
 }
 function openAuth(t='signup'){authTab(t);show('authModal')}
 $$('[data-auth]').forEach(b=>b.onclick=()=>authTab(b.dataset.auth));
@@ -166,6 +173,68 @@ if($('#heroEnter'))$('#heroEnter').onclick=()=>{if(user)location.href='dashboard
 if($('#mobileToggle'))$('#mobileToggle').onclick=()=>$('#nav')?.classList.toggle('open');
 $$('#nav a').forEach(a=>a.onclick=()=>$('#nav')?.classList.remove('open'));
 if($('#accountChip'))$('#accountChip').onclick=()=>{location.href=user?.role==='ADMIN'?'admin.html':'dashboard.html'};
+
+function setupGoogleSignIn(){
+  const host=$('#googleSignInButton');if(!host)return;
+  host.innerHTML='<button type="button" class="google-fallback-btn" id="googleFallbackBtn"><svg class="google-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.73 7.18l7.64 5.93c4.46-4.12 7.13-10.2 7.13-17.58Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.54 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.87l-7.64-5.93c-2.13 1.43-4.86 2.28-8.26 2.28-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg><span>Continue with Google</span></button>';
+  const resetBtn=()=>{const btn=$('#googleFallbackBtn');if(!btn)return;btn.disabled=false;const span=btn.querySelector('span');if(span)span.textContent='Continue with Google'};
+  window.addEventListener('pageshow',resetBtn);
+  $('#googleFallbackBtn').onclick=async()=>{
+    const btn=$('#googleFallbackBtn'),span=btn.querySelector('span');
+    btn.disabled=true;if(span)span.textContent='Connecting to Google…';
+    try{
+      const api=await Promise.race([window.CampusXBackendReady,new Promise((_,rej)=>setTimeout(()=>rej(new Error('Account service took too long to respond. Please refresh and try again.')),6000))]);
+      if(!api||typeof api.signInWithGoogle!=='function')throw new Error('Google sign-in is unavailable right now.');
+      await api.signInWithGoogle();
+    }catch(err){
+      toast(err?.message||'Google sign-in failed.');
+      resetBtn();
+    }
+  };
+}
+setupGoogleSignIn();
+
+if($('#authForm'))$('#authForm').onsubmit=async e=>{
+  e.preventDefault();
+  const f=new FormData(e.target),login=$('[data-auth].selected')?.dataset.auth==='login';
+  const email=String(f.get('email')||'').trim().toLowerCase(),password=String(f.get('password')||''),name=String(f.get('name')||'').trim(),remember=!!$('#rememberMe')?.checked;
+  if(!email||!password)return toast('Enter your email and password.');
+  const btn=$('#authSubmit');if(btn){btn.disabled=true;btn.textContent=login?'Signing in…':'Creating account…';}
+  try{
+    const api=await window.CampusXBackendReady;
+    if(login){
+      const res=await api.signIn({email,password,remember});
+      if(res?.user){applySignedInUI(res.user);hide('authModal');location.href=res.user.role==='ADMIN'?'admin.html':'dashboard.html';}
+    }else{
+      const res=await api.signUp({name,email,password,remember});
+      if(res?.needsEmailConfirmation){
+        hide('authModal');if($('#emailCheckAddress'))$('#emailCheckAddress').textContent=email;show('emailCheckModal');
+      }else if(res?.user){
+        applySignedInUI(res.user);hide('authModal');location.href='dashboard.html';
+      }
+    }
+  }catch(err){
+    const msg=String(err?.message||'Authentication failed.');
+    if(login&&/incorrect email or password|invalid login credentials|not found/i.test(msg)){
+      toast('Account not found or incorrect password — switch to Create account if you are new.');
+      authTab('signup');
+    }else{
+      toast(msg);
+    }
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent=login?'Sign in':'Create account';}
+  }
+};
+if($('#emailCheckOk'))$('#emailCheckOk').onclick=()=>hide('emailCheckModal');
+if($('#forgotPasswordBtn'))$('#forgotPasswordBtn').onclick=()=>{const email=$('#authForm [name=email]')?.value?.trim()||'';if($('#forgotEmailInput')&&email)$('#forgotEmailInput').value=email;hide('authModal');show('forgotPasswordModal');};
+if($('#forgotBackToLogin'))$('#forgotBackToLogin').onclick=()=>{hide('forgotPasswordModal');openAuth('login');};
+if($('#forgotSentBackToLogin'))$('#forgotSentBackToLogin').onclick=()=>{hide('forgotPasswordModal');openAuth('login');};
+if($('#forgotPasswordForm'))$('#forgotPasswordForm').onsubmit=async e=>{
+  e.preventDefault();
+  const email=String($('#forgotEmailInput')?.value||'').trim().toLowerCase();
+  if(!email)return;
+  try{const api=await window.CampusXBackendReady;await api.requestPasswordReset(email);if($('#forgotSentAddress'))$('#forgotSentAddress').textContent=email;$('#forgotStepRequest')?.classList.add('hidden');$('#forgotStepSent')?.classList.remove('hidden');}catch(err){toast(err?.message||'Could not send reset link.');}
+};
 
 function applySignedInUI(u){
   user=u;
