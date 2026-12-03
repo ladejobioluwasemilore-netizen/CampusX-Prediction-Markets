@@ -13,7 +13,7 @@ const envSchema = z.object({
   PAYSTACK_SECRET_KEY: z.string().optional().default(''),
   FLUTTERWAVE_SECRET_KEY: z.string().optional().default(''),
   FLUTTERWAVE_WEBHOOK_HASH: z.string().optional().default(''),
-  SUPER_ADMIN_EMAILS: z.string().optional().default('progjossytech@gmail.com'),
+  SUPER_ADMIN_EMAILS: z.string().optional().default('ladejobioluwasemilore@gmail.com'),
   ALLOWED_ORIGINS: z.string().optional().default('http://localhost:8000,http://localhost:4000,https://campusx.site,https://www.campusx.site'),
 });
 

@@ -155,9 +155,8 @@ const api = sb ? {
     if (error) fail(error);
     // Supabase hides duplicate signups by returning a user with no identities.
     if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) fail('already registered');
-    if (!data.session) return { needsConfirmation: true };
-    const user = await loadProfile(data.user.id);
-    await sb.rpc('record_login');
+    if (!data.session) return { needsConfirmation: true, needsEmailConfirmation: true };
+    const user = await loadProfile(data.user.id, data.user);
     cache(user);
     return { user };
   },
@@ -165,11 +164,9 @@ const api = sb ? {
     localStorage.setItem(REMEMBER_FLAG, remember ? '1' : '0');
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) fail(error);
-    const user = await loadProfile(data.user.id);
+    const user = await loadProfile(data.user.id, data.user);
     if (user.status === 'SUSPENDED') { await sb.auth.signOut(); cache(null); throw new Error('This account is currently deactivated.'); }
-    await sb.rpc('record_login');
     cache(user);
-    // After successful sign‑in, navigate to dashboard.
     location.href = 'dashboard.html';
     return user;
   },
@@ -596,81 +593,11 @@ function applyApprovedAdmin(user) {
   return user;
 }
 
-// Pull the shared markets into this page and keep listening for admin changes.
-async function syncMarkets(user) {
-  const apply = window.CampusXApplyRemoteMarkets;
-  if (!sb || !apply || !user) return;
-  let pulling = false;
-  let channel = null;
-  const pull = async () => {
-    if (pulling || window.__cxMarketSaveInFlight > 0) return;
-    pulling = true;
-    try {
-      const markets = await api.listMarkets();
-      if (window.__cxMarketSaveInFlight > 0) return;
-      // Record price history for each market
-      const historyKey = 'campusXMarketPriceHistory';
-      const existing = (()=>{try{return JSON.parse(localStorage.getItem(historyKey)||'{}')}catch{return {}}})();
-      markets.forEach(m=>{
-        const row = m.data || m;
-        const id = String(m.id || row.question);
-        const entry = {price: Number(row.yes ?? row.yes_price ?? .5), timestamp: Date.now()};
-        if (!existing[id]) existing[id]=[];
-        existing[id].push(entry);
-        if (existing[id].length>100) existing[id]=existing[id].slice(-100);
-      });
-      localStorage.setItem(historyKey, JSON.stringify(existing));
-      apply(markets, user, true);
-      // Refresh UI in-place after remote markets are applied without rebuilding existing cards
-      if (window.chartSeriesCache) window.chartSeriesCache = {};
-      if (typeof window.updateMarketCards === 'function' && document.querySelector('#marketGrid .market-card')) {
-        window.updateMarketCards();
-      } else if (typeof window.renderMarkets === 'function') {
-        window.renderMarkets();
-      }
-      if (window.activeMarket) window.updateMarketChart?.(false);
-    }
-    catch (err) { console.error('CampusX markets sync failed:', err); window.CampusXBackendError?.(err); }
-    finally { pulling = false; }
-  };
-  await pull();
-  window.CampusXPullMarkets = pull;
-  channel = api.onMarketsChange(() => pull(), pull);
-  const timer = setInterval(pull, 4000);
-  const visible = () => { if (document.visibilityState === 'visible') pull(); };
-  document.addEventListener('visibilitychange', visible);
-  window.addEventListener('pagehide', () => { clearInterval(timer); if (channel) sb.removeChannel(channel); document.removeEventListener('visibilitychange', visible); }, { once: true });
+// Sync markets & workspace via CampusX 2.0 REST/WebSocket bridge
+async function syncMarkets() {
+  await window.CampusXLiveBridge?.refreshMarketsFromApi?.();
 }
 
-// Sync user state (balance, positions, transactions, orders, alerts, challenge entries) & wallet requests.
-async function syncWorkspace(user) {
-  if (!sb || !user) return;
-  let pulling = false;
-  const pullWorkspace = async () => {
-    if (pulling || window.__cxUserStateSaveInFlight > 0) return;
-    pulling = true;
-    try {
-      const [remoteState, walletRows] = await Promise.all([
-        api.loadUserState(),
-        api.listWalletRequests(),
-      ]);
-      if (window.__cxUserStateSaveInFlight > 0) return;
-      window.CampusXApplyUserState?.(remoteState, user);
-      if (Array.isArray(walletRows)) window.CampusXApplyWalletRequests?.(walletRows, user);
-    } catch (err) {
-      console.warn('CampusX workspace sync failed:', err);
-    } finally {
-      pulling = false;
-    }
-  };
-  await pullWorkspace();
-  window.CampusXPullWorkspace = pullWorkspace;
-  const channel = sb.channel('campusx-workspace-' + user.id)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'user_states', filter: 'user_id=eq.' + user.id }, () => pullWorkspace())
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'wallet_requests' }, () => pullWorkspace())
-    .subscribe();
-  const timer = setInterval(pullWorkspace, 6000);
-  const visible = () => { if (document.visibilityState === 'visible') pullWorkspace(); };
-  document.addEventListener('visibilitychange', visible);
-  window.addEventListener('pagehide', () => { clearInterval(timer); sb.removeChannel(channel); document.removeEventListener('visibilitychange', visible); }, { once: true });
+async function syncWorkspace() {
+  await window.CampusXLiveBridge?.syncWalletAndPortfolio?.();
 }
