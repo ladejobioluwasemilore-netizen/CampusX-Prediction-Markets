@@ -7,10 +7,15 @@
   async function syncWalletAndPortfolio() {
     if (!window.CampusXApi) return;
     try {
-      const [walletRes, portRes] = await Promise.all([
+      const [meRes, walletRes, portRes] = await Promise.all([
+        window.CampusXApi.getMe().catch(() => null),
         window.CampusXApi.getWallet(),
         window.CampusXApi.getPortfolio(),
       ]);
+      if (meRes?.user) {
+        window.__campusxCurrentUser = meRes.user;
+        window.dispatchEvent(new CustomEvent('campusx:user', { detail: { user: meRes.user } }));
+      }
       const availKobo = Number(walletRes?.wallet?.available_kobo || 0);
       const isSandbox = walletRes?.mode === 'sandbox';
 

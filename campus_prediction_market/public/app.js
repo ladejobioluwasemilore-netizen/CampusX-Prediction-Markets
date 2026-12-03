@@ -1,23 +1,23 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const fmt=n=>'₦'+Number(n).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const colleges=['COLENG','COLPHYS','COLCOMPS','COLBIOS','COLERM','COLANIM','COLPLANT'];
-const literaryMarkets=colleges.map((college,i)=>({id:`literary-${college.toLowerCase()}`,category:'Competitions',question:`Will ${college} win the Literary Night?`,desc:`Pick YES if ${college} is announced as the overall winner of the Literary Night; otherwise pick NO.`,yes:[.52,.46,.58,.49,.43,.55,.47][i],close:'2026-12-12T18:00:00',criteria:`YES if ${college} is officially announced as the overall winner of the Literary Night by the organisers. Otherwise NO.`,source:'Official Literary Night organising committee final result.',status:'OPEN',featuredRow:true}));
-const mrFunaabNames=['Tobi Adeyemi','Femi Oladipo','Daniel Eze','Ibrahim Bello','Chinedu Okafor','Samuel Akinyemi','David Ojo','Emmanuel Balogun'];
-const mrFunaabMarkets=mrFunaabNames.map((name,i)=>({id:`mrfunaab-${i+1}`,category:'Competitions',question:`Will ${name} win Mr FUNAAB 2026/2027?`,desc:'Contestant information is subject to confirmation by the event organizers.',yes:[.18,.14,.12,.11,.15,.13,.10,.17][i],close:'2027-03-01T18:00:00',criteria:`YES if ${name} is officially announced as Mr FUNAAB 2026/2027 by the event organisers. Otherwise NO.`,source:'Official Mr FUNAAB 2026/2027 organising committee announcement (to be connected).',status:'OPEN',sampleName:true}));
-const seedMarkets=[
-{id:'m2',category:'Fashion',question:'Will the campus fashion showcase feature 10 or more designers?',desc:'Count the designers who complete an official runway presentation.',yes:.72,close:'2026-12-04T19:00:00',criteria:'YES if at least 10 distinct designers complete a runway presentation during the showcase.',source:'Official event programme and verified organiser recap.',status:'OPEN'},
-{id:'m3',category:'Entertainment',question:'Will the headline artist perform before 10:00 PM?',desc:'A timing market for the main act at the campus concert.',yes:.48,close:'2026-12-08T21:00:00',criteria:'YES if the headline artist begins the first live performance before 22:00 local time.',source:'Event organiser schedule and time-stamped event recording.',status:'OPEN'},
-{id:'m4',category:'Campus life',question:'Will the inter-hall sports final end in a draw?',desc:'Predict the result at the end of regulation time.',yes:.31,close:'2026-12-15T16:00:00',criteria:'YES if scores are level at the end of regulation time. Extra time and penalties do not count.',source:'Official score sheet signed by the event referee.',status:'OPEN'},
-{id:'m5',category:'Competitions',question:'Will the debate competition have more than 6 participating teams?',desc:'Only teams that appear for their first round are counted.',yes:.58,close:'2026-12-02T12:00:00',criteria:'YES if seven or more teams participate in at least one first-round debate.',source:'Published debate draw and attendance record.',status:'OPEN'},
-{id:'m6',category:'Entertainment',question:'Will the campus comedy night sell out?',desc:'A sell-out means all publicly available tickets are marked sold.',yes:.39,close:'2026-12-06T17:00:00',criteria:'YES if organisers publish a sold-out notice or confirm all ticket inventory is sold before doors open.',source:'Ticketing provider sales report or official organiser announcement.',status:'OPEN'},
-{id:'m7',category:'Fashion',question:'Will the best-dressed award go to a first-year student?',desc:'A campus style award decided by the event judges.',yes:.22,close:'2026-12-09T20:00:00',criteria:'YES if the announced winner is officially registered as a 100-level student.',source:'Official award announcement and verified student category confirmation.',status:'OPEN'},
-{id:'m8',category:'Campus life',question:'Will the charity drive reach its published target?',desc:'A community fundraising milestone for the campus outreach.',yes:.61,close:'2026-12-18T18:00:00',criteria:'YES if the organising committee publishes verified collections equal to or above its stated target by the deadline.',source:'Signed organiser financial summary or public audited update.',status:'OPEN'},
-...literaryMarkets,...mrFunaabMarkets
-];
-
-let markets=[...seedMarkets];
-if(window.CampusXApi){window.CampusXApi.listMarkets().then(res=>{if(Array.isArray(res?.markets)&&res.markets.length){markets=res.markets.map(m=>{const yesO=(m.outcomes||[]).find(o=>o.code==='YES')||m.outcomes?.[0];const noO=(m.outcomes||[]).find(o=>o.code==='NO')||m.outcomes?.[1];return{id:m.id,category:m.category_slug,question:m.title,desc:m.description,yes:Number(yesO?.price??0.5),no:Number(noO?.price??0.5),close:m.closes_at,criteria:m.resolution_criteria,source:m.resolution_source,status:m.status,outcomes:m.outcomes};});window.__campusxLiveMarkets=res.markets;ensureMarketsExist();renderMarkets();updateMarketCards();}}).catch(()=>{});}
+let literaryMarkets=[];
+let markets=[];
+function loadLiveMarkets(){
+  if(!window.CampusXApi)return;
+  window.CampusXApi.listMarkets().then(res=>{
+    const rows=Array.isArray(res?.markets)?res.markets:[];
+    window.__campusxLiveMarkets=rows;
+    markets=rows.map(m=>{
+      const yesO=(m.outcomes||[]).find(o=>o.code==='YES')||m.outcomes?.[0];
+      const noO=(m.outcomes||[]).find(o=>o.code==='NO')||m.outcomes?.[1];
+      return{id:m.id,category:m.category_slug,question:m.title,desc:m.description,yes:Number(yesO?.price??0.5),no:Number(noO?.price??0.5),close:m.closes_at,criteria:m.resolution_criteria,source:m.resolution_source,status:m.status,outcomes:m.outcomes};
+    });
+    ensureMarketsExist();renderMarkets();renderLiteraryNight();updateMarketCards();
+  }).catch(()=>{markets=[];renderMarkets();});
+}
+loadLiveMarkets();
+window.addEventListener('campusx:markets',()=>loadLiveMarkets());
 let marketSlip=[];
 let activeMarket=null;
 let outcome='YES';
