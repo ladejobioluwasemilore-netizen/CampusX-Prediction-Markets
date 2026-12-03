@@ -1,7 +1,5 @@
 {
-  "framework": null,
-  "buildCommand": "",
-  "outputDirectory": "campus_prediction_market/public",
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "outputDirectory": "campus_prediction_market/public"
 }
