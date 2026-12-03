@@ -96,20 +96,32 @@ function cache(user) {
   localStorage.setItem('campusXUserProfile', json);
 }
 async function loadProfile(uid, authUser = null) {
+  try {
+    if (window.CampusXApi?.getMe) {
+      const me = await window.CampusXApi.getMe();
+      if (me?.user) {
+        const u = me.user;
+        return toUser(
+          { id: u.id, email: u.email, full_name: u.full_name, phone: u.phone, campus: u.campus, department: u.department, level: u.level, status: u.status, admin_user_id: u.roles?.[0] || null, created_at: u.created_at },
+          u.isAdmin ? ['admin'] : [],
+          authUser
+        );
+      }
+    }
+  } catch {}
   const fetchOnce = () => Promise.all([
     sb.from('profiles').select('*').eq('id', uid).maybeSingle(),
-    sb.from('user_roles').select('role').eq('user_id', uid),
+    sb.from('admin_roles').select('role_code').eq('user_id', uid).eq('status', 'ACTIVE'),
   ]);
-  let [{ data: p, error }, { data: r, error: rolesError }] = await fetchOnce();
-  if (error || rolesError) fail(error || rolesError);
+  let [{ data: p, error }, { data: r }] = await fetchOnce();
+  if (error) fail(error);
   for (let attempt = 0; attempt < 2 && !p; attempt++) {
-    // Brief retry in case the auth.users -> profiles trigger is still committing for a brand-new OAuth account.
     await new Promise(resolve => setTimeout(resolve, 600));
-    ([{ data: p, error }, { data: r, error: rolesError }] = await fetchOnce());
-    if (error || rolesError) fail(error || rolesError);
+    ([{ data: p, error }, { data: r }] = await fetchOnce());
+    if (error) fail(error);
   }
-  if (!p) throw new Error('Your account profile is missing. Ask the site owner to run shared-markets-setup.sql or account-access-repair.sql, then retry.');
-  return toUser(p, (r || []).map(x => x.role), authUser);
+  if (!p) throw new Error('Your account profile is missing. Please refresh and try again.');
+  return toUser(p, (r || []).length ? ['admin'] : [], authUser);
 }
 
 let resolvedMarketsMeta = null;
@@ -238,10 +250,10 @@ const api = sb ? {
   async adminListUsers() {
     const [{ data: profiles, error }, { data: roles, error: e2 }] = await Promise.all([
       sb.from('profiles').select('*').order('created_at', { ascending: false }),
-      sb.from('user_roles').select('user_id, role'),
+      sb.from('admin_roles').select('user_id, role_code').eq('status', 'ACTIVE'),
     ]);
     if (error || e2) fail(error || e2);
-    return profiles.map(p => toUser(p, (roles || []).filter(r => r.user_id === p.id).map(r => r.role)));
+    return profiles.map(p => toUser(p, (roles || []).some(r => r.user_id === p.id) ? ['admin'] : []));
   },
   async adminSetStatus(id, status) {
     const { error } = await sb.rpc('admin_set_user_status', { target: id, new_status: status });
