@@ -7,10 +7,11 @@
   async function syncWalletAndPortfolio() {
     if (!window.CampusXApi) return;
     try {
-      const [meRes, walletRes, portRes] = await Promise.all([
+      const [meRes, walletRes, portRes, notifRes] = await Promise.all([
         window.CampusXApi.getMe().catch(() => null),
         window.CampusXApi.getWallet(),
         window.CampusXApi.getPortfolio(),
+        window.CampusXApi.getNotifications().catch(() => ({ notifications: [] })),
       ]);
       if (meRes?.user) {
         window.__campusxCurrentUser = meRes.user;
@@ -27,10 +28,20 @@
       });
       window.__campusxLiveWallet = walletRes;
       window.__campusxLivePortfolio = portRes;
-      window.dispatchEvent(new CustomEvent('campusx:synced', { detail: { wallet: walletRes, portfolio: portRes } }));
+      window.__campusxLiveNotifications = notifRes?.notifications || [];
+      window.dispatchEvent(
+        new CustomEvent('campusx:synced', {
+          detail: { wallet: walletRes, portfolio: portRes, notifications: window.__campusxLiveNotifications },
+        })
+      );
     } catch {
       // User is not signed in yet; public market browsing still works
     }
+  }
+
+  async function quoteSelection(marketId, outcomeId, side, shares) {
+    if (!window.CampusXApi?.quoteTrade) throw new Error('CampusX API client not loaded');
+    return window.CampusXApi.quoteTrade(marketId, { outcomeId, side, shares });
   }
 
   async function executeSlipViaApi(selections, stakeNgnPerMarket) {
@@ -80,6 +91,7 @@
     executeSlipViaApi,
     claimSandboxCredits,
     refreshMarketsFromApi,
+    quoteSelection,
   };
 
   function boot() {

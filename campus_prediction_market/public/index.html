@@ -56,8 +56,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#071b14"><title>CampusX — Prediction Markets</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=8">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="campusx-ui.css?v=1">
 <link rel="preload" href="vendor/material-symbols.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="apple-touch-icon" href="assets/favicon.png">
   
@@ -127,16 +128,13 @@ body.landing-only #marketRuntime{display:none!important}.material-symbols-outlin
 <section class="hero">
  <div class="hero-image"></div><div class="hero-overlay"></div>
  <div class="hero-inner">
-  <div class="eyebrow"><i></i> THE CAMPUS PREDICTION MARKET</div>
-  <h1 class="landing-title">Your campus.<br>Your perspective. <em class="animated-word" id="heroRotatingWord">Your moment.
-
-  </em></h1>
-  <p>CampusX brings campus events, student elections and the conversations shaping university life into one engaging digital 
-    experience. Explore what matters, share your view and follow every moment.</p>
-  <div class="hero-actions"><button class="btn btn-lime" id="heroEnter">Enter CampusX 
-    <span class="material-symbols-outlined" aria-hidden="true">north_east</span></button>
-    <button class="btn btn-ghost" id="heroHow">Discover how it works 
-      <span class="material-symbols-outlined" aria-hidden="true">south</span></button></div>
+  <div class="eyebrow"><i></i> CAMPUS X 2.0 · UNIVERSITY PREDICTION EXCHANGE</div>
+  <h1 class="landing-title">Your Campus.<br><em class="animated-word" id="heroRotatingWord">Your Call.</em></h1>
+  <p>Discover campus events, explore predictions, follow market movements, and participate in the conversations shaping your university.</p>
+  <div class="hero-actions"><a class="btn btn-lime" href="dashboard.html">Explore Markets 
+    <span class="material-symbols-outlined" aria-hidden="true">north_east</span></a>
+    <button class="btn btn-ghost" id="heroEnter">Create Account 
+      <span class="material-symbols-outlined" aria-hidden="true">person_add</span></button></div>
   <div class="hero-proof"><span><span class="material-symbols-outlined" aria-hidden="true">event</span> 
     Campus events</span><span><span class="material-symbols-outlined" aria-hidden="true">how_to_vote</span> 
     Student elections</span><span><span class="material-symbols-outlined" aria-hidden="true">insights</span> 
@@ -186,7 +184,43 @@ body.landing-only #marketRuntime{display:none!important}.material-symbols-outlin
 <section class="section how-section" id="how"><div class="how-intro"><div class="eyebrow">SIMPLE BY DESIGN</div><h2>Make a call.<br><em>Own your view.</em></h2><p>CampusX makes it easier to follow campus happenings, explore the questions behind each event and keep up with the markets you choose from your personal dashboard.</p></div>
  <div class="steps"><article><span>01</span><div><b>Explore a market</b><p>Read the question, category, close time and resolution criteria.</p></div></article><article><span>02</span><div><b>Choose YES or NO</b><p>Review the current price and implied probability for each side.</p></div></article><article><span>03</span><div><b>Review your order</b><p>See the estimated cost, potential gross payout and downside before confirming.</p></div></article><article><span>04</span><div><b>Track the outcome</b><p>Follow your position until the market is closed and resolved or voided.</p></div></article></div>
 </section>
-<footer><a class="brand" href="#home"><span class="brand-mark">CX</span><span><b>campus<span>X</span></b><small>PREDICTION MARKETS</small></span></a><p>Independent campus-event prediction market concept. Not affiliated with or endorsed by any university.</p><span>© 2026 CampusX</span></footer>
+<section class="section cx-reveal" id="categories" style="padding-top:20px;padding-bottom:64px">
+  <div class="section-head"><div><div class="eyebrow dark">EXPLORE MARKET CATEGORIES</div><h2>Every corner of campus.<br><em>Structured into live markets.</em></h2><p>Browse verified student-relevant markets across nine dedicated categories.</p></div></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:24px">
+    <a class="cx-card cx-card-hover" href="dashboard.html?cat=elections" style="padding:18px;text-decoration:none;color:inherit"><b>Elections</b><p style="margin:6px 0 0;font-size:12px;color:var(--cx-muted)">SUG, faculty &amp; departmental races</p></a>
+    <a class="cx-card cx-card-hover" href="dashboard.html?cat=entertainment" style="padding:18px;text-decoration:none;color:inherit"><b>Entertainment</b><p style="margin:6px 0 0;font-size:12px;color:var(--cx-muted)">Shows, concerts &amp; campus awards</p></a>
+    <a class="cx-card cx-card-hover" href="dashboard.html?cat=sports" style="padding:18px;text-decoration:none;color:inherit"><b>Sports</b><p style="margin:6px 0 0;font-size:12px;color:var(--cx-muted)">Inter-college leagues &amp; tournaments</p></a>
+    <a class="cx-card cx-card-hover" href="dashboard.html?cat=fashion" style="padding:18px;text-decoration:none;color:inherit"><b>Fashion</b><p style="margin:6px 0 0;font-size:12px;color:var(--cx-muted)">Runways, pageants &amp; style weeks</p></a>
+    <a class="cx-card cx-card-hover" href="dashboard.html?cat=campus-events" style="padding:18px;text-decoration:none;color:inherit"><b>Campus Events</b><p style="margin:6px 0 0;font-size:12px;color:var(--cx-muted)">Literary nights, debates &amp; festivals</p></a>
+    <a class="cx-card cx-card-hover" href="dashboard.html?cat=academics" style="padding:18px;text-decoration:none;color:inherit"><b>Academics</b><p style="margin:6px 0 0;font-size:12px;color:var(--cx-muted)">Calendar milestones &amp; competitions</p></a>
+    <a class="cx-card cx-card-hover" href="dashboard.html?cat=student-government" style="padding:18px;text-decoration:none;color:inherit"><b>Student Government</b><p style="margin:6px 0 0;font-size:12px;color:var(--cx-muted)">Policies, budgets &amp; senate votes</p></a>
+    <a class="cx-card cx-card-hover" href="dashboard.html?cat=social-events" style="padding:18px;text-decoration:none;color:inherit"><b>Social Events</b><p style="margin:6px 0 0;font-size:12px;color:var(--cx-muted)">Student-led gatherings &amp; trends</p></a>
+    <a class="cx-card cx-card-hover" href="dashboard.html?cat=other" style="padding:18px;text-decoration:none;color:inherit"><b>Other Campus Markets</b><p style="margin:6px 0 0;font-size:12px;color:var(--cx-muted)">Emerging student-suggested questions</p></a>
+  </div>
+</section>
+<section class="section cx-reveal" id="trust" style="padding-top:10px;padding-bottom:64px">
+  <div class="section-head"><div><div class="eyebrow dark">TRUST, SECURITY &amp; TRANSPARENCY</div><h2>Built like a financial exchange.<br><em>Audited end to end.</em></h2></div></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:22px">
+    <article class="cx-card" style="padding:22px"><b>Server-Verified LMSR Pricing</b><p style="margin:8px 0 0;font-size:13px;color:var(--cx-muted);line-height:1.6">Every quote, fee, and settlement is calculated on the backend with atomic PostgreSQL transactions and idempotency protection.</p></article>
+    <article class="cx-card" style="padding:22px"><b>Maker-Checker Settlement</b><p style="margin:8px 0 0;font-size:13px;color:var(--cx-muted);line-height:1.6">Market outcomes require documented official sources and two-step verification before any position settles.</p></article>
+    <article class="cx-card" style="padding:22px"><b>Double-Entry Wallet Ledger</b><p style="margin:8px 0 0;font-size:13px;color:var(--cx-muted);line-height:1.6">Every credit, debit, and fee is recorded in an immutable ledger—balances are never trusted from the browser.</p></article>
+  </div>
+</section>
+<section class="section cx-reveal" id="faq" style="padding-top:10px;padding-bottom:64px">
+  <div class="section-head"><div><div class="eyebrow dark">FREQUENTLY ASKED QUESTIONS</div><h2>Clear answers before you participate.</h2></div></div>
+  <div style="display:grid;gap:12px;margin-top:20px;max-width:860px">
+    <details class="cx-card" style="padding:18px"><summary style="font-weight:700;cursor:pointer">How are CampusX market prices determined?</summary><p style="margin:10px 0 0;font-size:13px;color:var(--cx-muted);line-height:1.6">CampusX uses a Logarithmic Market Scoring Rule (LMSR) automated market maker on the backend so prices reflect live supply and demand between ₦0.01 and ₦0.99.</p></details>
+    <details class="cx-card" style="padding:18px"><summary style="font-weight:700;cursor:pointer">How are markets settled?</summary><p style="margin:10px 0 0;font-size:13px;color:var(--cx-muted);line-height:1.6">Each market lists its resolution criteria and official source upfront. Once the event concludes, an authorized resolver proposes the outcome and a separate approver verifies it before settlement.</p></details>
+    <details class="cx-card" style="padding:18px"><summary style="font-weight:700;cursor:pointer">Are my funds and account secure?</summary><p style="margin:10px 0 0;font-size:13px;color:var(--cx-muted);line-height:1.6">Authentication is handled via Supabase Auth with server-side RBAC, encrypted sessions, and webhook-verified payment processing.</p></details>
+  </div>
+</section>
+<section class="section cx-reveal" style="padding-top:10px;padding-bottom:72px">
+  <div class="cx-card" style="padding:36px;background:linear-gradient(135deg,#075B3B,#06452F 60%,#101713);color:#fff;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px">
+    <div><span class="cx-badge" style="background:rgba(168,214,94,0.2);color:#A8D65E">CAMPUS X 2.0</span><h2 style="margin:10px 0 6px;color:#fff">Ready to make your call?</h2><p style="margin:0;color:rgba(255,255,255,0.8);font-size:14px">Create your account in under a minute and explore live campus markets.</p></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="cx-btn cx-btn-lime" type="button" onclick="document.getElementById('heroEnter')?.click()">Create Account</button><a class="cx-btn cx-btn-ghost" href="dashboard.html" style="color:#fff;border-color:rgba(255,255,255,0.3)">Explore Markets</a></div>
+  </div>
+</section>
+<footer><a class="brand" href="#home"><span class="brand-mark">CX</span><span><b>campus<span>X</span></b><small>PREDICTION MARKETS</small></span></a><p>Independent campus-event prediction market platform. Not affiliated with or endorsed by any university. <a href="about.html" style="color:inherit">About</a> · <a href="info.html" style="color:inherit">Help &amp; Support</a> · <a href="terms.html" style="color:inherit">Terms</a> · <a href="privacy.html" style="color:inherit">Privacy</a></p><span>© 2026 CampusX</span></footer>
 </main>
 
 <div class="modal-backdrop" id="authModal"><section class="modal auth-modal-card">
@@ -195,6 +229,8 @@ body.landing-only #marketRuntime{display:none!important}.material-symbols-outlin
     <button class="selected" data-auth="signup">Create account</button>
   <button data-auth="login">Sign in</button></div><form id="authForm"><div id="signupFields">
     <label>Full name<input name="name" required placeholder="Your name" autocomplete="name"></label>
+    <div class="auth-field"><label for="authConfirmPassword">Confirm password</label><div class="password-field"><input name="confirmPassword" id="authConfirmPassword" type="password" minlength="6" placeholder="Re-enter password" autocomplete="new-password"><button type="button" class="password-toggle" data-toggle-pw="#authConfirmPassword" aria-label="Show confirm password">Show</button></div></div>
+    <label class="remember-line" style="margin:8px 0 4px"><input type="checkbox" id="authTerms" required> I accept the <a href="terms.html" target="_blank" style="color:inherit;text-decoration:underline">Terms &amp; Conditions</a></label>
   </div>
     <label>Email address<input name="email" type="email" required placeholder="you@example.com" autocomplete="email">
     </label><div class="auth-field"><label for="authPasswordInput">Password</label><div class="password-field"><input name="password" id="authPasswordInput" type="password" required minlength="6" placeholder="Password (min. 6 characters)" autocomplete="current-password"><button type="button" class="password-toggle" id="togglePasswordBtn" data-password-target="authPasswordInput" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div><div class="auth-row-between"><label class="remember-line"><input type="checkbox" name="rememberMe" id="rememberMe" checked> Remember me on this device</label><button type="button" class="auth-link-btn hidden" id="forgotPasswordBtn">Forgot password?</button></div><button class="btn btn-primary full" id="authSubmit">Create account</button></form><div class="auth-divider"><span>OR CONTINUE WITH</span></div><div id="googleSignInButton" class="google-signin-host" aria-label="Continue with Google"></div></section></div>
@@ -216,7 +252,7 @@ body.landing-only #marketRuntime{display:none!important}.material-symbols-outlin
     <p>Confirm the verified outcome. Winning positions receive the defined payout; 
       voided positions are refunded according to the market settlement rules.</p>
       <div class="wallet-actions"><button class="btn btn-primary" id="resolveYes">Resolve YES</button><button class="btn btn-outline" id="resolveNo">Resolve NO</button><button class="btn btn-outline" id="voidMarket">Void & refund</button></div></section></div><div class="toast" id="toast"></div>
-<script src="campusx-config.js?v=8"></script><script src="vendor/supabase-umd.js"></script><script src="campusx-api.js?v=1"></script><script src="campusx-live-bridge.js?v=1"></script><script type="module" src="campusx-backend.js?v=7"></script><script src="app.js?v=10"></script><script src="campusx-password.js?v=6"></script>
+<script src="campusx-config.js?v=8"></script><script src="vendor/supabase-umd.js"></script><script src="campusx-ui.js?v=1"></script><script src="campusx-api.js?v=2"></script><script src="campusx-live-bridge.js?v=1"></script><script type="module" src="campusx-backend.js?v=7"></script><script src="app.js?v=11"></script><script src="campusx-password.js?v=6"></script>
 <script>
 (() => {
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

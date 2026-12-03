@@ -18,14 +18,19 @@
 
   async function refreshAll() {
     try {
-      const [uRes, mRes] = await Promise.all([
+      const [uRes, mRes, ovRes, finRes, riskRes, logRes] = await Promise.all([
         window.CampusXApi.adminListUsers().catch(() => ({ users: [] })),
         window.CampusXApi.listMarkets(),
+        window.CampusXApi.adminOverview().catch(() => null),
+        window.CampusXApi.adminFinance().catch(() => null),
+        window.CampusXApi.adminRisk().catch(() => null),
+        window.CampusXApi.adminAuditLogs().catch(() => ({ logs: [] })),
       ]);
       users = uRes.users || [];
       markets = mRes.markets || [];
       renderUsers();
       renderMarketAdmin();
+      renderTeamAndOperations(ovRes, finRes, riskRes, logRes?.logs || []);
       if (user?.isSuperAdmin || user?.permissions?.includes('MANAGE_ADMINS')) {
         await refreshRoles();
       }
@@ -33,6 +38,52 @@
     } catch (err) {
       error(err);
     }
+  }
+
+  function renderTeamAndOperations(overview, finance, risk, auditLogs) {
+    let host = $('#cxAdminOpsHost');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'cxAdminOpsHost';
+      document.querySelector('main.admin-wrap')?.appendChild(host);
+    }
+    const fmtNgn = (k) => '₦' + (Number(k || 0) / 100).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const team = [
+      { id: 'Jossy08', role: 'CEO & Frontend Developer' },
+      { id: 'Digimide00', role: 'Senior Backend Developer' },
+      { id: 'Farid10', role: 'Financial Expert' },
+      { id: 'Awwa_1', role: 'Product Manager' },
+      { id: 'Honey13', role: 'PR Manager' },
+      { id: 'Yusuph24', role: 'Sports Market Analyst' },
+    ];
+    const ov = overview?.overview || overview || {};
+    const fin = finance || {};
+    const snapshots = risk?.snapshots || [];
+
+    host.innerHTML = `
+      <section class="admin-panel" style="margin-top:18px">
+        <div class="cx-admin-section-head"><div><span class="cx-admin-kicker">FINANCE &amp; RISK MONITORING</span><h2>Platform Telemetry &amp; AMM Exposure</h2><p>Live server-verified accounting and risk snapshots.</p></div></div>
+        <div class="admin-stats" style="margin-bottom:14px">
+          <article class="admin-stat"><small>OPEN MARKETS</small><b>${esc(ov.openMarkets ?? markets.filter(m => m.status === 'OPEN').length)}</b></article>
+          <article class="admin-stat"><small>TOTAL VOLUME</small><b>${fmtNgn(ov.totalVolumeKobo ?? fin.totalVolumeKobo ?? 0)}</b></article>
+          <article class="admin-stat"><small>TOTAL DEPOSITS</small><b>${fmtNgn(fin.totalDepositsKobo ?? 0)}</b></article>
+          <article class="admin-stat"><small>RISK SNAPSHOTS</small><b>${esc(snapshots.length)}</b></article>
+        </div>
+        ${snapshots.slice(0, 5).map(s => `<div class="admin-user"><div class="admin-user-head"><div><h3>Market ${esc(s.market_id)}</h3><small>Utilization: ${esc(s.utilization_pct)}% · Band: <b>${esc(s.status_band)}</b> · Max Liability: ${fmtNgn(s.max_liability_kobo)}</small></div></div></div>`).join('') || '<div class="admin-empty">No risk snapshots recorded yet.</div>'}
+      </section>
+      <section class="admin-panel" style="margin-top:18px">
+        <div class="cx-admin-section-head"><div><span class="cx-admin-kicker">LEADERSHIP DIRECTORY</span><h2>CampusX Administrator Team</h2><p>Official role assignments. Access is enforced strictly by backend permissions.</p></div></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+          ${team.map(t => `<article class="admin-user" style="margin:0"><h3>${esc(t.id)}</h3><p>${esc(t.role)}</p></article>`).join('')}
+        </div>
+      </section>
+      <section class="admin-panel" style="margin-top:18px">
+        <div class="cx-admin-section-head"><div><span class="cx-admin-kicker">IMMUTABLE TRAIL</span><h2>Administrative Audit Logs</h2><p>Every privileged action recorded by the backend.</p></div></div>
+        <div>
+          ${(auditLogs || []).slice(0, 25).map(l => `<article class="admin-user"><div class="admin-user-head"><div><h3>${esc(l.action)} <span class="admin-status">${esc(l.entity_type)}</span></h3><p>Actor: ${esc(l.actor_email || l.actor_id)} (${esc(l.actor_role || 'ADMIN')})</p><small>${new Date(l.created_at).toLocaleString('en-NG')}</small></div></div></article>`).join('') || '<div class="admin-empty">No audit logs available for your permission scope.</div>'}
+        </div>
+      </section>
+    `;
   }
 
   async function refreshRoles() {

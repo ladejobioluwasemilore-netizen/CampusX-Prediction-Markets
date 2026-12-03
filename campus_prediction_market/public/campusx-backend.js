@@ -167,8 +167,7 @@ const api = sb ? {
     const user = await loadProfile(data.user.id, data.user);
     if (user.status === 'SUSPENDED') { await sb.auth.signOut(); cache(null); throw new Error('This account is currently deactivated.'); }
     cache(user);
-    location.href = user.role === 'ADMIN' ? 'admin.html' : 'dashboard.html';
-    return user;
+    return { user };
   },
   async signOut() { await sb.auth.signOut(); cache(null); },
   async requestPasswordReset(email) {

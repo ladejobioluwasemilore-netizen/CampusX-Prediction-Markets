@@ -131,9 +131,19 @@
       }),
     getNotifications: () => request('/api/community/notifications'),
     markNotificationRead: (id) => request(`/api/community/notifications/${encodeURIComponent(id)}/read`, { method: 'PATCH' }),
+    markAllNotificationsRead: () => request('/api/community/notifications/read-all', { method: 'POST' }),
+    getWatchlist: () => request('/api/community/watchlist'),
+    addToWatchlist: (marketId) => request(`/api/community/watchlist/${encodeURIComponent(marketId)}`, { method: 'POST' }),
+    removeFromWatchlist: (marketId) => request(`/api/community/watchlist/${encodeURIComponent(marketId)}`, { method: 'DELETE' }),
+    getSuggestions: () => request('/api/community/suggestions'),
     submitSuggestion: (body) => request('/api/community/suggestions', { method: 'POST', body: JSON.stringify(body) }),
+    getAnnouncements: () => request('/api/community/announcements'),
+    getCategories: () => request('/api/markets/categories'),
+    getColleges: () => request('/api/markets/colleges'),
     // Admin endpoints
     adminOverview: () => request('/api/admin/overview'),
+    adminRisk: () => request('/api/admin/risk'),
+    adminFinance: () => request('/api/admin/finance'),
     adminListUsers: () => request('/api/admin/users'),
     adminUpdateUserStatus: (id, status, reason) =>
       request(`/api/admin/users/${encodeURIComponent(id)}/status`, {

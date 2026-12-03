@@ -158,6 +158,8 @@ function authTab(t='login'){
   $$('[data-auth]').forEach(b=>b.classList.toggle('selected',b.dataset.auth===t));
   if($('#signupFields'))$('#signupFields').classList.toggle('hidden',login);
   const nameInput=$('#authForm [name=name]');if(nameInput)nameInput.required=!login;
+  const confirmInput=$('#authConfirmPassword');if(confirmInput)confirmInput.required=!login;
+  const termsInput=$('#authTerms');if(termsInput)termsInput.required=!login;
   if($('#authTitle'))$('#authTitle').textContent=login?'Sign in to CampusX':'Create your account';
   if($('#authText'))$('#authText').textContent=login?'Sign in to continue to your CampusX dashboard.':'Join CampusX and explore campus markets.';
   if($('#authSubmit'))$('#authSubmit').textContent=login?'Sign in':'Create account';
@@ -197,20 +199,34 @@ setupGoogleSignIn();
 if($('#authForm'))$('#authForm').onsubmit=async e=>{
   e.preventDefault();
   const f=new FormData(e.target),login=$('[data-auth].selected')?.dataset.auth==='login';
-  const email=String(f.get('email')||'').trim().toLowerCase(),password=String(f.get('password')||''),name=String(f.get('name')||'').trim(),remember=!!$('#rememberMe')?.checked;
+  const email=String(f.get('email')||'').trim().toLowerCase(),password=String(f.get('password')||''),confirmPw=String(f.get('confirmPassword')||''),name=String(f.get('name')||'').trim(),remember=!!$('#rememberMe')?.checked;
   if(!email||!password)return toast('Enter your email and password.');
+  if(!login){
+    if(name.length<2)return toast('Please enter your full name.');
+    if(password.length<6)return toast('Password must be at least 6 characters.');
+    if($('#authConfirmPassword')&&password!==confirmPw)return toast('Passwords do not match.');
+    if($('#authTerms')&&!$('#authTerms').checked)return toast('Please accept the Terms and Conditions.');
+  }
   const btn=$('#authSubmit');if(btn){btn.disabled=true;btn.textContent=login?'Signing in…':'Creating account…';}
   try{
     const api=await window.CampusXBackendReady;
     if(login){
       const res=await api.signIn({email,password,remember});
-      if(res?.user){applySignedInUI(res.user);hide('authModal');location.href=res.user.role==='ADMIN'?'admin.html':'dashboard.html';}
+      const u=res?.user||res;
+      if(u){
+        applySignedInUI(u);hide('authModal');
+        const target=u.role==='ADMIN'?'admin.html':'dashboard.html';
+        if(window.CampusXUI?.showWelcomeOverlay)window.CampusXUI.showWelcomeOverlay(u.name||u.email,target,2700);
+        else location.href=target;
+      }
     }else{
       const res=await api.signUp({name,email,password,remember});
       if(res?.needsEmailConfirmation){
         hide('authModal');if($('#emailCheckAddress'))$('#emailCheckAddress').textContent=email;show('emailCheckModal');
       }else if(res?.user){
-        applySignedInUI(res.user);hide('authModal');location.href='dashboard.html';
+        applySignedInUI(res.user);hide('authModal');
+        if(window.CampusXUI?.showWelcomeOverlay)window.CampusXUI.showWelcomeOverlay(res.user.name||res.user.email,'dashboard.html',2700);
+        else location.href='dashboard.html';
       }
     }
   }catch(err){
@@ -225,6 +241,7 @@ if($('#authForm'))$('#authForm').onsubmit=async e=>{
     if(btn){btn.disabled=false;btn.textContent=login?'Sign in':'Create account';}
   }
 };
+$$('[data-toggle-pw]').forEach(btn=>btn.onclick=()=>{const inp=document.querySelector(btn.dataset.togglePw);if(!inp)return;const showPw=inp.type==='password';inp.type=showPw?'text':'password';btn.textContent=showPw?'Hide':'Show';});
 if($('#emailCheckOk'))$('#emailCheckOk').onclick=()=>hide('emailCheckModal');
 if($('#forgotPasswordBtn'))$('#forgotPasswordBtn').onclick=()=>{const email=$('#authForm [name=email]')?.value?.trim()||'';if($('#forgotEmailInput')&&email)$('#forgotEmailInput').value=email;hide('authModal');show('forgotPasswordModal');};
 if($('#forgotBackToLogin'))$('#forgotBackToLogin').onclick=()=>{hide('forgotPasswordModal');openAuth('login');};
