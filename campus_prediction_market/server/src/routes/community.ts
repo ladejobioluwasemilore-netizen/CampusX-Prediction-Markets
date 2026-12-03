@@ -2,32 +2,33 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { pool } from '../db/pool.js';
 import { requireAuth } from '../middleware/auth.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const communityRouter = Router();
 
-communityRouter.get('/notifications', requireAuth, async (req, res) => {
+communityRouter.get('/notifications', requireAuth, asyncHandler(async (req, res) => {
   const q = await pool.query(
     `SELECT id, title, message, type, is_read, related_market_id, created_at
      FROM public.notifications WHERE user_id = $1 ORDER BY created_at DESC LIMIT 50`,
     [req.user!.id]
   );
   res.json({ notifications: q.rows });
-});
+}));
 
-communityRouter.patch('/notifications/:id/read', requireAuth, async (req, res) => {
+communityRouter.patch('/notifications/:id/read', requireAuth, asyncHandler(async (req, res) => {
   await pool.query(
     `UPDATE public.notifications SET is_read = true WHERE id = $1 AND user_id = $2`,
     [req.params.id, req.user!.id]
   );
   res.json({ ok: true });
-});
+}));
 
-communityRouter.post('/notifications/read-all', requireAuth, async (req, res) => {
+communityRouter.post('/notifications/read-all', requireAuth, asyncHandler(async (req, res) => {
   await pool.query(`UPDATE public.notifications SET is_read = true WHERE user_id = $1`, [req.user!.id]);
   res.json({ ok: true });
-});
+}));
 
-communityRouter.get('/watchlist', requireAuth, async (req, res) => {
+communityRouter.get('/watchlist', requireAuth, asyncHandler(async (req, res) => {
   const q = await pool.query(
     `SELECT w.market_id, m.title, m.category_slug, m.status, m.closes_at
      FROM public.watchlists w
@@ -36,34 +37,34 @@ communityRouter.get('/watchlist', requireAuth, async (req, res) => {
     [req.user!.id]
   );
   res.json({ watchlist: q.rows });
-});
+}));
 
-communityRouter.post('/watchlist/:marketId', requireAuth, async (req, res) => {
+communityRouter.post('/watchlist/:marketId', requireAuth, asyncHandler(async (req, res) => {
   await pool.query(
     `INSERT INTO public.watchlists (user_id, market_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
     [req.user!.id, req.params.marketId]
   );
   res.status(201).json({ ok: true });
-});
+}));
 
-communityRouter.delete('/watchlist/:marketId', requireAuth, async (req, res) => {
+communityRouter.delete('/watchlist/:marketId', requireAuth, asyncHandler(async (req, res) => {
   await pool.query(`DELETE FROM public.watchlists WHERE user_id = $1 AND market_id = $2`, [
     req.user!.id,
     req.params.marketId,
   ]);
   res.json({ ok: true });
-});
+}));
 
-communityRouter.get('/suggestions', requireAuth, async (req, res) => {
+communityRouter.get('/suggestions', requireAuth, asyncHandler(async (req, res) => {
   const q = await pool.query(
     `SELECT id, title, description, category_slug, suggested_outcomes, event_date, status, admin_notes, created_at
      FROM public.market_suggestions WHERE user_id = $1 ORDER BY created_at DESC`,
     [req.user!.id]
   );
   res.json({ suggestions: q.rows });
-});
+}));
 
-communityRouter.post('/suggestions', requireAuth, async (req, res) => {
+communityRouter.post('/suggestions', requireAuth, asyncHandler(async (req, res) => {
   const schema = z.object({
     title: z.string().trim().min(8).max(180),
     description: z.string().trim().min(15).max(1500),
@@ -95,11 +96,11 @@ communityRouter.post('/suggestions', requireAuth, async (req, res) => {
     ]
   );
   res.status(201).json({ ok: true, suggestion: q.rows[0] });
-});
+}));
 
-communityRouter.get('/announcements', async (_req, res) => {
+communityRouter.get('/announcements', asyncHandler(async (_req, res) => {
   const q = await pool.query(
     `SELECT id, title, body, priority, created_at FROM public.announcements WHERE is_published = true ORDER BY created_at DESC LIMIT 20`
   );
   res.json({ announcements: q.rows });
-});
+}));

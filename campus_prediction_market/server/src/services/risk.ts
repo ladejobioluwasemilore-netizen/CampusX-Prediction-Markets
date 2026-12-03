@@ -71,14 +71,21 @@ export async function evaluateTradeRisk(params: {
     };
   }
 
-  // User 24h volume check
-  const dailyRes = await client.query<{ vol: string }>(
-    `SELECT COALESCE(SUM(net_amount_kobo), 0) AS vol FROM public.trades
-     WHERE user_id = $1 AND created_at >= now() - interval '24 hours'`,
-    [userId]
-  );
+  // User 24h volume check (enforces both global risk limit and per-user daily_trade_limit_kobo)
+  const [dailyRes, profileLimitRes] = await Promise.all([
+    client.query<{ vol: string }>(
+      `SELECT COALESCE(SUM(net_amount_kobo), 0) AS vol FROM public.trades
+       WHERE user_id = $1 AND created_at >= now() - interval '24 hours'`,
+      [userId]
+    ),
+    client.query<{ daily_trade_limit_kobo: string }>(
+      `SELECT daily_trade_limit_kobo FROM public.profiles WHERE id = $1`,
+      [userId]
+    ),
+  ]);
   const dailyVol = Number(dailyRes.rows[0].vol) + tradeCostKobo;
-  const maxDaily = Number(limits.max_user_daily_kobo);
+  const userDailyLimit = profileLimitRes.rowCount ? Number(profileLimitRes.rows[0].daily_trade_limit_kobo) : Number(limits.max_user_daily_kobo);
+  const maxDaily = Math.min(Number(limits.max_user_daily_kobo), userDailyLimit);
   if (dailyVol > maxDaily) {
     return {
       allowed: false,

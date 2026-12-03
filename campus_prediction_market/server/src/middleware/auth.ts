@@ -20,6 +20,8 @@ export interface AuthUserContext {
   email: string;
   fullName: string;
   status: string;
+  selfExcludedUntil: string | null;
+  dailyTradeLimitKobo: number;
   roles: string[];
   permissions: Set<AdminPermission>;
   isSuperAdmin: boolean;
@@ -105,8 +107,13 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
       }
     }
 
-    const profileRes = await pool.query<{ status: string; full_name: string }>(
-      `SELECT status, full_name FROM public.profiles WHERE id = $1`,
+    const profileRes = await pool.query<{
+      status: string;
+      full_name: string;
+      self_excluded_until: string | null;
+      daily_trade_limit_kobo: number;
+    }>(
+      `SELECT status, full_name, self_excluded_until, daily_trade_limit_kobo FROM public.profiles WHERE id = $1`,
       [sbUser.id]
     );
     const profile = profileRes.rows[0];
@@ -139,6 +146,8 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
       email,
       fullName: profile.full_name,
       status: profile.status,
+      selfExcludedUntil: profile.self_excluded_until,
+      dailyTradeLimitKobo: Number(profile.daily_trade_limit_kobo ?? 5_000_000),
       roles,
       permissions,
       isSuperAdmin,

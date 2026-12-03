@@ -11,10 +11,11 @@ import {
   verifyPaystackSignature,
   verifyPaystackTransaction,
 } from '../services/payments.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const walletRouter = Router();
 
-walletRouter.get('/', requireAuth, async (req, res) => {
+walletRouter.get('/', requireAuth, asyncHandler(async (req, res) => {
   const userId = req.user!.id;
   const wRes = await pool.query(
     `SELECT id, currency, available_kobo, reserved_kobo, pending_kobo, is_sandbox, updated_at
@@ -33,10 +34,10 @@ walletRouter.get('/', requireAuth, async (req, res) => {
     wallet: wRes.rows[0] || { available_kobo: 0, reserved_kobo: 0, pending_kobo: 0, currency: 'NGN', is_sandbox: true },
     ledger: ledgerRes.rows,
   });
-});
+}));
 
 // Sandbox faucet: explicitly disabled when PAYMENTS_MODE === 'live'
-walletRouter.post('/sandbox-credit', requireAuth, checkIdempotency, async (req, res) => {
+walletRouter.post('/sandbox-credit', requireAuth, checkIdempotency, asyncHandler(async (req, res) => {
   if (env.PAYMENTS_MODE !== 'sandbox') {
     res.status(403).json({ error: 'Sandbox credits are disabled in live mode' });
     return;
@@ -72,10 +73,10 @@ walletRouter.post('/sandbox-credit', requireAuth, checkIdempotency, async (req, 
   const body = { ok: true, isSandbox: true, balanceAfterKobo: result.balanceAfterKobo, reference: ref };
   await saveIdempotencyResponse(req, res, 201, body);
   res.status(201).json(body);
-});
+}));
 
 // Initialize Paystack deposit (requires PAYSTACK_SECRET_KEY & PAYMENTS_MODE=live)
-walletRouter.post('/deposits/init', requireAuth, checkIdempotency, async (req, res) => {
+walletRouter.post('/deposits/init', requireAuth, checkIdempotency, asyncHandler(async (req, res) => {
   if (env.PAYMENTS_MODE !== 'live' || !env.PAYSTACK_SECRET_KEY) {
     res.status(503).json({
       error: 'Real-money deposits are disabled until regulatory approval and Paystack live/test secret keys are configured. Use Sandbox Credits for testing.',
@@ -110,13 +111,23 @@ walletRouter.post('/deposits/init', requireAuth, checkIdempotency, async (req, r
     [req.user!.id, wRes.rows[0].id, reference, amountKobo, session.authorizationUrl]
   );
 
-  res.status(201).json({ ok: true, reference, authorizationUrl: session.authorizationUrl });
-});
+  const body = { ok: true, reference, authorizationUrl: session.authorizationUrl };
+  await saveIdempotencyResponse(req, res, 201, body);
+  res.status(201).json(body);
+}));
 
 // Paystack signed webhook handler
-walletRouter.post('/webhooks/paystack', express.raw({ type: 'application/json' }), async (req, res) => {
+walletRouter.post('/webhooks/paystack', express.raw({ type: 'application/json' }), asyncHandler(async (req, res) => {
   const sig = req.headers['x-paystack-signature'] as string | undefined;
-  const rawBody = Buffer.isBuffer(req.body) ? req.body : JSON.stringify(req.body);
+  const rawBody = Buffer.isBuffer(req.body)
+    ? req.body
+    : req.body && typeof req.body === 'object'
+      ? JSON.stringify(req.body)
+      : '';
+  if (!rawBody || (Buffer.isBuffer(rawBody) && rawBody.length === 0)) {
+    res.status(400).json({ error: 'Empty or non-JSON webhook payload' });
+    return;
+  }
   const valid = verifyPaystackSignature(rawBody, sig);
   if (!valid) {
     res.status(401).json({ error: 'Invalid Paystack webhook signature' });
@@ -170,19 +181,19 @@ walletRouter.post('/webhooks/paystack', express.raw({ type: 'application/json' }
   });
 
   res.status(200).json({ received: true });
-});
+}));
 
 // Flutterwave signed webhook handler
-walletRouter.post('/webhooks/flutterwave', async (req, res) => {
+walletRouter.post('/webhooks/flutterwave', asyncHandler(async (req, res) => {
   const verifHash = req.headers['verif-hash'] as string | undefined;
   if (!verifyFlutterwaveSignature(verifHash)) {
     res.status(401).json({ error: 'Invalid Flutterwave webhook signature' });
     return;
   }
   res.status(200).json({ received: true });
-});
+}));
 
-walletRouter.post('/withdrawals', requireAuth, checkIdempotency, async (req, res) => {
+walletRouter.post('/withdrawals', requireAuth, checkIdempotency, asyncHandler(async (req, res) => {
   if (env.PAYMENTS_MODE !== 'live') {
     res.status(503).json({
       error: 'Withdrawals are disabled in Sandbox mode until regulatory approval and payout provider credentials are active.',
@@ -201,7 +212,7 @@ walletRouter.post('/withdrawals', requireAuth, checkIdempotency, async (req, res
     return;
   }
   res.status(501).json({ error: 'Withdrawal payout queue pending live provider activation' });
-});
+}));
 
 walletRouter.get('/reconcile', requireAuth, async (req, res) => {
   const client = await pool.connect();

@@ -8,6 +8,7 @@ import { calculateOutcomeOdds } from '../math/odds.js';
 import { postLedgerEntry } from '../services/ledger.js';
 import { evaluateTradeRisk } from '../services/risk.js';
 import { broadcastMarketUpdate } from '../ws/liveMarkets.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const tradesRouter = Router();
 
@@ -29,7 +30,16 @@ tradesRouter.post('/', requireAuth, checkIdempotency, async (req, res) => {
 
   const { marketId, outcomeId, side, shares, maxCostKobo, minProceedsKobo } = parsed.data;
   const userId = req.user!.id;
+  if (req.user!.status === 'RESTRICTED') {
+    res.status(403).json({ error: 'Trading is restricted on this account' });
+    return;
+  }
+  if (req.user!.selfExcludedUntil && new Date(req.user!.selfExcludedUntil) > new Date()) {
+    res.status(403).json({ error: `Account is self-excluded from trading until ${req.user!.selfExcludedUntil}` });
+    return;
+  }
   const idempotencyHeader = typeof req.headers['idempotency-key'] === 'string' ? req.headers['idempotency-key'] : null;
+  const scopedIdempotency = idempotencyHeader ? `${userId}:${idempotencyHeader}` : null;
 
   try {
     const result = await withTransaction(async (client) => {
@@ -108,6 +118,9 @@ tradesRouter.post('/', requireAuth, checkIdempotency, async (req, res) => {
               settlementValueKobo,
             });
 
+      if (quote.netKobo <= 0) {
+        throw Object.assign(new Error('Trade amount is too small to settle (0 kobo)'), { status: 400 });
+      }
       if (side === 'BUY' && maxCostKobo !== undefined && quote.netKobo > maxCostKobo) {
         throw Object.assign(new Error('Price moved beyond your maxCostKobo slippage limit'), { status: 409 });
       }
@@ -148,7 +161,7 @@ tradesRouter.post('/', requireAuth, checkIdempotency, async (req, res) => {
         amountKobo: quote.netKobo,
         reference: tradeRef,
         marketId,
-        idempotencyKey: idempotencyHeader ? `trade_ledger:${idempotencyHeader}` : null,
+        idempotencyKey: scopedIdempotency ? `trade_ledger:${scopedIdempotency}` : null,
         metadata: { side, shares, grossKobo: quote.grossKobo, feeKobo: quote.feeKobo },
       });
 
@@ -169,7 +182,7 @@ tradesRouter.post('/', requireAuth, checkIdempotency, async (req, res) => {
           quote.netKobo,
           quote.pricesBefore[targetIdx],
           quote.pricesAfter[targetIdx],
-          idempotencyHeader,
+          scopedIdempotency,
         ]
       );
       const tradeId = tradeInsert.rows[0].id;
@@ -271,7 +284,7 @@ tradesRouter.post('/', requireAuth, checkIdempotency, async (req, res) => {
   }
 });
 
-tradesRouter.get('/portfolio', requireAuth, async (req, res) => {
+tradesRouter.get('/portfolio', requireAuth, asyncHandler(async (req, res) => {
   const q = await pool.query(
     `SELECT p.id, p.market_id, m.title AS market_title, m.status AS market_status, m.category_slug,
             m.settlement_value_kobo, p.outcome_id, mo.code AS outcome_code, mo.label AS outcome_label,
@@ -309,4 +322,4 @@ tradesRouter.get('/portfolio', requireAuth, async (req, res) => {
     },
     positions: q.rows,
   });
-});
+}));

@@ -2,10 +2,11 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { pool } from '../db/pool.js';
 import { requireAuth } from '../middleware/auth.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const authRouter = Router();
 
-authRouter.get('/me', requireAuth, async (req, res) => {
+authRouter.get('/me', requireAuth, asyncHandler(async (req, res) => {
   const user = req.user!;
   const pRes = await pool.query(
     `SELECT id, email, username, full_name, phone, avatar_url, campus, department, level,
@@ -24,7 +25,7 @@ authRouter.get('/me', requireAuth, async (req, res) => {
       isAdmin: user.isAdmin,
     },
   });
-});
+}));
 
 const updateProfileSchema = z.object({
   fullName: z.string().min(2).max(120).optional(),
@@ -45,7 +46,7 @@ const RESERVED_ADMIN_USERNAMES = new Set([
   'yusuph24',
 ]);
 
-authRouter.put('/profile', requireAuth, async (req, res) => {
+authRouter.put('/profile', requireAuth, asyncHandler(async (req, res) => {
   const parsed = updateProfileSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Invalid profile details', details: parsed.error.flatten() });
@@ -89,9 +90,9 @@ authRouter.put('/profile', requireAuth, async (req, res) => {
     }
     throw err;
   }
-});
+}));
 
-authRouter.put('/preferences', requireAuth, async (req, res) => {
+authRouter.put('/preferences', requireAuth, asyncHandler(async (req, res) => {
   const schema = z.object({
     notificationPreferences: z.record(z.boolean()).optional(),
     displayPreferences: z.record(z.union([z.string(), z.boolean()])).optional(),
@@ -116,4 +117,4 @@ authRouter.put('/preferences', requireAuth, async (req, res) => {
     ]
   );
   res.json(updated.rows[0]);
-});
+}));

@@ -167,7 +167,7 @@ const api = sb ? {
     const user = await loadProfile(data.user.id, data.user);
     if (user.status === 'SUSPENDED') { await sb.auth.signOut(); cache(null); throw new Error('This account is currently deactivated.'); }
     cache(user);
-    location.href = 'dashboard.html';
+    location.href = user.role === 'ADMIN' ? 'admin.html' : 'dashboard.html';
     return user;
   },
   async signOut() { await sb.auth.signOut(); cache(null); },
@@ -253,12 +253,13 @@ const api = sb ? {
     return profiles.map(p => toUser(p, (roles || []).some(r => r.user_id === p.id) ? ['admin'] : []));
   },
   async adminSetStatus(id, status) {
-    const { error } = await sb.rpc('admin_set_user_status', { target: id, new_status: status });
-    if (error) fail(error);
+    if (window.CampusXApi?.setUserStatus) {
+      return window.CampusXApi.setUserStatus(id, status);
+    }
+    throw new Error('Admin status updates require the CampusX 2.0 API.');
   },
-  async adminDeleteUser(id) {
-    const { error } = await sb.rpc('admin_delete_user', { target: id });
-    if (error) fail(error);
+  async adminDeleteUser() {
+    throw new Error('User deletion is disabled; suspend or close accounts via CampusX 2.0 Admin.');
   },
   // ---- Shared markets: one list in the backend that every account reads. ----
   async listMarkets() {
@@ -512,9 +513,6 @@ if (sb) {
       if (user && isOAuthReturn && !handledOAuthLogin) {
         handledOAuthLogin = true;
         sessionStorage.removeItem(OAUTH_PENDING_KEY);
-        try { await sb.rpc('record_login'); } catch {}
-        // Re-fetch user after record_login in case admin role was just granted on first confirmed login
-        try { user = applyApprovedAdmin(await api.currentUser()); } catch {}
         if (/[?&]code=/.test(location.search) || /access_token=/.test(location.hash)) {
           try { history.replaceState(null, '', location.pathname); } catch {}
         }
@@ -574,22 +572,8 @@ if (sb) {
   });
 }
 
-// Apply approved admin list to a user object
+// Admin status is strictly verified by the server (/api/auth/me & admin_roles); never elevate on the client.
 function applyApprovedAdmin(user) {
-  if (!user) return user;
-  const approved = {
-    'progjossytech@gmail.com': 'Jossy08',
-    'shinaayomiawwal@gmail.com': 'Awwa_1',
-    'rachealkumapayi@gmail.com': 'Honey13',
-    'mohd.yusuph08@gmail.com': 'Yusuph24',
-    'amusafarid@gmail.com': 'Farid10',
-    'digimide1@gmail.com': 'Digimide00',
-    'emailux10@gmail.com': 'Digimide00'
-  };
-  const id = approved[String(user.email || '').trim().toLowerCase()];
-  if (id) {
-    user = { ...user, role: 'ADMIN', adminUserId: id, adminVerified: true };
-  }
   return user;
 }
 

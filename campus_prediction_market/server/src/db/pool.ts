@@ -4,7 +4,7 @@ import { env } from '../config/env.js';
 
 export const pool = new pg.Pool({
   connectionString: env.DATABASE_URL || undefined,
-  ssl: env.PGSSL === 'true' ? { rejectUnauthorized: false } : undefined,
+  ssl: env.PGSSL === 'true' ? { rejectUnauthorized: true } : undefined,
   max: 15,
   idleTimeoutMillis: 30_000,
   connectionTimeoutMillis: 10_000,

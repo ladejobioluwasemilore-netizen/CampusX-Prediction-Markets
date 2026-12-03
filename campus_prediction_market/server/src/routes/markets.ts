@@ -7,15 +7,15 @@ import { calculateOutcomeOdds } from '../math/odds.js';
 export const marketsRouter = Router();
 const wrap = (fn: RequestHandler): RequestHandler => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
-marketsRouter.get('/categories', async (_req, res) => {
+marketsRouter.get('/categories', wrap(async (_req, res) => {
   const q = await pool.query(
     `SELECT id, slug, name, description, icon, image_url, display_order
      FROM public.categories WHERE status = 'ACTIVE' ORDER BY display_order ASC`
   );
   res.json({ categories: q.rows });
-});
+}));
 
-marketsRouter.get('/colleges', async (_req, res) => {
+marketsRouter.get('/colleges', wrap(async (_req, res) => {
   const q = await pool.query(
     `SELECT c.id, c.code, c.name, u.code AS university_code
      FROM public.colleges c
@@ -24,7 +24,7 @@ marketsRouter.get('/colleges', async (_req, res) => {
      ORDER BY c.code ASC`
   );
   res.json({ colleges: q.rows });
-});
+}));
 
 marketsRouter.get('/', wrap(async (req, res) => {
   const category = typeof req.query.category === 'string' ? req.query.category : null;
@@ -80,7 +80,7 @@ marketsRouter.get('/', wrap(async (req, res) => {
   res.json({ markets: q.rows });
 }));
 
-marketsRouter.get('/:id', async (req, res) => {
+marketsRouter.get('/:id', wrap(async (req, res) => {
   const q = await pool.query(
     `SELECT m.*,
             COALESCE(
@@ -113,9 +113,9 @@ marketsRouter.get('/:id', async (req, res) => {
     return;
   }
   res.json({ market: q.rows[0] });
-});
+}));
 
-marketsRouter.get('/:id/history', async (req, res) => {
+marketsRouter.get('/:id/history', wrap(async (req, res) => {
   const range = typeof req.query.range === 'string' ? req.query.range : '1M';
   let intervalClause = '';
   if (range === '1D') intervalClause = `AND recorded_at >= now() - interval '1 day'`;
@@ -134,9 +134,9 @@ marketsRouter.get('/:id/history', async (req, res) => {
     [req.params.id]
   );
   res.json({ history: q.rows });
-});
+}));
 
-marketsRouter.post('/:id/quote', async (req, res) => {
+marketsRouter.post('/:id/quote', wrap(async (req, res) => {
   const schema = z.object({
     outcomeId: z.string().uuid(),
     side: z.enum(['BUY', 'SELL']),
@@ -191,4 +191,4 @@ marketsRouter.post('/:id/quote', async (req, res) => {
     },
     disclaimer: 'Market prices represent market-implied probabilities, not guaranteed predictions.',
   });
-});
+}));

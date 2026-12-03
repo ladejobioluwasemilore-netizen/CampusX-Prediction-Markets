@@ -42,7 +42,7 @@ app.use(
 app.use(
   cors({
     origin: (origin, cb) => {
-      if (!origin || env.allowedOrigins.includes(origin) || /\.vercel\.app$/i.test(origin)) {
+      if (!origin || env.allowedOrigins.includes(origin)) {
         cb(null, true);
       } else {
         cb(null, false);
@@ -86,7 +86,9 @@ app.use('/api/auth', authRouter);
 app.use('/api/markets', marketsRouter);
 app.use('/api/trades', tradesRouter);
 app.use('/api/portfolio', (req, res, next) => {
-  req.url = '/portfolio';
+  if (req.url === '/' || req.url === '') {
+    req.url = '/portfolio';
+  }
   tradesRouter(req, res, next);
 });
 app.use('/api/wallet', walletRouter);
@@ -95,9 +97,16 @@ app.use('/api/admin', adminRouter);
 
 app.use(express.static(PUBLIC_DIR, { extensions: ['html'], index: 'index.html', maxAge: env.NODE_ENV === 'production' ? '1h' : 0 }));
 
-app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  console.error('Unhandled API error:', err);
-  res.status(500).json({ error: 'Unexpected server error' });
+app.use((err: Error & { status?: number; code?: string }, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  if (err.code === '22P02') {
+    res.status(400).json({ error: 'Invalid identifier format' });
+    return;
+  }
+  const status = typeof err.status === 'number' && err.status >= 400 && err.status < 600 ? err.status : 500;
+  if (status >= 500) {
+    console.error('Unhandled API error:', err);
+  }
+  res.status(status).json({ error: status >= 500 ? 'Unexpected server error' : err.message });
 });
 
 if (process.env.NODE_ENV !== 'test') {

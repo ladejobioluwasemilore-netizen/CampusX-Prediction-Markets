@@ -5,8 +5,14 @@ import { requireAuth, requireAdmin, type AdminPermission } from '../middleware/a
 import { seedQuantitiesFromProbabilities, lmsrPrices } from '../math/lmsr.js';
 import { calculateOutcomeOdds } from '../math/odds.js';
 import { executeMarketSettlement } from '../services/settlement.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const adminRouter = Router();
+for (const method of ['get', 'post', 'put', 'patch', 'delete'] as const) {
+  const orig = adminRouter[method].bind(adminRouter) as (...args: any[]) => Router;
+  (adminRouter as any)[method] = (path: any, ...handlers: any[]) =>
+    orig(path, ...handlers.map((h) => (typeof h === 'function' ? asyncHandler(h) : h)));
+}
 adminRouter.use(requireAuth, requireAdmin());
 
 async function logAudit(params: {
@@ -84,12 +90,26 @@ adminRouter.get('/roles', requireAdmin('MANAGE_ADMINS'), async (_req, res) => {
   res.json({ adminRoles: q.rows });
 });
 
+const adminPermissionEnum = z.enum([
+  'MANAGE_ADMINS',
+  'MANAGE_USERS',
+  'MANAGE_MARKETS',
+  'RESOLVE_MARKETS',
+  'APPROVE_SETTLEMENT',
+  'MANAGE_FINANCE',
+  'MANAGE_RISK',
+  'MANAGE_SPORTS',
+  'MANAGE_ANNOUNCEMENTS',
+  'VIEW_SYSTEM_HEALTH',
+  'VIEW_AUDIT_LOGS',
+]);
+
 adminRouter.post('/roles/assign', requireAdmin('MANAGE_ADMINS'), async (req, res) => {
   const schema = z.object({
     email: z.string().email(),
     roleCode: z.enum(['SUPER_ADMIN', 'CEO', 'BACKEND_DEV', 'FINANCIAL_EXPERT', 'PRODUCT_MANAGER', 'PR_MANAGER', 'SPORTS_ANALYST']),
     roleTitle: z.string().min(2).max(100),
-    customPermissions: z.array(z.string()).optional(),
+    customPermissions: z.array(adminPermissionEnum).optional(),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -100,6 +120,10 @@ adminRouter.post('/roles/assign', requireAdmin('MANAGE_ADMINS'), async (req, res
   const d = parsed.data;
   if (d.roleCode === 'SUPER_ADMIN' && !req.user!.isSuperAdmin) {
     res.status(403).json({ error: 'Only a Super Admin can assign SUPER_ADMIN' });
+    return;
+  }
+  if (d.customPermissions && !req.user!.isSuperAdmin) {
+    res.status(403).json({ error: 'Only a Super Admin can assign customPermissions' });
     return;
   }
 
@@ -396,46 +420,71 @@ adminRouter.post('/markets/:id/propose-resolution', requireAdmin('RESOLVE_MARKET
     return;
   }
 
-  await pool.query(
-    `UPDATE public.markets SET status = 'PENDING_RESOLUTION', updated_at = now()
-     WHERE id = $1 AND status IN ('OPEN', 'CLOSED', 'SUSPENDED', 'PENDING_RESOLUTION')`,
-    [req.params.id]
-  );
+  const marketId = String(req.params.id);
+  const resolution = await withTransaction(async (client) => {
+    const mRes = await client.query<{ status: string }>(
+      `SELECT status FROM public.markets WHERE id = $1 FOR UPDATE`,
+      [marketId]
+    );
+    if (!mRes.rowCount) {
+      throw Object.assign(new Error('Market not found'), { status: 404 });
+    }
+    if (mRes.rows[0].status === 'RESOLVED' || mRes.rows[0].status === 'CANCELLED') {
+      throw Object.assign(new Error(`Market is already ${mRes.rows[0].status}`), { status: 409 });
+    }
 
-  const rIns = await pool.query(
-    `INSERT INTO public.market_resolutions
-      (market_id, proposed_outcome_id, resolution_action, official_source_url, evidence_notes, proposed_by, status)
-     VALUES ($1, $2, $3, $4, $5, $6, 'PENDING_VERIFICATION')
-     ON CONFLICT (market_id) DO UPDATE
-       SET proposed_outcome_id = excluded.proposed_outcome_id,
-           resolution_action = excluded.resolution_action,
-           official_source_url = excluded.official_source_url,
-           evidence_notes = excluded.evidence_notes,
-           proposed_by = excluded.proposed_by,
-           proposed_at = now(),
-           status = 'PENDING_VERIFICATION'
-     RETURNING *`,
-    [
-      req.params.id,
-      parsed.data.winningOutcomeId ?? null,
-      parsed.data.action,
-      parsed.data.officialSourceUrl ?? null,
-      parsed.data.evidenceNotes,
-      req.user!.id,
-    ]
-  );
+    if (parsed.data.action === 'RESOLVE') {
+      const oRes = await client.query(
+        `SELECT id FROM public.market_outcomes WHERE id = $1 AND market_id = $2`,
+        [parsed.data.winningOutcomeId, marketId]
+      );
+      if (!oRes.rowCount) {
+        throw Object.assign(new Error('winningOutcomeId does not belong to this market'), { status: 400 });
+      }
+    }
+
+    await client.query(
+      `UPDATE public.markets SET status = 'PENDING_RESOLUTION', updated_at = now()
+       WHERE id = $1`,
+      [marketId]
+    );
+
+    const rIns = await client.query(
+      `INSERT INTO public.market_resolutions
+        (market_id, proposed_outcome_id, resolution_action, official_source_url, evidence_notes, proposed_by, status)
+       VALUES ($1, $2, $3, $4, $5, $6, 'PENDING_VERIFICATION')
+       ON CONFLICT (market_id) DO UPDATE
+         SET proposed_outcome_id = excluded.proposed_outcome_id,
+             resolution_action = excluded.resolution_action,
+             official_source_url = excluded.official_source_url,
+             evidence_notes = excluded.evidence_notes,
+             proposed_by = excluded.proposed_by,
+             proposed_at = now(),
+             status = 'PENDING_VERIFICATION'
+       RETURNING *`,
+      [
+        marketId,
+        parsed.data.winningOutcomeId ?? null,
+        parsed.data.action,
+        parsed.data.officialSourceUrl ?? null,
+        parsed.data.evidenceNotes,
+        req.user!.id,
+      ]
+    );
+    return rIns.rows[0];
+  });
 
   await logAudit({
     actorId: req.user!.id,
     actorRoles: req.user!.roles,
     action: 'PROPOSE_SETTLEMENT',
     entityType: 'MARKET',
-    entityId: String(req.params.id),
+    entityId: marketId,
     afterState: parsed.data,
     ip: req.ip,
   });
 
-  res.status(201).json({ resolution: rIns.rows[0] });
+  res.status(201).json({ resolution });
 });
 
 adminRouter.post('/markets/:id/approve-settlement', requireAdmin('APPROVE_SETTLEMENT'), async (req, res) => {

@@ -45,7 +45,12 @@ export function lmsrPrices(quantities: (number | string | Decimal)[], bInput: nu
   const maxQ = Decimal.max(...q);
   const exps = q.map((qi) => qi.minus(maxQ).div(b).exp());
   const sumExp = exps.reduce((acc, e) => acc.plus(e), new Decimal(0));
-  return exps.map((e) => Number(e.div(sumExp).toFixed(8)));
+  const MIN_PRICE = 1e-6;
+  const MAX_PRICE = 1 - 1e-6;
+  return exps.map((e) => {
+    const p = Number(e.div(sumExp).toFixed(8));
+    return Math.min(MAX_PRICE, Math.max(MIN_PRICE, p));
+  });
 }
 
 /**
