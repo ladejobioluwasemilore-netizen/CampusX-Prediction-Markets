@@ -6,10 +6,35 @@
   async function getAccessToken() {
     try {
       const cfg = window.CAMPUSX_SUPABASE;
-      if (!cfg || !window.supabase?.createClient) return null;
-      const client = window.__campusxSupabaseClient || (window.__campusxSupabaseClient = window.supabase.createClient(cfg.url, cfg.key));
-      const { data } = await client.auth.getSession();
-      return data?.session?.access_token || null;
+      if (window.__campusxSupabaseClient) {
+        const { data } = await window.__campusxSupabaseClient.auth.getSession();
+        if (data?.session?.access_token) return data.session.access_token;
+      }
+      if (cfg && window.supabase?.createClient) {
+        const authStorage = {
+          getItem: (k) => sessionStorage.getItem(k) ?? localStorage.getItem(k),
+          setItem: (k, v) => {
+            if (localStorage.getItem('campusXRememberMe') === '1') { localStorage.setItem(k, v); sessionStorage.removeItem(k); }
+            else { sessionStorage.setItem(k, v); localStorage.removeItem(k); }
+          },
+          removeItem: (k) => { sessionStorage.removeItem(k); localStorage.removeItem(k); },
+        };
+        const client = window.__campusxSupabaseClient || (window.__campusxSupabaseClient = window.supabase.createClient(cfg.url, cfg.key, {
+          auth: { storage: authStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+        }));
+        const { data } = await client.auth.getSession();
+        if (data?.session?.access_token) return data.session.access_token;
+      }
+      for (const store of [sessionStorage, localStorage]) {
+        for (let i = 0; i < store.length; i++) {
+          const k = store.key(i);
+          if (k && /^sb-.*-auth-token$/i.test(k)) {
+            const parsed = JSON.parse(store.getItem(k) || 'null');
+            if (parsed?.access_token) return parsed.access_token;
+          }
+        }
+      }
+      return null;
     } catch {
       return null;
     }

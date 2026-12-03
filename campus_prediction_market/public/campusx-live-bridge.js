@@ -85,6 +85,12 @@
   function boot() {
     refreshMarketsFromApi();
     syncWalletAndPortfolio();
+    if (window.__campusxSupabaseClient?.auth?.onAuthStateChange) {
+      window.__campusxSupabaseClient.auth.onAuthStateChange((ev) => {
+        if (ev === 'SIGNED_IN' || ev === 'TOKEN_REFRESHED') syncWalletAndPortfolio();
+      });
+    }
+    setTimeout(syncWalletAndPortfolio, 800);
     window.CampusXApi?.connectLiveMarkets?.(() => {
       refreshMarketsFromApi();
     });

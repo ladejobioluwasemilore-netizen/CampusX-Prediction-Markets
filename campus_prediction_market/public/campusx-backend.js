@@ -19,7 +19,7 @@ const authStorage = {
 };
 
 const unavailable = () => { throw new Error('Accounts are not connected yet. Please try again shortly.'); };
-const sb = cfg ? createClient(cfg.url, cfg.key, { auth: { storage: authStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
+const sb = cfg ? (window.__campusxSupabaseClient || (window.__campusxSupabaseClient = createClient(cfg.url, cfg.key, { auth: { storage: authStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }))) : null;
 let isRecoveryFlow = /[?&#](?:type=recovery|recovery=1)\b/i.test(location.search + location.hash);
 if (sb) {
   sb.auth.onAuthStateChange((event) => {
