@@ -1,5 +1,9 @@
-// CampusX 2.0 API base URL (empty string = same-origin Node/Express server; set full URL if frontend is hosted separately on Vercel)
-window.CAMPUSX_API_URL = window.CAMPUSX_API_URL || "";
+// CampusX 2.0 API base URL (empty string on same-origin Render/localhost; points to Render API when served from Vercel/custom domain)
+window.CAMPUSX_API_URL = window.CAMPUSX_API_URL || (
+  /^(localhost|127\.0\.0\.1|campusx-prediction-markets-api\.onrender\.com)$/i.test(location.hostname)
+    ? ""
+    : "https://campusx-prediction-markets-api.onrender.com"
+);
 // CampusX Supabase settings (browser-public values only — never a service-role key).
 window.CAMPUSX_SUPABASE = {
   url: "https://curwpzacuhdxdptgucxz.supabase.co",
